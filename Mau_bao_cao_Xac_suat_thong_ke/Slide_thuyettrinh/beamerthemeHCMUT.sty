@@ -1,0 +1,207 @@
+% Modified from the Gelugor (Universiti Sains Malaysia) presentation theme for beamer by LIM Lian Tze <liantze@gmail.com>
+% https://github.com/liantze/beamer-gelugor
+% http://tex.my/gelugor-a-usm-beamer-theme/
+% Modified by Hung Vo (thanhhungqb@gmail.com), convert to CNU color
+% update 2020.08
+% Github: https://github.com/thanhhungqb/latex-beamer-theme-hcmut
+
+\ProvidesPackage{beamerthemeHCMUT}[2020/08/01]
+
+% \definecolor{HCMUTBaseColor}{RGB}{185,0,36}
+\definecolor{HCMUTBaseColor}{HTML}{002792}
+
+\definecolor{HCMUTSecondColor}{RGB}{137,220,255}
+\definecolor{HCMUTSecondColor}{HTML}{0c89dc}
+
+\definecolor{HCMUTwhite}{RGB}{255,255,255}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Outer theme
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\useoutertheme[width=.15\paperwidth]{sidebar}
+\setlength{\beamer@headheight}{.165\paperheight}
+\pgfdeclareimage[width=.1\paperwidth]{small-logo}{Image/logo.png}
+\pgfdeclareimage[width=.05\paperwidth]{main-logo}{Image/logo.png}
+\setbeamertemplate{sidebar left}{%
+\vskip7pt
+\insertverticalnavigation{\beamer@sidebarwidth}%
+}
+
+\setbeamertemplate{footline}[text line]{%
+\insertshortauthor\strut\hfill\insertshorttitle\hfill\insertshortdate\hspace{1em}\insertframenumber/\inserttotalframenumber}
+
+\addtobeamertemplate{frametitle}{}{%
+\begin{pgfpicture}
+    \pgf@relevantforpicturesizefalse
+    \pgftransformxshift{-\Gm@lmargin}
+    \pgftransformyshift{\beamer@headheight+18pt}
+    \pgfpathmoveto{\pgfpoint{.15\paperwidth}{0pt}}
+    \pgfpathlineto{\pgfpoint{.15\paperwidth}{-\beamer@headheight}}
+    \pgfsetlinewidth{3.5pt}
+    \pgfsetinnerlinewidth{1pt}
+    \pgfsetinnerstrokecolor{HCMUTBaseColor}
+    \pgfsetcolor{white}
+    \pgfusepath{stroke}
+    \pgfpathmoveto{\pgfpoint{.15\paperwidth}{\paperheight}}
+    \pgfpathlineto{\pgfpoint{.15\paperwidth}{-.99\paperheight}}
+    \pgfsetlinewidth{0.5pt}
+    \pgfsetinnerlinewidth{0pt}
+    \pgfsetcolor{HCMUTBaseColor}
+    \pgfusepath{stroke}
+    \pgftext[at=\pgfpoint{.075\paperwidth}{-.97\paperheight},center,base]{\pgfuseimage{small-logo}}
+\end{pgfpicture}%
+\vskip-25pt%
+}
+
+% \addtobeamertemplate{title page}{%
+% \usebeamertemplate{title background}%
+% \vskip .2\paperheight%
+% }
+% {}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% CẤU HÌNH LẠI TRANG TIÊU ĐỀ (CHỮ)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\setbeamertemplate{title page}{
+    % 1. Gọi hình nền (Sửa lỗi đệ quy: dùng title background chứ không gọi lại title page)
+    \usebeamertemplate{title background}
+
+    % 2. Căn chỉnh vị trí toàn cục
+    % Chỉnh số 2cm để đẩy nội dung lên/xuống
+    \vspace*{1.6cm} 
+    
+    % --- KỸ THUẬT KÉO TRÁI ---
+    % Dùng \hspace âm để kéo ngược nội dung về phía Sidebar
+    % Thay đổi -1.5cm thành -1cm hoặc -2cm tùy mắt nhìn
+    \hspace*{-0.85cm}%
+    \begin{minipage}{\textwidth} % Tạo một hộp chứa rộng bằng trang giấy
+        \centering % Căn giữa nội dung TRONG hộp đó
+        
+        % ===== Top small headings =====
+        {\textbf{Báo cáo Bài tập lớn} \par}
+        \vspace{0.12cm}
+        {\textbf{Môn học: Xác suất và Thống kê (MT2013)} \par}
+        
+        % ===== Main Title =====
+        \vspace{0.25cm}
+        {\large
+            \usebeamercolor[fg]{title}
+            \textbf{\inserttitle}
+        \par}
+
+        % ===== Extra Info =====
+        \vspace{0.28cm}
+        {
+        \textbf{GVHD:} ThS. Huỳnh Thái Duy Phương
+        \par}
+        \vspace{0.18cm}
+        \textbf{Sinh viên thực hiện (Lớp L11 -- Nhóm 19):}\\[3pt]
+        % ===== Danh sách sinh viên =====
+        \begin{minipage}{0.75\textwidth}
+            \centering\footnotesize
+            \begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}
+                Nguyễn Hoàng Phúc & \textit{2633036} \\
+                Nguyễn Quốc Đạt & \textit{2510287} \\
+                Nguyễn Thái Sơn & \textit{2510216} \\
+                Nguyễn Thanh Lộc & \textit{2311958} \\
+                Văn Đức Hàng & \textit{2510303} \\
+            \end{tabular}
+        \end{minipage}
+        
+        % ===== Reduce bottom margin =====
+        \vspace{0.15cm}
+        
+    \end{minipage}
+}
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% %% Title Page
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \setbeamertemplate{title background}{%
+% \begin{pgfpicture}
+%     \pgf@relevantforpicturesizefalse
+%     \pgftransformxshift{-\Gm@lmargin}
+%     \pgftransformyshift{5.5pt}
+%     \pgfusepath{fill}
+%     %\MakeBlueBackgroud
+
+%     % Logo
+%     \pgftext[at=\pgfpoint{.02\paperwidth}{-.10\paperheight},left,base]{\pgfuseimage{main-logo}}
+
+% \end{pgfpicture}%
+% }
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Title Page Fixed
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\setbeamertemplate{title background}{%
+    \begin{pgfpicture}
+        \pgf@relevantforpicturesizefalse
+
+        % Dịch chuyển gốc tọa độ ra sát mép trái tờ giấy (bù trừ lề Sidebar)
+        \pgftransformxshift{-\Gm@lmargin} 
+
+        \pgfusepath{fill}
+        %\MakeBlueBackgroud
+
+        % --- CHỈNH SỬA TẠI ĐÂY ---
+        % 1. Tọa độ X (Ngang): .5\paperwidth là chính giữa tờ giấy.
+        %    (Nếu muốn giữa phần trắng, hãy thử .575\paperwidth)
+        % 2. Tọa độ Y (Dọc): -.15\paperheight (Cách mép trên 15%)
+        % 3. Độ rộng: Chỉnh width=3cm (hoặc số khác) tùy ý.
+        \pgftext[at=\pgfpoint{.5\paperwidth}{-.15\paperheight},center,base]{
+            \includegraphics[width=1.5cm]{Image/logo.png}
+        }
+    
+    \end{pgfpicture}%
+}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Inner Theme
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\useinnertheme{rectangles}
+\setbeamertemplate{navigation symbols}{}
+
+\setlength{\leftmargini}{.5em}
+\setlength{\leftmarginii}{1.0em}
+\setlength{\leftmarginiii}{1.5em}
+\setlength{\leftmarginiv}{2.0em}
+\setlength{\leftmarginv}{2.5em}
+\setlength{\leftmarginvi}{3.0em}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Colours
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usecolortheme[named=HCMUTBaseColor]{structure}
+\usecolortheme{orchid}
+\setbeamercolor{title page}{fg=HCMUTSecondColor, bg=HCMUTwhite}
+\setbeamercolor{logo}{bg=HCMUTBaseColor}
+\setbeamercolor{frametitle}{fg=HCMUTwhite,bg=HCMUTSecondColor}
+\setbeamercolor{section in sidebar}{fg=HCMUTBaseColor}
+\setbeamerfont{section in sidebar}{series=\bfseries}
+\setbeamercolor{block title}{bg=HCMUTSecondColor!28!white,fg=HCMUTSecondColor}
+\setbeamercolor{block body}{bg=HCMUTBaseColor!15!white}
+
+% Thay thế đoạn \newcommand\ThankYouFrame cũ bằng đoạn này:
+\newcommand\ThankYouFrame{
+    \begin{frame}[plain,t,noframenumbering]
+        \begin{pgfpicture}
+            \pgf@relevantforpicturesizefalse
+            \pgftransformxshift{-\Gm@lmargin}
+            \pgftransformyshift{5.5pt}
+            
+            % 1. Vẽ nền xanh
+            % \MakeBlueBackgroud 
+            
+            % 2. Thêm chữ THANK YOU vào giữa màn hình
+            % Tọa độ: .5\paperwidth (giữa ngang), -.5\paperheight (giữa dọc)
+            \pgftext[at=\pgfpoint{.5\paperwidth}{-.5\paperheight},center]{
+                \LARGE \bfseries \color{HCMUT_Blue} THANK YOU FOR LISTENING!
+            }
+            
+            % % 3. Thêm dòng Q&A nhỏ bên dưới (tùy chọn)
+            % \pgftext[at=\pgfpoint{.5\paperwidth}{-.55\paperheight},center]{
+            %     \Large \color{black} Any Questions?
+            % }
+            
+        \end{pgfpicture}
+    \end{frame}
+}
+

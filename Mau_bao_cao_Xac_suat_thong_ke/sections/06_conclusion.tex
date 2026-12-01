@@ -1,0 +1,28 @@
+% =====================================================================
+% Mục 6. Kết luận và hướng mở rộng
+% =====================================================================
+
+\section{Kết luận và đề nghị}
+\label{sec:conclusion}
+
+\subsection{Tổng hợp kết quả chính}
+
+Từ $2\,057$ GPU rời giai đoạn 2003--2017, năm phương pháp suy diễn thống kê cho kết quả nhất quán về công suất tối đa (\texttt{max\_power\_w}):
+
+\begin{itemize}\tightlist
+  \item \textbf{Kiểm định một mẫu:} Trung bình đạt $124{,}93$\,W (khoảng tin cậy $95\%$: $[121{,}61;\ 128{,}26]$\,W), vượt ngưỡng $75$\,W ($t_{qs} = 29{,}43$, $p < 0{,}001$); đồng thuận qua Wilcoxon và thang $\ln P$ (trung bình nhân $97{,}34$\,W).
+  \item \textbf{Kiểm định hai mẫu:} Desktop ($137{,}1$\,W) cao hơn Laptop ($44{,}5$\,W) $92{,}6$\,W (khoảng tin cậy $95\%$: $[87{,}3;\ 97{,}9]$\,W; Welch $t_W = 34{,}29$, $p < 0{,}001$, $d = 1{,}32$); giữ vững qua Mann--Whitney~$U$, $\ln P$ và mức kiến trúc.
+  \item \textbf{ANOVA một chiều:} Công suất tăng dần theo bộ nhớ ($F_{\text{Welch}} = \AnovaWelchF$, $\eta^2 = \AnovaEtaSq$, $p < 0{,}001$; \AnovaPairsSignificant/\AnovaPairs{} cặp khác biệt theo trật tự $\text{DDR2} \approx \text{DDR3} < \text{GDDR3} < \text{GDDR5} < \text{GDDR5X}$).
+  \item \textbf{ANOVA hai chiều:} Trên thang logarit ($N = \AnovaSampleN$), hãng ($p$~\AnovaLogPMaker), phân khúc ($p$~\AnovaLogPSeg, \AnovaLogEtaSegPct{}\% phương sai cục bộ) và tương tác ($p$~\AnovaLogPInter) đều có ý nghĩa: hai hãng tương đương ở Desktop (\AnovaGeomNvidiaDesktop{} vs \AnovaGeomAmdDesktop{}~W), nhưng ở Laptop Nvidia vượt AMD \AnovaLaptopGeomGapPct{}\% (\AnovaGeomNvidiaLaptop{} vs \AnovaGeomAmdLaptop{}~W).
+  \item \textbf{Hồi quy log--tuyến tính bội:} Trên \RegN{} GPU (\RegClusters{} cụm), mô hình đạt $R^2 = \RegRSquared$ và $R^2_{\mathrm{CV}} = \RegCVRSquaredW$ ($\mathrm{RMSE} = \RegCVRMSE$\,W); băng thông, phân khúc, tiến trình và VRAM có ý nghĩa ($\alpha = \RegAlpha$), còn hãng sản xuất không khác biệt sau khi kiểm soát thông số.
+\end{itemize}
+
+Tổng kết, công suất GPU rời chủ yếu do ràng buộc nhiệt--điện của phân khúc và quy mô phần cứng chi phối, thay vì thương hiệu nhà sản xuất.
+
+\subsection{Ưu điểm, nhược điểm và đề nghị mở rộng}
+
+\begin{itemize}\tightlist
+  \item \textbf{Ưu điểm:} Đường ống xử lý Python khép kín, tái lập được, bảo toàn dữ liệu gốc và hậu kiểm sửa lỗi bằng đẳng thức vật lý; kiểm định đa lớp kết hợp tham số, phi tham số, thang logarit và sai số chuẩn vững cụm CR1 theo kiến trúc chip; kiểm định chéo 5 phần tách theo kiến trúc kèm hiệu chỉnh Duan tránh rò rỉ dữ liệu ngoài mẫu.
+  \item \textbf{Nhược điểm (hạn chế):} Nhiều biến thể card thương mại dùng chung \texttt{architecture} làm giả định độc lập trong các kiểm định 1--2 mẫu và ANOVA chỉ mang tính gần đúng; phân bố công suất gốc lệch phải mạnh và phương sai không đồng nhất khiến phép biến đổi ngược thang Watt phụ thuộc hệ số Duan dùng chung; bộ dữ liệu 2003--2017 thiếu thông số số nhân xử lý, diện tích đế và khuyết dữ liệu nhiều hơn ở card đời cũ.
+  \item \textbf{Đề nghị và hướng mở rộng:} Kiểm chứng ngoài mẫu khả năng dự báo của mô hình trên các thế hệ GPU 2018--2025 (GDDR6/GDDR6X/HBM); bổ sung các đặc trưng phần cứng trực tiếp còn thiếu; và thử nghiệm mô hình hiệu ứng hỗn hợp (theo cụm kiến trúc) hoặc mô hình phi tuyến.
+\end{itemize}

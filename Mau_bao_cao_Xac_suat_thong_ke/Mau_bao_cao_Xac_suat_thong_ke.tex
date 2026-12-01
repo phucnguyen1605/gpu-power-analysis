@@ -3,7 +3,7 @@
 % Day la mau bo cuc co the chinh sua, khong phai ban chep toan van PDF.
 % Bien dich bang XeLaTeX 2 lan de cap nhat muc luc va tong so trang.
 % Dat logo_bach_khoa.png cung thu muc voi tep .tex nay.
-\documentclass[10pt,a4paper]{article}
+\documentclass[12pt,a4paper]{article}
 
 % ==================== 1. TIENG VIET VA PHONG CHU ====================
 \usepackage{fontspec}
@@ -17,13 +17,14 @@
 % Cac kich thuoc duoc dung lai theo bo cuc quan sat trong PDF mau.
 \usepackage[
   a4paper,
-  left=3.15cm,right=3.15cm,
-  top=4.30cm,bottom=3.90cm,
+  left=3cm,right=2cm,
+  top=3cm,bottom=2cm,
   headheight=27pt,headsep=15pt,footskip=19pt
 ]{geometry}
 \setlength{\parindent}{15pt}
 \setlength{\parskip}{0pt}
-\linespread{1}
+\usepackage{setspace}
+\setstretch{1.1}
 \raggedbottom
 \setlength{\emergencystretch}{1.5em}
 
@@ -39,6 +40,16 @@
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 \usepackage{float}
+\usepackage[section]{placeins}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.70}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{2}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\setlength{\intextsep}{6pt plus 2pt minus 1pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 1pt}
 \usepackage{caption}
 \usepackage{enumitem}
 \usepackage{titlesec}
@@ -46,6 +57,7 @@
 \usepackage{lastpage}
 \usepackage{listings}
 \usepackage{tikz}
+\usepackage{indentfirst}
 \usetikzlibrary{positioning,arrows.meta}
 \usepackage{hyperref}
 \hypersetup{hidelinks,unicode=true,pdfauthor={},
@@ -62,10 +74,10 @@
 \newcommand{\NamHoc}{2026 - 2027}
 \newcommand{\TenDeTai}{Phân tích các yếu tố ảnh hưởng đến\\
   công suất tiêu thụ của GPU rời}
-\newcommand{\GiangVien}{Huỳnh Thái Duy Phương}
+\newcommand{\GiangVien}{ThS. Huỳnh Thái Duy Phương}
 \newcommand{\LopNhom}{Lớp L11, Nhóm 19}
-\newcommand{\DiaDiemNgayThang}{Thành phố Hồ Chí Minh, tháng 11 năm 2026}
-\newcommand{\NoiDungChanTrang}{Bài tập lớn môn học Xác suất và Thống kê
+\newcommand{\DiaDiemNgayThang}{Thành phố Hồ Chí Minh, tháng 12 năm 2026}
+\newcommand{\NoiDungChanTrang}{Bài tập lớn Xác suất và Thống kê
   (Học kỳ \HocKy) - Năm học \NamHoc}
 
 % ==================== 4b. NAP SO LIEU SINH TU PYTHON ===============
@@ -101,19 +113,19 @@
 
 % ==================== 6. TIEU DE VA MUC LUC ========================
 \setcounter{secnumdepth}{4}
-\setcounter{tocdepth}{4}
+\setcounter{tocdepth}{2}
 \titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{1em}{}
 \titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{1em}{}
 \titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection}{1em}{}
 % Cap thu tu theo mau: 5.1.2.a, 5.1.2.b, ...
 \renewcommand{\theparagraph}{\thesubsubsection.\alph{paragraph}}
 \titleformat{\paragraph}[block]{\normalfont\normalsize\bfseries}{\theparagraph}{1em}{}
-\titlespacing*{\section}{0pt}{3.5ex plus 1ex minus .2ex}{2.3ex plus .2ex}
-\titlespacing*{\subsection}{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
-\titlespacing*{\subsubsection}{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
-\titlespacing*{\paragraph}{0pt}{2ex plus .5ex}{1ex}
-\setlist[itemize]{leftmargin=2.5em,itemsep=.7ex,topsep=.8ex}
-\setlist[enumerate]{leftmargin=2.5em,itemsep=.7ex,topsep=.8ex}
+\titlespacing{\section}{0pt}{0pt}{0.15\baselineskip}
+\titlespacing{\subsection}{0pt}{0pt}{0.15\baselineskip}
+\titlespacing{\subsubsection}{0pt}{0pt}{0.15\baselineskip}
+\titlespacing{\paragraph}{0pt}{0pt}{0.15\baselineskip}
+\setlist[itemize]{leftmargin=2.5em,itemsep=0pt,parsep=0pt,topsep=2pt}
+\setlist[enumerate]{leftmargin=2.5em,itemsep=0pt,parsep=0pt,topsep=2pt}
 \gappto\captionsvietnamese{%
   \renewcommand{\contentsname}{Mục lục}%
   \renewcommand{\listfigurename}{Danh sách hình vẽ}%
@@ -123,7 +135,7 @@
   \renewcommand{\lstlistingname}{Đoạn code}%
   \renewcommand{\refname}{Tài liệu tham khảo}%
 }
-\captionsetup{font=normalsize,labelfont=normalfont,labelsep=colon,skip=8pt}
+\captionsetup{font=normalsize,labelfont=normalfont,labelsep=colon,skip=5pt}
 
 % ==================== 7. MA NGUON VA HINH MINH HOA ================
 % Mac dinh Python. Co the doi language=R neu can trinh bay ma R.
@@ -168,6 +180,7 @@
 % ==================== TRANG BIA ==================================
 % Bia khong danh so. Cac node dat theo vi tri cua PDF tham chieu.
 \begin{titlepage}
+\begin{singlespace}
 \thispagestyle{empty}
 \begin{tikzpicture}[remember picture,overlay]
   \node[anchor=north,inner sep=0,align=center]
@@ -181,10 +194,10 @@
   \node[anchor=north west,inner sep=0]
     at ([xshift=48.2mm,yshift=-141.8mm]current page.north west) {%
       \begin{minipage}{114mm}
-        {\fontsize{14.4}{17.3}\selectfont\bfseries\TenMonHoc\par}
+        {\fontsize{14.4}{17.3}\selectfont\bfseries BÀI TẬP LỚN MÔN \TenMonHoc\par}
         \vspace{5mm}\hrule height .4pt\vspace{4mm}
         {\fontsize{14.4}{17.3}\selectfont\bfseries
-          Báo cáo bài tập lớn (Học kỳ 261)\par}
+          Đề tài dữ liệu\par}
         \vspace{4mm}
         {\fontsize{17.2}{19.3}\selectfont\bfseries Phân tích các yếu tố ảnh hưởng đến công suất tiêu thụ của GPU rời\par}
         \vspace{1mm}\hrule height .4pt
@@ -194,19 +207,21 @@
       \begin{minipage}{139mm}
         \fontsize{10}{12.4}\selectfont
         \begin{tabular}{@{}r@{\hspace{4mm}}l@{}}
-          Giảng viên hướng dẫn: & Huỳnh Thái Duy Phương\\[4mm]
-          Danh sách thành viên: & [Nguyễn Hoàng	Phúc] - [2633036] (Lớp L11, Nhóm 19)\\
-          & [Nguyễn Quốc Đạt] - [2510287] (Lớp L11, Nhóm 19)\\
-          & [Nguyễn Thái Sơn] - [2510216] (Lớp L11, Nhóm 19)\\
-          & [Nguyễn Thanh Lộc] - [2311958] (Lớp L11, Nhóm 19)\\
-          & [Văn Đức Hàng] - [2510303] (Lớp L11, Nhóm 19)\\
+          Giảng viên hướng dẫn: & ThS. Huỳnh Thái Duy Phương\\[4mm]
+          Sinh viên thực hiện:
+	 & Nguyễn Hoàng	Phúc -- 2633036 (Lớp L11, Nhóm 19)\\
+          & Nguyễn Quốc Đạt -- 2510287 (Lớp L11, Nhóm 19)\\
+          & Nguyễn Thái Sơn -- 2510216 (Lớp L11, Nhóm 19)\\
+          & Nguyễn Thanh Lộc -- 2311958 (Lớp L11, Nhóm 19)\\
+          & Văn Đức Hàng -- 2510303 (Lớp L11, Nhóm 19)\\
         \end{tabular}
       \end{minipage}};
   \node[anchor=north,inner sep=0]
     at ([yshift=-236.2mm]current page.north) {%
-      \fontsize{8}{10}\selectfont Thành phố Hồ Chí Minh, tháng 11 năm 2026};
+      \selectfont Thành phố Hồ Chí Minh, tháng 12 năm 2026};
 \end{tikzpicture}
 \null
+\end{singlespace}
 \end{titlepage}
 
 % ==================== PHAN CONG NHIEM VU ==========================
@@ -219,24 +234,24 @@
 \begingroup
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.15}
-\noindent\begin{tabularx}{\textwidth}{|c|>{\centering\arraybackslash}p{2.8cm}|c|>{\centering\arraybackslash}X|c|}
+\noindent\begin{tabularx}{\textwidth}{|c|>{\centering\arraybackslash}p{3.4cm}|c|>{\centering\arraybackslash}X|c|}
   \hline
   \textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Nhiệm vụ} & \textbf{Mức độ đóng góp}\\\hline
-  1 & [Nguyễn Hoàng	Phúc] & [2633036] & [Nhiệm vụ thành viên 1] & [\ldots]\,\%\\\hline
-  2 & [Nguyễn Quốc Đạt] & [2510287] & [Nhiệm vụ thành viên 2] & [\ldots]\,\%\\\hline
-  3 & [Nguyễn Thái Sơn] & [2510216] & [Nhiệm vụ thành viên 3] & [\ldots]\,\%\\\hline
-  4 & [Nguyễn Thanh Lộc] & [2311958] & [Nhiệm vụ thành viên 4] & [\ldots]\,\%\\\hline
-  5 & [Văn Đức Hàng] & [2510303] & [Nhiệm vụ thành viên 5] & [\ldots]\,\%\\\hline
+  1 & Nguyễn Hoàng Phúc & 2633036 & Thực hiện làm sạch dữ liệu \& ANOVA 1 chiều &  \%\\\hline
+  2 & Nguyễn Quốc Đạt & 2510287 & Tìm hiểu cơ sở lý thuyết, kiểm định 2 mẫu \& Tổng hợp báo cáo & [\ldots]\,\%\\\hline
+  3 & Nguyễn Thái Sơn & 2510216 & Thực hiện thống kê mô tả \& Kiểm định 1 mẫu & [\ldots]\,\%\\\hline
+  4 & Nguyễn Thanh Lộc & 2311958 & Tổng quan dữ liệu và ANOVA 2 chiều & [\ldots]\,\%\\\hline
+  5 & Văn Đức Hàng & 2510303 & Tìm hiểu cơ sở lý thuyết, Thực hiện Hồi quy tuyến tính đa biến \& Tổng hợp báo cáo & [\ldots]\,\%\\\hline
 \end{tabularx}
 \endgroup
 
 % ==================== MUC LUC VA DANH SACH HINH ===================
 \clearpage
 \tableofcontents
-\clearpage
-\phantomsection
-\addcontentsline{toc}{section}{\listfigurename}
-\listoffigures
+%\clearpage
+%\phantomsection
+%\addcontentsline{toc}{section}{\listfigurename}
+%\listoffigures
 % Neu can danh sach bang, bo dau % o ba dong sau:
 % \clearpage
 % \addcontentsline{toc}{section}{\listtablename}
@@ -250,51 +265,31 @@
 \input{sections/01_overview.tex}
 
 % Mục 2: Kiến thức nền
-\clearpage
+
 \input{sections/02_background.tex}
 
 % Mục 3: Tiền xử lý số liệu (bản rút gọn, dữ liệu 2057 dòng)
-\clearpage
+
 \input{sections/03_preprocessing.tex}
 
-% Mục 4: Thống kê mô tả (dữ liệu 2057 dòng)
-\clearpage
+% Mục 4: Kết quả và thảo luận (Thống kê mô tả + 5 bài toán suy diễn)
+\section{Kết quả và thảo luận}
+\label{sec:results_discussion}
 \input{sections/04_descriptive.tex}
-
-% Mục 5: Thống kê suy diễn (gồm đủ 5 phương pháp)
-\clearpage
-\section{Thống kê suy diễn}
-\label{sec:inferential}
-
-% 5.1 Kiểm định 1 mẫu
 \input{sections/05_1_one_sample.tex}
-
-% 5.2 Kiểm định 2 mẫu
-\clearpage
 \input{sections/05_2_two_sample.tex}
-
-% 5.3 ANOVA 1 chiều
-\clearpage
 \input{sections/05_3_anova_one_way.tex}
-
-% 5.4 ANOVA 2 chiều
-\clearpage
 \input{sections/05_4_anova_two_way.tex}
-
-% 5.5 Hồi quy tuyến tính đa biến
-\clearpage
 \input{sections/05_5_regression.tex}
 
-% Mục 6 & Mục 7 (giữ nguyên khung để hoàn thiện sau)
-\clearpage
-\section{Thảo luận và mở rộng}
-[Tóm tắt phát hiện chính, giới hạn và hướng nghiên cứu tiếp theo.]
+% Mục 5: Kết luận và đề nghị
+\input{sections/06_conclusion.tex}
 
-\section{Nguồn dữ liệu và nguồn code}
-\begin{itemize}
-  \item Dữ liệu: [Tên nguồn và đường dẫn].
-  \item Mã nguồn: [Đường dẫn kho mã hoặc tệp đính kèm].
-\end{itemize}
+%\section{Nguồn dữ liệu và nguồn code}
+%\begin{itemize}
+ % \item Dữ liệu: [Tên nguồn và đường dẫn].
+ % \item Mã nguồn: [Đường dẫn kho mã hoặc tệp đính kèm].
+%\end{itemize}
 
 % ==================== TAI LIEU THAM KHAO ==========================
 \clearpage
@@ -321,39 +316,18 @@
   \bibitem{duan1983} N.~Duan, ``Smearing estimate: A nonparametric retransformation
     method,'' \emph{J. Amer. Statist. Assoc.}, vol.~78, no.~383, pp.~605--610, 1983,
     doi: 10.1080/01621459.1983.10478017.
-
-  % Tài liệu giữ chỗ (placeholder) cho các trích dẫn ref1..ref19 ở Mục 2
-  \bibitem{ref1} [Chờ bổ sung tài liệu tham khảo \texttt{ref1} cho Mục 2 (ngưỡng 75 W khe PCIe).]
-  \bibitem{ref2} [Chờ bổ sung tài liệu tham khảo \texttt{ref2} cho Mục 2.]
-  \bibitem{ref3} [Chờ bổ sung tài liệu tham khảo \texttt{ref3} cho Mục 2.]
-  \bibitem{ref4} [Chờ bổ sung tài liệu tham khảo \texttt{ref4} cho Mục 2.]
-  \bibitem{ref5} [Chờ bổ sung tài liệu tham khảo \texttt{ref5} cho Mục 2.]
-  \bibitem{ref6} [Chờ bổ sung tài liệu tham khảo \texttt{ref6} cho Mục 2.]
-  \bibitem{ref7} [Chờ bổ sung tài liệu tham khảo \texttt{ref7} cho Mục 2.]
-  \bibitem{ref8} [Chờ bổ sung tài liệu tham khảo \texttt{ref8} cho Mục 2.]
-  \bibitem{ref9} [Chờ bổ sung tài liệu tham khảo \texttt{ref9} cho Mục 2.]
-  \bibitem{ref10} [Chờ bổ sung tài liệu tham khảo \texttt{ref10} cho Mục 2.]
-  \bibitem{ref11} [Chờ bổ sung tài liệu tham khảo \texttt{ref11} cho Mục 2.]
-  \bibitem{ref12} [Chờ bổ sung tài liệu tham khảo \texttt{ref12} cho Mục 2.]
-  \bibitem{ref13} [Chờ bổ sung tài liệu tham khảo \texttt{ref13} cho Mục 2.]
-  \bibitem{ref14} [Chờ bổ sung tài liệu tham khảo \texttt{ref14} cho Mục 2.]
-  \bibitem{ref15} [Chờ bổ sung tài liệu tham khảo \texttt{ref15} cho Mục 2.]
-  \bibitem{ref16} [Chờ bổ sung tài liệu tham khảo \texttt{ref16} cho Mục 2.]
-  \bibitem{ref17} [Chờ bổ sung tài liệu tham khảo \texttt{ref17} cho Mục 2.]
-  \bibitem{ref18} [Chờ bổ sung tài liệu tham khảo \texttt{ref18} cho Mục 2.]
-  \bibitem{ref19} [Chờ bổ sung tài liệu tham khảo \texttt{ref19} cho Mục 2.]
 \end{thebibliography}
 
 % ==================== PHU LUC ====================================
-\clearpage
-\appendix
-\phantomsection
-\section*{Phụ lục A}
-\addcontentsline{toc}{section}{Phụ lục A}
-\phantomsection
-\subsection*{Đoạn code được sử dụng}
-\addcontentsline{toc}{subsection}{Đoạn code được sử dụng}
-[Dán mã nguồn đầy đủ vào môi trường lstlisting, hoặc dùng lệnh dưới đây.]
+%\clearpage
+%\appendix
+%\phantomsection
+%\section*{Phụ lục A}
+%\addcontentsline{toc}{section}{Phụ lục A}%
+%\phantomsection
+%\subsection*{Đoạn code được sử dụng}
+%\addcontentsline{toc}{subsection}{Đoạn code được sử dụng}
+%[Dán mã nguồn đầy đủ vào môi trường lstlisting, hoặc dùng lệnh dưới đây.]
 
 % Neu co tep phan_tich.py, bo dau % o dong sau:
 % \lstinputlisting[language=Python]{phan_tich.py}

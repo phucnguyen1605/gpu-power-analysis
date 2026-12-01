@@ -2,79 +2,37 @@
 
 \subsubsection{Đề xuất phương pháp}
 
-Theo chuẩn kỹ thuật phần cứng máy tính, khe cắm mở rộng PCIe~x16 trên bo mạch chủ cung cấp công suất tối đa $75$\,W; các card đồ họa vượt ngưỡng này bắt buộc phải sử dụng thêm đầu cấp nguồn phụ từ bộ nguồn (PSU)[cite: 6]. Do đó, việc kiểm định mức công suất thiết kế trung bình của thị trường GPU rời so với ngưỡng $75$\,W giúp đánh giá xu hướng thiết kế hệ thống cấp điện của phần cứng đồ họa.
-
-\textbf{Bài toán.} Với mức ý nghĩa $\alpha = 0{,}05$ (độ tin cậy $95\%$), công suất thiết kế tối đa trung bình (\texttt{max\_power\_w}) của GPU rời có lớn hơn ngưỡng $75$\,W của khe PCIe hay không?
-
-Bài toán sử dụng toàn bộ $n = 2\,057$ GPU rời trong tập dữ liệu sạch (\texttt{gpus\_\allowbreak{}analysis.parquet})[cite: 6]. Từ các đặc trưng thống kê mẫu, ta có trung bình mẫu $\bar{x} = 124{,}93$\,W, độ lệch chuẩn mẫu $s = 76{,}94$\,W, trung vị $120{,}00$\,W, $\text{IQR} = 107{,}00$\,W và sai số chuẩn của trung bình mẫu là:
-\[
-  SE = \frac{s}{\sqrt{n}} = \frac{76{,}94}{\sqrt{2\,057}} = 1{,}70\text{\,W}.
-\]
-
-Gọi $\mu$ là công suất thiết kế tối đa trung bình tổng thể của GPU rời. Cặp giả thuyết kiểm định một phía bên phải được thiết lập như sau:
-\[
-  H_0: \mu = 75\text{\,W}, \qquad H_1: \mu > 75\text{\,W}.
-\]
+Với ngưỡng $75$\,W của khe PCIe~x16 (các card vượt ngưỡng cần nguồn phụ PSU), ta kiểm định xem công suất tối đa trung bình tổng thể $\mu$ của GPU rời trên tập dữ liệu sạch ($n = 2\,057$; $\bar{x} = 124{,}93$\,W, $s = 76{,}94$\,W, trung vị $120{,}00$\,W, $\text{IQR} = 107{,}00$\,W, $SE = s/\sqrt{n} = 1{,}70$\,W) có vượt $75$\,W ở mức $\alpha = 0{,}05$ hay không: $H_0: \mu = 75$\,W đối với $H_1: \mu > 75$\,W.
 
 \subsubsection{Phân tích kiểm định một mẫu}
 
 \paragraph{Kiểm tra điều kiện phân phối chuẩn.}
-Đặt $H_0$: dữ liệu \texttt{max\_power\_w} tuân theo phân phối chuẩn; $H_1$: không tuân theo phân phối chuẩn. Kiểm định Shapiro--Wilk cho giá trị $W = 0{,}954$ với $p = 6{,}16 \cdot 10^{-25} < 0{,}001$, bác bỏ giả thuyết phân phối chuẩn. Trên đồ thị Q--Q chuẩn (Hình~\ref{fig:one_sample_qq}), các điểm quan trắc ở vùng trung tâm bám khá sát đường tham chiếu đỏ nhưng cong lệch lên trên ở hai đầu mút, phản ánh phân bố dữ liệu bị lệch phải.
+Shapiro--Wilk bác bỏ phân phối chuẩn của \texttt{max\_power\_w} ($W = 0{,}954$, $p = 6{,}16 \cdot 10^{-25} < 0{,}001$); trên đồ thị Q--Q (Hình~\ref{fig:one_sample_qq}), hai đầu mút lệch lên phản ánh phân bố lệch phải. Tuy nhiên, do $n = 2\,057 \gg 30$, theo Định lý giới hạn trung tâm (CLT)~\cite{lumley2002}, $\bar{x}$ vẫn xấp xỉ chuẩn nên \textbf{kiểm định $t$ một mẫu} hợp lệ.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.64\linewidth]{figures/one_sample_qq.pdf}
+  \includegraphics[width=0.50\linewidth]{figures/one_sample_qq.pdf}
   \caption{Đồ thị Q--Q chuẩn của biến công suất tối đa \texttt{max\_power\_w} ($n = 2\,057$).}
   \label{fig:one_sample_qq}
 \end{figure}
 
-Tuy nhiên, vì cỡ mẫu rất lớn ($n = 2\,057 \gg 30$), theo Định lý giới hạn trung tâm (CLT)[cite: 7, 16], phân phối của trung bình mẫu $\bar{x}$ vẫn xấp xỉ phân phối chuẩn nên \textbf{kiểm định $t$ một mẫu} hoàn toàn hợp lệ.
-
 \paragraph{Thực hiện kiểm định $t$ một mẫu và ước lượng khoảng tin cậy.}
-Thống kê kiểm định $t$ với bậc tự do $\nu = n - 1 = 2\,056$ được tính bằng:
-\[
-  t_{qs} = \frac{\bar{x} - \mu_0}{SE} = \frac{124{,}93 - 75}{1{,}70} = 29{,}43.
-\]
-Với mức ý nghĩa $\alpha = 0{,}05$ (một phía phải), giá trị tới hạn là $t_{0{,}95;\ 2\,056} = 1{,}65$, suy ra miền bác bỏ là $RR = (1{,}65;\ +\infty)$. Giá trị quan sát $t_{qs} = 29{,}43$ nằm sâu trong miền bác bỏ với $p = 1{,}71 \cdot 10^{-159} < 0{,}001$, do đó ta bác bỏ giả thuyết $H_0$.
-
-Đồng thời, khoảng tin cậy $95\%$ (hai phía) cho công suất thiết kế tối đa trung bình $\mu$ là:
-\[
-  CI_{95\%}(\mu) = \bar{x} \pm t_{0{,}975;\ 2\,056} \cdot SE = 124{,}93 \pm 1{,}96 \times 1{,}70 = [121{,}61;\ 128{,}26]\text{\,W}.
-\]
+Với bậc tự do $\nu = n - 1 = 2\,056$, thống kê kiểm định $t_{qs} = (124{,}93 - 75)/1{,}70 = 29{,}43$ nằm sâu trong miền bác bỏ một phía $RR = (t_{0{,}95;\ 2\,056};\ +\infty) = (1{,}65;\ +\infty)$ ($p = 1{,}71 \cdot 10^{-159} < 0{,}001$), bác bỏ $H_0$. Khoảng tin cậy $95\%$ hai phía cho $\mu$ đạt $[121{,}61;\ 128{,}26]$\,W ($124{,}93 \pm 1{,}96 \times 1{,}70$).
 
 \paragraph{Kiểm tra độ bền vững của kết quả.}
-Do phân bố của biến \texttt{max\_power\_w} bị lệch phải bởi các dòng card đồ họa cao cấp có mức tiêu thụ lớn (lên tới $375$\,W), nhóm thực hiện thêm hai phép kiểm tra bổ trợ (tổng hợp ở Bảng~\ref{tab:one_sample_summary}) để bảo đảm kết luận không bị chi phối bởi giá trị ngoại lệ hay giả định phân phối chuẩn:
+Để loại trừ ảnh hưởng của độ lệch phải (tối đa $375$\,W), Bảng~\ref{tab:one_sample_summary} đối chiếu thêm hai phép kiểm tra:
 \begin{itemize}\tightlist
-  \item \textbf{Kiểm định phi tham số Wilcoxon có dấu :} Phương pháp này kiểm định dựa trên thứ hạng và mức trung vị ($120{,}00$\,W) thay vì trung bình cộng, không yêu cầu giả định phân phối chuẩn và ít chịu ảnh hưởng bởi các điểm ngoại lệ. Với cặp giả thuyết một phía phải so với ngưỡng $75$\,W, kiểm định cho thống kê $W = 1\,553\,910$ và $p = 1{,}60 \cdot 10^{-134} < 0{,}001$, tiếp tục bác bỏ $H_0$.
-  \item \textbf{Kiểm định $t$ trên thang đo logarit ($\ln P$):} Việc biến đổi dữ liệu sang thang logarit tự nhiên $\ln(\texttt{max\_power\_w})$ giúp giảm độ lệch phải và đưa phân bố về gần dạng đối xứng hơn. Kiểm định $t$ một mẫu so sánh trung bình của $\ln(\texttt{max\_power\_w})$ với $\ln(75)$ cho $t_{qs} = 15{,}02$ ($\nu = 2\,056$, $p = 8{,}98 \cdot 10^{-49} < 0{,}001$). Khi biến đổi ngược bằng hàm mũ ($e^{\overline{\ln P}}$), trung bình nhân của công suất GPU rời đạt $97{,}34$\,W (khoảng tin cậy $95\%$: $[94{,}08;\ 100{,}71]$\,W), vẫn cao hơn rõ rệt so với mức $75$\,W.
+  \item \textbf{Wilcoxon có dấu:} kiểm định theo hạng quanh trung vị ($120{,}00$\,W) không cần giả định chuẩn cho $W = 1\,553\,910$, $p = 1{,}60 \cdot 10^{-134} < 0{,}001$, tiếp tục bác bỏ $H_0$.
+  \item \textbf{Kiểm định $t$ trên thang logarit ($\ln P$):} biến đổi $\ln$ giảm độ lệch phải và cho $t_{qs} = 15{,}02$ ($\nu = 2\,056$, $p = 8{,}98 \cdot 10^{-49} < 0{,}001$) so với $\ln(75)$; trung bình nhân đạt $97{,}34$\,W (khoảng tin cậy $95\%$: $[94{,}08;\ 100{,}71]$\,W), vẫn vượt xa $75$\,W.
 \end{itemize}
 
 \begin{lstlisting}[language=Python]
-import numpy as np
-import pandas as pd
-from scipy import stats
-
-# Doc du lieu va tinh cac dai luong mau
-df = pd.read_parquet("data/processed/gpus_analysis.parquet")
 power = df["max_power_w"].dropna().astype(float)
-n = len(power)
-mean_val, sd_val = power.mean(), power.std(ddof=1)
-se_val = sd_val / np.sqrt(n)
-mu_0 = 75.0
-
-# 1. Kiem tra tinh chuan Shapiro-Wilk
 stats.shapiro(power)
-
-# 2. Kiem dinh t mot mau (H1: mu > 75) va KTC 95%
-t_stat, p_two = stats.ttest_1samp(power, popmean=mu_0)
-p_right = p_two / 2
-t_crit = stats.t.ppf(0.975, df=n - 1)
-ci_95 = (mean_val - t_crit * se_val, mean_val + t_crit * se_val)
-
-# 3. Kiem tra do ben vung: Wilcoxon va thang logarit
-stats.wilcoxon(power - mu_0, alternative="greater")
-log_p = np.log(power)
-stats.ttest_1samp(log_p, popmean=np.log(mu_0), alternative="greater")
+res = stats.ttest_1samp(power, popmean=75.0, alternative="greater")
+ci_95 = stats.ttest_1samp(power, 75.0).confidence_interval(0.95)
+stats.wilcoxon(power - 75.0, alternative="greater")
+stats.ttest_1samp(np.log(power), np.log(75.0), alternative="greater")
 \end{lstlisting}
 
 \begin{table}[H]
@@ -97,4 +55,4 @@ stats.ttest_1samp(log_p, popmean=np.log(mu_0), alternative="greater")
 
 \subsubsection{Kết luận}
 
-Ở mức ý nghĩa $\alpha = 0{,}05$, có bằng chứng thống kê rất mạnh ($t_{qs} = 29{,}43$, $p < 0{,}001$) khẳng định công suất thiết kế tối đa trung bình của GPU rời lớn hơn đáng kể so với ngưỡng $75$\,W của khe cắm PCIe, với khoảng tin cậy $95\%$ đạt $[121{,}61;\ 128{,}26]$\,W. Kết quả này nhất quán qua cả kiểm định phi tham số Wilcoxon có dấu ($p < 0{,}001$) và kiểm định trên thang đo logarit ($p < 0{,}001$), cho thấy đa số GPU rời cần trang bị đầu cấp nguồn phụ và giải pháp tản nhiệt riêng biệt.
+Với $\alpha = 0{,}05$, công suất thiết kế tối đa trung bình của GPU rời ($124{,}93$\,W; khoảng tin cậy $95\%$: $[121{,}61;\ 128{,}26]$\,W) lớn hơn có ý nghĩa ngưỡng $75$\,W của khe PCIe ($t_{qs} = 29{,}43$, $p < 0{,}001$) và đồng thuận qua kiểm định Wilcoxon lẫn thang logarit, khẳng định đa số GPU rời cần nguồn cấp phụ và tản nhiệt riêng.

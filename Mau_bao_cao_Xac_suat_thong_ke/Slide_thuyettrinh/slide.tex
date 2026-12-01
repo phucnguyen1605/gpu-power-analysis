@@ -1,0 +1,448 @@
+\documentclass{beamer}
+\usetheme{HCMUT}
+
+\usepackage[utf8]{vietnam}
+\usepackage{lmodern}
+\usepackage[protrusion=true,expansion=true,tracking=true,kerning=true]{microtype}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+
+% Mau xanh Bach Khoa (HCMUT_Blue)
+\definecolor{HCMUT_Blue}{RGB}{22, 65, 148}
+
+% Co chu vua van trong khung slide co sidebar
+\setbeamerfont{itemize/enumerate body}{size=\scriptsize}
+\setbeamerfont{itemize/enumerate subbody}{size=\scriptsize}
+\setbeamerfont{block title}{size=\footnotesize,series=\bfseries}
+\setbeamerfont{block body}{size=\scriptsize}
+
+\title[Phân tích công suất GPU rời]{Phân tích các yếu tố ảnh hưởng đến\\công suất tiêu thụ của GPU rời}
+\author[L11 -- Nhóm 19]{Lớp L11 -- Nhóm 19}
+\institute{Trường Đại học Bách khoa -- ĐHQG TP.HCM}
+\date{HK261 -- 12/2026}
+
+\graphicspath{{Image/}{../figures/}{../generated/}}
+
+% Nap cac macro so lieu tu bao cao chinh
+\input{../generated/overview_numbers.tex}
+\input{../generated/preprocessing_numbers.tex}
+\input{../generated/anova_numbers.tex}
+\input{../generated/anova_two_way_numbers.tex}
+\input{../generated/regression_numbers.tex}
+
+\begin{document}
+
+% --- Trang bia ---
+\begin{frame}[plain,t,noframenumbering]
+\titlepage
+\end{frame}
+
+% ===============================================================
+\section{1. Tổng quan}
+
+\begin{frame}{1.1 Bài toán thực tế \& Mục tiêu nghiên cứu}
+\footnotesize
+\begin{block}{Bài toán thực tế \& Câu hỏi trung tâm}
+Khe cắm PCIe~x16 trên bo mạch chủ chỉ cấp tối đa \textbf{75\,W}; GPU vượt ngưỡng này cần nguồn phụ PSU và tản nhiệt riêng, tạo phân hóa lớn giữa \textbf{Desktop} và \textbf{Laptop}. Đề tài trả lời bằng Python trên \texttt{All\_GPUs.csv}: \textit{công suất tối đa phân bố ra sao quanh mốc 75\,W và các yếu tố phần cứng nào chi phối mức công suất này?}
+\end{block}
+
+\vspace{0.15cm}
+\textbf{Bốn mục tiêu trọng tâm:}
+\begin{enumerate}\setlength{\itemsep}{3pt}
+  \item \textbf{Xử lý \& mô tả dữ liệu:} Làm sạch \texttt{All\_GPUs.csv}, chuẩn hóa đơn vị đo, xử lý khuyết và hệ thống hóa đặc trưng phân bố GPU rời.
+  \item \textbf{Kiểm định ngưỡng nguồn \& phân khúc:} Kiểm định công suất trung bình GPU rời so với 75\,W ($t$ một mẫu) và chênh lệch Desktop--Laptop (Welch hai mẫu).
+  \item \textbf{Tác động bộ nhớ, hãng \& tương tác:} ANOVA một chiều theo loại bộ nhớ và ANOVA hai chiều theo hãng $\times$ phân khúc.
+  \item \textbf{Hồi quy đa biến \& kiểm chứng dự báo:} Xây dựng mô hình log--tuyến tính bội và đánh giá qua kiểm định chéo 5 phần theo kiến trúc.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{1.2 Nguồn dữ liệu thô: \texttt{All\_GPUs.csv}}
+\scriptsize
+\textbf{Nguồn:} Tập \textit{Computer Parts} (Kaggle -- Game-Debate/Intel), gồm \textbf{\OvwRowsRaw{}} quan trắc $\times$ \textbf{\OvwColsRaw{}} biến, giai đoạn \OvwDateMin{}--\OvwDateMax{} (\OvwDateUnknown{} dòng không rõ năm).
+
+\vspace{0.12cm}
+\begin{table}[h]
+\centering
+\resizebox{\linewidth}{!}{%
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrr|lrr@{}}
+\toprule
+\rowcolor{HCMUT_Blue!15}
+\textbf{Hãng sản xuất} & \textbf{Số mẫu} & \textbf{Tỷ lệ} & \textbf{Phân loại thô} & \textbf{Số mẫu} & \textbf{Ghi chú} \\
+\midrule
+Nvidia & \OvwNvidiaCount & \OvwNvidiaPct\% & GPU rời (\texttt{Dedicated}) & \OvwDedicatedYes & Tích hợp: \OvwDedicatedNo; NA: \OvwDedicatedMissing \\
+AMD    & \OvwAmdCount    & \OvwAmdPct\%    & Desktop / Laptop            & \OvwNotebookNo{} / \OvwNotebookYes & --- \\
+Intel  & \OvwIntelCount  & \OvwIntelPct\%  & Có \texttt{Max\_Power}      & \OvwPowerObserved & Khuyết: \OvwPowerMissing{} (\OvwPowerMissingPct\%) \\
+ATI    & \OvwAtiCount    & \OvwAtiPct\%    & Khuyết \texttt{Core\_Speed} & \OvwCoreSpeedMissing & Ẩn dưới \texttt{"-"} \& rỗng \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\vspace{0.08cm}
+\textbf{Hạn chế của dữ liệu thô cần xử lý:}
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item Chỉ \OvwDefaultNumericCols/\OvwColsRaw{} cột được nhận diện là kiểu số; \OvwDefaultObjectCols{} cột là chuỗi chứa đơn vị (\texttt{Watts}, \texttt{GB/sec}, \texttt{MB/sec}) và ký hiệu nhân \texttt{a (xN)}.
+  \item Trộn lẫn GPU tích hợp, cấu hình đa GPU (SLI/CrossFire), card chưa phát hành và nhiều biến khuyết cao (\texttt{Release\_Price} khuyết \OvwPriceMissingPct\%); nhiều biến thể dùng chung kiến trúc chip.
+\end{itemize}
+\end{frame}
+
+% ===============================================================
+\section{2. Lý thuyết \& Xử lý}
+
+\begin{frame}{2.1 Khung phương pháp \& Cấu trúc chương trình}
+\scriptsize
+\textbf{Đường ống Python tái lập:}
+\texttt{All\_GPUs.csv} $\to$ \texttt{Tiền xử lý} $\to$ \texttt{gpus\_analysis.parquet} $\to$ \texttt{Mô tả \& 5 kiểm định} $\to$ \texttt{LaTeX}
+
+\vspace{0.12cm}
+\begin{table}[h]
+\centering
+\resizebox{\linewidth}{!}{%
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\rowcolor{HCMUT_Blue!15}
+\textbf{Giai đoạn} & \textbf{Phương pháp thống kê} & \textbf{Hàm / Cấu trúc Python chính} \\
+\midrule
+Tiền xử lý & Chuẩn hóa chuỗi, regex đơn vị, sửa \texttt{(xN)}, lọc & \texttt{read\_raw}, \texttt{clean\_text}, \texttt{parse\_columns}, \texttt{filter\_rows} \\
+Mô tả \& giả định & Xu hướng trung tâm, Shapiro--Wilk, Levene & \texttt{pandas.DataFrame}, \texttt{stats.shapiro}, \texttt{stats.levene} \\
+1 \& 2 mẫu & $t$ một mẫu, Welch $t$, Wilcoxon, Mann--Whitney $U$ & \texttt{stats.ttest\_1samp}, \texttt{ttest\_ind}, \texttt{wilcoxon}, \texttt{mannwhitneyu} \\
+ANOVA 1 \& 2 chiều & Fisher $F$, Type III SS, Tukey HSD, Welch/Kruskal & \texttt{anova\_oneway}, \texttt{tukey\_hsd}, \texttt{run\_two\_way\_anova} \\
+Hồi quy \& Dự báo & OLS log--tuyến tính, SE cụm CR1, VIF, 5-fold CV & \texttt{sm.OLS}, \texttt{get\_robustcov\_results}, \texttt{variance\_inflation\_factor} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\vspace{0.08cm}
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \textbf{Quy ước suy diễn:} Biến đáp ứng $P = \texttt{Max\_Power}$ (W); kiểm định giả thuyết với $\alpha = 0{,}05$ (riêng hồi quy siết $\alpha = \RegAlpha$, độ tin cậy $\RegConfidence\%$).
+  \item \textbf{Xử lý phụ thuộc cụm:} Nhiều card dùng chung nhân chip nên kiểm chứng thêm ở mức \texttt{architecture} hoặc dùng sai số chuẩn vững theo cụm CR1.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{2.2 Kỹ thuật tiền xử lý \& Kiểm tra dữ liệu khuyết}
+\scriptsize
+\textbf{Ba nguyên tắc:} (1) Bất biến tệp CSV gốc; (2) Tách định dạng fail-fast khi gặp đơn vị lạ; (3) Không điền khuyết nhân tạo (complete-case). Chọn \PreColsSelected/\PreColsRaw{} biến (bỏ rò rỉ hậu công suất \texttt{PSU}, \texttt{Power\_Connector}).
+
+\vspace{0.08cm}
+\begin{itemize}\setlength{\itemsep}{2.5pt}
+  \item \textbf{Chuẩn hóa chuỗi \& đơn vị:} Đổi \texttt{""}, \texttt{"-"}, \texttt{"Unknown Release Date"} thành \texttt{NA} (\PreCellsMarkedMissing{} ô), sửa lỗi UTF-8; quy đổi \PreBandwidthInMb{} dòng \texttt{MB/sec} $\to$ \texttt{GB/s} (tránh sai lệch $1000\times$).
+  \item \textbf{Sửa lỗi \texttt{(xN)} \& giá trị phi lý:} Phát hiện \PreRopsMultiplier{} dòng bị chia $N$ ở \texttt{TMUs} và \texttt{Memory\_Bus}; nhân lại $N$ giúp lỗi đẳng thức vật lý texture giảm $\PreTextureMismatchBefore \to \PreTextureMismatchAfter$, băng thông $\PreBandwidthMismatchBefore \to \PreBandwidthMismatchAfter$ (còn \PreRepairedInFinal{} dòng ở \PreRepairedYears{}); gán \texttt{1\,W} $\to$ \texttt{NA}.
+  \item \textbf{Lọc phạm vi:} Từ \PreRowsRaw{} dòng loại tích hợp/NA (\the\numexpr\PreIntegrated+\PreUnknownDedicated\relax{}), đa GPU (\PreMultiGpuRemoved{}), chưa phát hành (\PreUnreleasedRemoved{}), thiếu biến bắt buộc (\PreIncompleteRemoved{}) $\to$ \textbf{\PreRowsFinal{} GPU rời đơn nhân} (\PreDesktop{} Desktop, \PreLaptop{} Laptop; \PreReleaseYearMin{}--\PreReleaseYearMax{}).
+  \item \textbf{Dữ liệu khuyết (\texttt{core\_speed\_mhz} tùy chọn):} Loại bỏ điền trung vị vì làm co SD ($\PrePowerSdDropped \to \PrePowerSdImputed$\,W); giữ \texttt{core\_speed\_mhz} tùy chọn (khuyết \PreCoreMissingInFinal{} dòng) do đa cộng tuyến mạnh với tiến trình ($r=\PreCoreProcessCorr$) và năm ($r=\PreCoreYearCorr$). Khuyết thiên về card cũ ($z=\PreMissingYearZ$, $p$~\PreMissingYearP{}) $\to$ phạm vi suy diễn tập trung giai đoạn 2006--\PreReleaseYearMax{}.
+\end{itemize}
+\end{frame}
+
+% ===============================================================
+\section{3. Thống kê mô tả}
+
+\begin{frame}{3.1 Đặc trưng mẫu định lượng \& Cơ cấu hãng}
+\scriptsize
+\begin{table}[h]
+\centering
+\resizebox{\linewidth}{!}{%
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\rowcolor{HCMUT_Blue!15}
+\textbf{Biến kỹ thuật ($n = 2\,057$)} & \textbf{Min} & \textbf{Max} & \textbf{Mean} & \textbf{SD} & \textbf{Median} & \textbf{Q1} & \textbf{Q3} & \textbf{IQR} \\
+\midrule
+\texttt{max\_power\_w} (Watts)           & 5,00   & 375,00   & 124,93   & 76,94   & 120,00   & 64,00   & 171,00   & 107,00 \\
+\texttt{process\_nm} (nm)                & 14,00  & 150,00   & 30,93    & 13,63   & 28,00    & 28,00   & 40,00    & 12,00 \\
+\texttt{memory\_bandwidth\_gb\_s} (GB/s) & 4,00   & 547,20   & 144,86   & 110,73  & 112,20   & 57,70   & 224,00   & 166,30 \\
+\texttt{memory\_mb} (MB)                 & 128,00 & 16384,00 & 3063,13  & 2531,27 & 2048,00  & 1024,00 & 4096,00  & 3072,00 \\
+\texttt{tmus}                            & 4,00   & 256,00   & 76,58    & 57,33   & 64,00    & 32,00   & 120,00   & 88,00 \\
+\texttt{texture\_rate\_per\_watt}        & 0,03   & 1,92     & 0,66     & 0,37    & 0,59     & 0,37    & 0,84     & 0,47 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\vspace{0.12cm}
+\begin{columns}[T,totalwidth=\linewidth]
+\begin{column}{0.46\linewidth}
+\textbf{Cơ cấu hãng sản xuất (tập sạch):}
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \textbf{Nvidia:} $1\,186$ mẫu ($57{,}66\%$)
+  \item \textbf{AMD:} $794$ mẫu ($38{,}60\%$)
+  \item \textbf{ATI:} $77$ mẫu ($3{,}74\%$, chỉ có Desktop)
+\end{itemize}
+\end{column}
+\begin{column}{0.51\linewidth}
+\textbf{Đặc điểm nổi bật:}
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \texttt{max\_power\_w} trải rộng 5--375\,W, lệch phải ($\text{Mean} = 124{,}93 > \text{Median} = 120{,}00$\,W).
+  \item Tiến trình \texttt{process\_nm} tập trung quanh 28--40\,nm ($\text{IQR} = 12$\,nm).
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{3.2 Trực quan hóa phân bố \& Tương quan Pearson}
+\begin{center}
+  \begin{minipage}[b]{0.32\linewidth}\centering
+    \includegraphics[width=\linewidth,height=2.65cm,keepaspectratio]{histogram_max_power.png}\\
+    {\tiny (a) Phân bố gốc \& logarit}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.32\linewidth}\centering
+    \includegraphics[width=\linewidth,height=2.65cm,keepaspectratio]{boxplot_max_power.png}\\
+    {\tiny (b) Theo hãng \& phân khúc}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.32\linewidth}\centering
+    \includegraphics[width=\linewidth,height=2.65cm,keepaspectratio]{correlation_matrix.png}\\
+    {\tiny (c) Ma trận tương quan}
+  \end{minipage}
+\end{center}
+
+\vspace{0.05cm}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \textbf{Histogram (a):} \texttt{max\_power\_w} lệch phải mạnh (75\% mẫu $\le 171$\,W); biến đổi $\ln P$ thu gọn về vùng $4{,}0$--$5{,}5$, cân đối hơn cho mô hình hóa.
+  \item \textbf{Boxplot (b):} Laptop có trung vị ($28$--$35$\,W) và IQR thấp hơn hẳn Desktop ($120$--$143$\,W); ngoại lệ tập trung ở GPU máy trạm/laptop gaming.
+  \item \textbf{Tương quan (c):} Công suất tương quan thuận rất mạnh với \texttt{memory\_bandwidth\_gb\_s} ($r=0{,}85$) và \texttt{tmus} ($r=0{,}83$); \texttt{process\_nm} tương quan nghịch với hiệu suất năng lượng ($r=-0{,}70$); \texttt{tmus} và băng thông tương quan cao ($r=0{,}95$).
+\end{itemize}
+\end{frame}
+
+% ===============================================================
+\section{4. Suy diễn}
+
+\begin{frame}{4.1 Kiểm định một mẫu: Ngưỡng 75\,W khe PCIe}
+\begin{columns}[T,totalwidth=\linewidth]
+\begin{column}{0.56\linewidth}
+\scriptsize
+\textbf{Giả thuyết ($\alpha = 0{,}05$, $n = 2\,057$):} $H_0: \mu = 75$\,W vs $H_1: \mu > 75$\,W.
+Shapiro--Wilk bác bỏ chuẩn ($W = 0{,}954$, $p = 6{,}16 \cdot 10^{-25}$), song $n \gg 30$ nên kiểm định $t$ hợp lệ theo CLT.
+
+\vspace{0.12cm}
+\resizebox{\linewidth}{!}{%
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\rowcolor{HCMUT_Blue!15}
+\textbf{Phương pháp} & \textbf{Thống kê} & \textbf{Ước lượng / KTC 95\%} & \textbf{$p$} \\
+\midrule
+$t$ một mẫu (W)     & $t_{qs} = 29{,}43$ & $124{,}93$ [$121{,}61;\ 128{,}26$] & $<0{,}001$ \\
+Wilcoxon có dấu     & $W = 1\,553\,910$  & Trung vị $120{,}00$\,W             & $<0{,}001$ \\
+$t$ trên $\ln P$    & $t_{qs} = 15{,}02$ & TB nhân $97{,}34$ [$94{,}08;\ 100{,}71$] & $<0{,}001$ \\
+\bottomrule
+\end{tabular}%
+}
+
+\vspace{0.12cm}
+\begin{block}{Kết luận}
+Bác bỏ $H_0$ ($p < 0{,}001$ qua cả 3 phép kiểm chứng): công suất trung bình GPU rời vượt xa mốc 75\,W, đa số cần nguồn phụ PSU.
+\end{block}
+\end{column}
+\begin{column}{0.41\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{one_sample_qq.pdf}\\
+{\tiny Đồ thị Q--Q chuẩn biến \texttt{max\_power\_w}}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{4.2 Kiểm định hai mẫu: Desktop vs Laptop}
+\begin{columns}[T,totalwidth=\linewidth]
+\begin{column}{0.56\linewidth}
+\scriptsize
+\textbf{Mẫu:} Desktop $n_1 = 1\,786$ (TB $137{,}1$\,W, SD $74{,}3$) vs Laptop $n_2 = 271$ (TB $44{,}5$\,W, SD $33{,}8$).
+Levene bác bỏ phương sai bằng nhau ($F_{BF} = 197{,}23$, $p < 0{,}001$) $\to$ dùng \textbf{Welch $t$-test}.
+
+\vspace{0.10cm}
+\resizebox{\linewidth}{!}{%
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\rowcolor{HCMUT_Blue!15}
+\textbf{Kiểm định} & \textbf{Thống kê} & \textbf{Ước lượng (KTC 95\%)} & \textbf{$p$} \\
+\midrule
+Welch $t$ (chính)        & $t_W = 34{,}29$ ($\nu=749{,}9$) & $92{,}6$\,W [$87{,}3;\ 97{,}9$]  & $<0{,}001$ \\
+$t$ phương sai gộp       & $t = 20{,}22$                   & $92{,}6$\,W [$83{,}7;\ 101{,}6$] & $<0{,}001$ \\
+Mann--Whitney $U$        & $U = 426\,297$                  & $\hat{P}(X_1 > X_2) = 0{,}881$   & $<0{,}001$ \\
+Welch trên $\ln P$       & $t_W = 25{,}43$                 & $3{,}32\times$ [$3{,}03;\ 3{,}65$] & $<0{,}001$ \\
+Welch mức kiến trúc      & $t_W = 13{,}06$                 & $78{,}3$\,W [$66{,}5;\ 90{,}1$]  & $<0{,}001$ \\
+\bottomrule
+\end{tabular}%
+}
+
+\vspace{0.10cm}
+\textbf{Kết luận:} Desktop cao hơn Laptop $92{,}6$\,W ($d = 1{,}32$ rất lớn), nhất quán trên thang log và khi gộp theo 356 kiến trúc chip.
+\end{column}
+\begin{column}{0.41\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{two_sample_boxplot.pdf}\\
+{\tiny Boxplot so sánh Desktop vs Laptop}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{4.3 ANOVA một chiều: Theo nhóm loại bộ nhớ}
+\begin{columns}[T,totalwidth=\linewidth]
+\begin{column}{0.56\linewidth}
+\scriptsize
+So sánh \AnovaGroups{} nhóm ($n = \AnovaRows{}$, bỏ ``Other'' \AnovaOtherRows{} card): DDR2, DDR3, GDDR3, GDDR5, GDDR5X.
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \textbf{Giả định:} Shapiro--Wilk không chuẩn (CLT bền khi $n_i \ge \AnovaSizeMin{}$); Levene bác bỏ phương sai bằng nhau ($F_{BF} = \AnovaLeveneW$, tỉ số SD $= \AnovaSdRatio$).
+  \item \textbf{Kết quả ANOVA:} $F = \AnovaClassicF > \AnovaClassicFCritical$ ($p < 0{,}001$, $\eta^2 = \AnovaEtaSq$ hay $\AnovaEtaSqPercent\%$).
+  \item \textbf{Đối chứng:} Welch ANOVA ($F = \AnovaWelchF$, $p < 0{,}001$) và Kruskal--Wallis ($H = \AnovaKruskalH$, $p < 0{,}001$) đồng thuận.
+  \item \textbf{Hậu kiểm Tukey HSD:} \AnovaPairsSignificant/\AnovaPairs{} cặp khác biệt, xếp thứ tự $\text{DDR2} \approx \text{DDR3} < \text{GDDR3} < \text{GDDR5} < \text{GDDR5X}$ (GDDR5X vượt GDDR5 $\AnovaGddrFiveXMinusGddrFive$\,W).
+\end{itemize}
+\end{column}
+\begin{column}{0.41\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{anova_boxplot.pdf}\\
+{\tiny Phân bố công suất theo loại bộ nhớ}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{4.4 ANOVA hai chiều: Hãng $\times$ Phân khúc}
+\scriptsize
+Mô hình $Y_{ijk} = \mu + \tau_i + \beta_j + (\tau\beta)_{ij} + \varepsilon_{ijk}$ trên $N = \AnovaSampleN{}$ card (Nvidia, AMD; bỏ ATI do khuyết Laptop), dùng \textbf{Type III SS} ($\alpha = \AnovaAlpha$, $f_{\text{crit}} = \AnovaFCrit$).
+
+\vspace{0.08cm}
+\begin{table}[h]
+\centering
+\resizebox{\linewidth}{!}{%
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr|rrrr@{}}
+\toprule
+\rowcolor{HCMUT_Blue!15}
+& \multicolumn{4}{c|}{\textbf{Thang gốc (W), tỉ số SD = \AnovaRawSdRatio}} & \multicolumn{4}{c}{\textbf{Thang logarit ($\ln$W), tỉ số SD = \AnovaLogSdRatio}} \\
+\textbf{Nguồn biến thiên} & \textbf{$SS$} & \textbf{$F$} & \textbf{$p$} & \textbf{$\eta_p^2$} & \textbf{$SS$} & \textbf{$F$} & \textbf{$p$} & \textbf{$\eta_p^2$} \\
+\midrule
+Hãng ($A$)       & $11\,102$   & $\AnovaRawFMaker$ & \AnovaRawPMaker & \AnovaRawEtaMaker & $10{,}47$  & $\AnovaLogFMaker$ & \AnovaLogPMaker & \AnovaLogEtaMaker \\
+Phân khúc ($B$)  & $2\,024\,257$ & $\AnovaRawFSeg$   & \AnovaRawPSeg   & \AnovaRawEtaSeg   & $337{,}17$ & $\AnovaLogFSeg$   & \AnovaLogPSeg   & \AnovaLogEtaSeg \\
+Tương tác ($AB$) & $8\,744$    & $\AnovaRawFInter$ & \AnovaRawPInter & \AnovaRawEtaInter & $4{,}07$   & $\AnovaLogFInter$ & \AnovaLogPInter & \AnovaLogEtaInter \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\centering
+\includegraphics[width=0.90\linewidth,height=0.40\textheight,keepaspectratio]{anova_interaction.pdf}
+\end{frame}
+
+\begin{frame}{4.5 Hậu kiểm ANOVA hai chiều \& Tương tác}
+\begin{columns}[T,totalwidth=\linewidth]
+\begin{column}{0.53\linewidth}
+\scriptsize
+\textbf{Kết luận tương tác trên thang logarit:}
+\begin{itemize}\setlength{\itemsep}{2.5pt}
+  \item \textbf{Hậu kiểm Tukey HSD:} 5/6 cặp có KTC 95\% đồng thời không chứa 0 ($p < 0{,}001$).
+  \item \textbf{Tại Desktop:} Nvidia và AMD tương đương về thống kê (TB nhân \AnovaGeomNvidiaDesktop{} vs \AnovaGeomAmdDesktop~W, $p$~\AnovaLogTukeyDeskP).
+  \item \textbf{Tại Laptop:} Nvidia cao hơn AMD \textbf{\AnovaLaptopGeomGapPct\%} (\AnovaGeomNvidiaLaptop{} vs \AnovaGeomAmdLaptop~W, $p$~\AnovaLogTukeyLapP).
+  \item \textbf{Kiểm chứng Welch $t$-test đơn:} Khẳng định chênh lệch Laptop ngay trên thang gốc ($t = \AnovaRawWelchLaptopT$, $p$~\AnovaRawWelchLaptopP) lẫn log ($p$~\AnovaLogWelchLaptopP), cho thấy tương tác là bản chất thật của dữ liệu.
+\end{itemize}
+\end{column}
+\begin{column}{0.44\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{anova_tukey_ci.pdf}\\
+{\tiny Khoảng tin cậy 95\% Tukey HSD ($\ln$W)}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{4.6 Hồi quy tuyến tính bội trên thang logarit ($\ln P$)}
+\scriptsize
+$z_i = \ln P_i = \beta_0 + \beta_1 \ln B_i + \beta_2 \ln F_i + \beta_3 L_i + \beta_4 \ln M_i + \gamma_{\mathrm{AMD}} D_{i,\mathrm{AMD}} + \gamma_{\mathrm{ATI}} D_{i,\mathrm{ATI}} + \delta N_i + \varepsilon_i$
+
+\vspace{0.06cm}
+\textbf{Cỡ mẫu:} $n = \RegN$ (\RegClusters{} cụm kiến trúc, SE cụm CR1, $\alpha = \RegAlpha$): $\mathbf{R^2 = \RegRSquared}$, $\mathbf{R^2_{\mathrm{adj}} = \RegAdjRSquared}$, Wald $F(\RegPrimaryDfOne;\ \RegPrimaryDfTwo) = \RegPrimaryF$ ($p = \RegPrimaryP$).
+
+\vspace{0.10cm}
+\begin{table}[h]
+\centering
+\resizebox{\linewidth}{!}{%
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+\rowcolor{HCMUT_Blue!15}
+\textbf{Biến / Hệ số} & \textbf{Ước lượng} & \textbf{SE (Cụm)} & \textbf{Tác động (\%)} & \textbf{$p$ (Cụm)} & \textbf{Ý nghĩa ($\alpha = 0{,}005$)} \\
+\midrule
+Băng thông ($\ln B$)     & $+0{,}695$ & $0{,}024$ & $+0{,}694\%$ / $+1\%$ & $7{,}25 \cdot 10^{-83}$ & Chi phối mạnh nhất \\
+Tiến trình ($L$, nm)     & $+0{,}018$ & $0{,}003$ & $+1{,}840\%$ / $+1$\,nm & $2{,}36 \cdot 10^{-10}$ & Tiến trình nhỏ tiết kiệm điện \\
+Dung lượng VRAM ($\ln M$)& $+0{,}099$ & $0{,}035$ & $+0{,}098\%$ / $+1\%$ & $0{,}0045$              & Có ý nghĩa \\
+Xung nhịp lõi ($\ln F$)  & $-0{,}047$ & $0{,}109$ & ---                   & $0{,}6628$              & Không ý nghĩa khi kiểm soát $B, L, M$ \\
+\texttt{Laptop} vs \texttt{Desktop} & $-0{,}500$ & $0{,}056$ & $-39{,}333\%$ & $4{,}20 \cdot 10^{-17}$ & Thấp hơn gần 40\% ở cùng thông số \\
+\texttt{AMD} / \texttt{ATI} vs \texttt{Nvidia} & $-0{,}024$ / $-0{,}129$ & $0{,}035$ / $0{,}059$ & --- & $0{,}4904$ / $0{,}0296$ & Không khác biệt ý nghĩa \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+\end{frame}
+
+\begin{frame}{4.7 Chẩn đoán mô hình \& Dự báo ngoài mẫu}
+\begin{columns}[T,totalwidth=\linewidth]
+\begin{column}{0.55\linewidth}
+\scriptsize
+\textbf{Kiểm tra giả định OLS:}
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \textbf{Đa cộng tuyến:} Mọi biến $\mathrm{VIF} < 5$ ($\mathrm{VIF}_{\max} = \RegMaxVIF$ ở $\ln F$).
+  \item \textbf{Phương sai sai số:} Breusch--Pagan \& White bác bỏ đồng nhất ($p < 10^{-50}$) $\to$ bắt buộc dùng SE cụm CR1.
+  \item \textbf{Chuẩn hóa phần dư:} Shapiro--Wilk bác bỏ do hai đuôi ($W = 0{,}974$), song tiệm cận cụm vẫn hợp lệ với $n = \RegN$.
+\end{itemize}
+
+\vspace{0.08cm}
+\textbf{Kiểm định chéo 5 phần tách theo kiến trúc:}
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item Biến đổi ngược thang Watt bằng Duan smearing ($\hat{\phi}$ tính riêng trên tập train): $\mathbf{R^2_{\mathrm{CV}} = \RegCVRSquaredW}$, $\mathbf{\mathrm{RMSE} = \RegCVRMSE}$\,W, $\mathbf{\mathrm{MAE} = \RegCVMAE}$\,W.
+  \item \textbf{Giới hạn:} Chỉ áp dụng trong miền thông số 2006--2017; KTC $\RegConfidence\%$ bao phủ trung bình hình học chứ không phải từng card đơn lẻ.
+\end{itemize}
+\end{column}
+\begin{column}{0.42\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{regression_actual_vs_pred.pdf}\\
+{\tiny Thực tế vs Dự báo CV 5 phần (W)}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ===============================================================
+\section{5. Kết luận}
+
+\begin{frame}{5. Kết luận, Ưu/Nhược điểm \& Đề nghị mở rộng}
+\begin{columns}[T,totalwidth=\linewidth]
+\begin{column}{0.49\linewidth}
+\scriptsize
+\begin{block}{Tổng hợp kết quả chính ($n = 2\,057$)}
+Công suất GPU rời do \textbf{ràng buộc nhiệt--điện của phân khúc} và \textbf{quy mô phần cứng} chi phối, thay vì thương hiệu nhà sản xuất.
+\end{block}
+\vspace{0.05cm}
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \textbf{1 mẫu:} TB $124{,}93$\,W vượt $75$\,W ($p<0{,}001$).
+  \item \textbf{2 mẫu:} Desktop vượt Laptop $92{,}6$\,W ($d=1{,}32$).
+  \item \textbf{ANOVA 1 chiều:} Tăng dần $\text{DDR2} \approx \text{DDR3} < \text{GDDR3} < \text{GDDR5} < \text{GDDR5X}$.
+  \item \textbf{ANOVA 2 chiều:} Tương tác mạnh ở Laptop (Nvidia hơn AMD $\AnovaLaptopGeomGapPct\%$).
+  \item \textbf{Hồi quy:} $R^2=\RegRSquared$, $R^2_{\mathrm{CV}}=\RegCVRSquaredW$; \texttt{AMD}/\texttt{ATI} không khác \texttt{Nvidia} khi kiểm soát thông số.
+\end{itemize}
+\end{column}
+\begin{column}{0.48\linewidth}
+\scriptsize
+\begin{block}{Ưu điểm}
+Quy trình Python tái lập, sửa lỗi bằng đẳng thức vật lý; kiểm chứng đa lớp (tham số, phi tham số, log, SE cụm CR1); CV 5 phần theo kiến trúc + Duan smearing.
+\end{block}
+\vspace{0.04cm}
+\begin{block}{Nhược điểm (Hạn chế)}
+Cụm kiến trúc làm giả định độc lập ở kiểm định 1--2 mẫu \& ANOVA chỉ gần đúng; dữ liệu lệch phải \& thiếu số nhân xử lý, diện tích đế (2003--2017).
+\end{block}
+\vspace{0.04cm}
+\begin{block}{Đề nghị mở rộng}
+Kiểm chứng ngoài mẫu trên GPU 2018--2025 (GDDR6/HBM), bổ sung số nhân xử lý và thử mô hình hiệu ứng hỗn hợp.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% --- Trang cam on ---
+\ThankYouFrame
+
+\end{document}
