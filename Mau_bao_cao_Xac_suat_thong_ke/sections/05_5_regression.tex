@@ -1,10 +1,7 @@
 % Mục 5.2: Bài toán hồi quy tuyến tính bội.
 % Số liệu lấy từ generated/regression_*.tex, sinh bởi scripts/reports/report_regression.py.
-% Dùng nguyên bộ dữ liệu cuối của Mục 3 (loại các dòng khuyết xung nhịp lõi);
+% Dùng nguyên bộ dữ liệu cuối của Mục 3 (không đưa core_speed_mhz vào mô hình nên giữ trọn n = 2057);
 % mục này không sửa hay tạo thêm dữ liệu.
-% Cần: booktabs, graphicx, listings, amsmath; macro \Reg... từ regression_numbers.tex.
-% Khi ghép vào báo cáo chính: thêm hai tài liệu cameron2015 và duan1983
-% (xem preview_section5_regression.tex).
 
 \subsection{Bài toán hồi quy tuyến tính}
 \label{sec:regression}
@@ -14,22 +11,28 @@
 
 Để tách tác động riêng của từng thông số phần cứng khi các yếu tố cùng đổi theo thế hệ, ta xây dựng mô hình hồi quy tuyến tính bội trên $\ln P_i$.
 
-\textbf{Bài toán.} Với $\alpha = \RegAlpha$ (độ tin cậy $\RegConfidence\%$), băng thông bộ nhớ, xung nhịp lõi, tiến trình chế tạo và dung lượng bộ nhớ có đồng thời liên hệ có ý nghĩa với $\ln P$ sau khi kiểm soát hãng và phân khúc hay không?
+\textbf{Bài toán.} Với $\alpha = \RegAlpha$ (độ tin cậy $\RegConfidence\%$), băng thông bộ nhớ, tiến trình chế tạo và dung lượng bộ nhớ có đồng thời liên hệ có ý nghĩa với $\ln P$ sau khi kiểm soát hãng và phân khúc hay không?
 
-Từ \RegRowsInput{} dòng ở Mục~3, mô hình loại \RegRowsExcluded{} dòng thiếu \texttt{core\_speed\_mhz}, còn $n = \RegN{}$ quan sát thuộc \RegClusters{} kiến trúc (\texttt{architecture}). Biến phụ thuộc là $z_i = \ln P_i$ (W); biến giải thích gồm 4 thông số kỹ thuật ($\ln B_i$ với băng thông GB/s, $\ln F_i$ với xung nhịp MHz, $L_i$ với tiến trình nm, $\ln M_i$ với VRAM quy về $\texttt{memory\_mb / 1024}$ GB) cùng các biến giả $D_{i,\mathrm{AMD}}, D_{i,\mathrm{ATI}}$ (tham chiếu \texttt{Nvidia}) và $N_i = 1$ cho \texttt{Laptop} ($0$ cho \texttt{Desktop}). Do nhiều card dùng chung kiến trúc, suy diễn dùng sai số chuẩn vững theo cụm CR1 theo \RegClusters{} kiến trúc \cite{cameron2015} ($df = \RegClusters - 1 = \RegPrimaryDfTwo$).
+Từ \RegRowsInput{} dòng ở Mục~3, biến \texttt{core\_speed\_mhz} không được đưa vào mô hình do khuyết dữ liệu đáng kể và đã được xem xét riêng ở các mục trước; nhờ đó mô hình giữ nguyên toàn bộ $n = \RegN{}$ quan sát thuộc \RegClusters{} kiến trúc (\texttt{architecture}) mà không loại bỏ dòng nào ($\RegRowsExcluded{}$ dòng bị loại). Biến phụ thuộc là $z_i = \ln P_i$ (W); biến giải thích gồm 3 thông số kỹ thuật ($\ln B_i$ với băng thông GB/s, $L_i$ với tiến trình nm, $\ln M_i$ với VRAM quy về $\texttt{memory\_mb / 1024}$ GB) cùng các biến giả $D_{i,\mathrm{AMD}}, D_{i,\mathrm{ATI}}$ (tham chiếu \texttt{Nvidia}) và $N_i = 1$ cho \texttt{Laptop} ($0$ cho \texttt{Desktop}). Do nhiều card dùng chung kiến trúc, suy diễn dùng sai số chuẩn vững theo cụm CR1 theo \RegClusters{} kiến trúc \cite{cameron2015} ($df = \RegClusters - 1 = \RegPrimaryDfTwo$).
 
 \subsubsection{Mô hình}
 \label{sec:reg-model}
 
-Mô hình hồi quy log--tuyến tính bội và cặp giả thuyết đồng thời ($H_0: \beta_1 = \beta_2 = \beta_3 = \beta_4 = 0$ vs $H_1: \exists j \in \{1..4\},\, \beta_j \neq 0$) được viết:
+Mô hình hồi quy log--tuyến tính bội và cặp giả thuyết đồng thời ($H_0: \beta_1 = \beta_2 = \beta_3 = 0$ vs $H_1: \exists j \in \{1, 2, 3\},\, \beta_j \neq 0$) được viết:
 \begin{equation}
-  z_i = \ln P_i = \beta_0 + \beta_1 \ln B_i + \beta_2 \ln F_i + \beta_3 L_i + \beta_4 \ln M_i
+  z_i = \ln P_i = \beta_0 + \beta_1 \ln B_i + \beta_2 L_i + \beta_3 \ln M_i
         + \gamma_{\mathrm{AMD}} D_{i,\mathrm{AMD}} + \gamma_{\mathrm{ATI}} D_{i,\mathrm{ATI}}
         + \delta N_i + \varepsilon_i.
   \label{eq:reg-model}
 \end{equation}
 
-Từ Bảng~\ref{tab:reg-coef}, phương trình thực nghiệm là $\widehat{\ln P_i} = 1{,}173 + 0{,}695 \ln B_i - 0{,}047 \ln F_i + 0{,}018 L_i + 0{,}099 \ln M_i - 0{,}024 D_{i,\mathrm{AMD}} - 0{,}129 D_{i,\mathrm{ATI}} - 0{,}500 N_i$.
+Phương trình thực nghiệm thu được từ các ước lượng trong Bảng~\ref{tab:reg-coef}:
+\begin{equation}
+  \widehat{\ln P_i} = \hat{\beta}_0 + \hat{\beta}_1 \ln B_i + \hat{\beta}_2 L_i + \hat{\beta}_3 \ln M_i
+        + \hat{\gamma}_{\mathrm{AMD}} D_{i,\mathrm{AMD}} + \hat{\gamma}_{\mathrm{ATI}} D_{i,\mathrm{ATI}}
+        + \hat{\delta} N_i.
+  \label{eq:reg-fitted}
+\end{equation}
 
 \begin{table}[H]
   \centering
@@ -48,12 +51,11 @@ Từ Bảng~\ref{tab:reg-coef}, phương trình thực nghiệm là $\widehat{\l
   }
 \end{table}
 
-Mô hình đạt $R^2 = \RegRSquared$, $R^2_{\mathrm{adj}} = \RegAdjRSquared$, và kiểm định Wald theo sai số chuẩn cụm (lớn gấp $\sim 2$--$2{,}5\times$ SE OLS/HC3) cho $F(\RegPrimaryDfOne;\ \RegPrimaryDfTwo) = \RegPrimaryF$ ($p = \RegPrimaryP \le \RegAlpha$), bác bỏ $H_0$. Bảng~\ref{tab:reg-effects} quy đổi tác động phần trăm lên $\exp\{\mathrm{E}(\ln P \mid \mathbf{x})\}$ khi cố định các biến khác:
+Mô hình đạt $R^2 = \RegRSquared$, $R^2_{\mathrm{adj}} = \RegAdjRSquared$, và kiểm định Wald theo sai số chuẩn cụm cho $F(\RegPrimaryDfOne;\ \RegPrimaryDfTwo) = \RegPrimaryF$ ($p = \RegPrimaryP \le \RegAlpha$), bác bỏ $H_0$. Bảng~\ref{tab:reg-effects} quy đổi tác động phần trăm chính xác lên trung bình hình học có điều kiện $\exp\{\mathrm{E}(\ln P \mid \mathbf{x})\}$ khi cố định các biến khác:
 \begin{itemize}
-  \item \textbf{Băng thông ($\ln B$):} yếu tố mạnh nhất ($\hat{\beta}_1 = 0{,}695$, $p = 7{,}25 \cdot 10^{-83}$); tăng $1\%$ băng thông kéo công suất tăng $0{,}694\%$.
-  \item \textbf{Tiến trình ($L$) \& VRAM ($\ln M$):} $L$ cao hơn $1$\,nm tăng công suất $1{,}840\%$ ($\hat{\beta}_3 = 0{,}018$, $p = 2{,}36 \cdot 10^{-10}$); tăng $1\%$ VRAM tăng công suất $0{,}098\%$ ($\hat{\beta}_4 = 0{,}099$, $p = 0{,}0045$).
-  \item \textbf{Xung nhịp ($\ln F$):} không có ý nghĩa ($\hat{\beta}_2 = -0{,}047$, $p = 0{,}6628$) sau khi kiểm soát các biến khác.
-  \item \textbf{Phân khúc \& hãng:} \texttt{Laptop} thấp hơn \texttt{Desktop} $39{,}333\%$ ($\hat{\delta} = -0{,}500$, $p = 4{,}20 \cdot 10^{-17}$); \texttt{AMD} ($p = 0{,}4904$) và \texttt{ATI} ($p = 0{,}0296 > \RegAlpha$) không khác \texttt{Nvidia} có ý nghĩa.
+  \item \textbf{Băng thông ($\ln B$):} yếu tố chi phối mạnh nhất ($\hat{\beta}_1$ và $p$ trong Bảng~\ref{tab:reg-coef}); tăng $1\%$ băng thông kéo công suất tăng theo tỷ lệ phần trăm tương ứng ở Bảng~\ref{tab:reg-effects}.
+  \item \textbf{Tiến trình ($L$) \& VRAM ($\ln M$):} tiến trình $L$ lớn hơn $1$\,nm hoặc dung lượng VRAM tăng $1\%$ đều làm thay đổi mức công suất trung bình hình học theo các hệ số $\hat{\beta}_2, \hat{\beta}_3$ trong Bảng~\ref{tab:reg-coef}--\ref{tab:reg-effects}.
+  \item \textbf{Phân khúc \& hãng:} phân khúc \texttt{Laptop} tiêu thụ công suất thấp hơn đáng kể so với \texttt{Desktop} ($\hat{\delta} < 0$), trong khi khác biệt theo nhãn hiệu hãng (\texttt{AMD} và \texttt{ATI} so với \texttt{Nvidia}) được kiểm định ở mức ý nghĩa $\alpha = \RegAlpha$ trong Bảng~\ref{tab:reg-coef}.
 \end{itemize}
 
 \begin{table}[H]
@@ -108,9 +110,9 @@ Kết quả kiểm tra đa cộng tuyến ($\mathrm{VIF}_j$, Bảng~\ref{tab:reg
 \end{table}
 
 \begin{itemize}
-  \item \textbf{Đa cộng tuyến:} mọi biến đều có $\mathrm{VIF} < 5$ (lớn nhất ở $\ln F$ đạt $\RegMaxVIF$, $L = 3{,}46$, $\ln M = 2{,}85$).
-  \item \textbf{Tuyến tính \& phương sai:} LOWESS trên \textit{Residuals vs Fitted} bám trục $0$, nhưng Breusch--Pagan ($\mathrm{LM} = 258{,}671$, $p = 3{,}95 \cdot 10^{-52}$) và White ($\mathrm{LM} = 360{,}689$, $p = 6{,}38 \cdot 10^{-59}$) bác bỏ phương sai đồng nhất, khẳng định cần dùng SE cụm.
-  \item \textbf{Chuẩn \& đòn bẩy:} Shapiro--Wilk bác bỏ ($W = 0{,}974$, $p = 1{,}22 \cdot 10^{-17}$) do lệch hai đuôi trên Q--Q, nhưng phân phối tiệm cận của ước lượng cụm ($n = \RegN$, \RegClusters{} cụm) vẫn hợp lệ \cite{cameron2015}; các điểm vượt Cook $D = 4/n$ chỉ dùng để quan sát.
+  \item \textbf{Đa cộng tuyến:} mọi biến giải thích đều có $\mathrm{VIF} < 5$ (lớn nhất đạt $\RegMaxVIF$ trong Bảng~\ref{tab:reg-vif}), cho thấy không có đa cộng tuyến nghiêm trọng giữa băng thông, tiến trình, dung lượng bộ nhớ và các biến phân loại.
+  \item \textbf{Tuyến tính \& phương sai:} đường làm trơn LOWESS trên \textit{Residuals vs Fitted} bám sát trục $0$, nhưng hai kiểm định Breusch--Pagan và White (Bảng~\ref{tab:reg-diag}) bác bỏ giả thiết phương sai đồng nhất, khẳng định sự cần thiết của sai số chuẩn vững theo cụm.
+  \item \textbf{Chuẩn \& đòn bẩy:} kiểm định Shapiro--Wilk bác bỏ phân phối chuẩn chặt chẽ của phần dư do lệch hai đuôi trên đồ thị Q--Q, nhưng phân phối tiệm cận của ước lượng cụm ($n = \RegN$, \RegClusters{} cụm) vẫn hợp lệ \cite{cameron2015}; các điểm vượt ngưỡng Cook $D = 4/n$ chỉ dùng để chẩn đoán chứ không tự động loại bỏ.
 \end{itemize}
 
 \begin{figure}[H]
@@ -150,7 +152,7 @@ smearing_factor = np.exp(ols.resid).mean()
   \label{fig:reg-cv}
 \end{figure}
 
-Bảng~\ref{tab:reg-forecast} minh họa ước lượng trên ba cấu hình tại $Q_1, Q_2, Q_3$ băng thông: \texttt{1841} (\textit{HD~6670}, ATI Desktop, $66$\,W), \texttt{3040} (\textit{GTX~960}, Nvidia Desktop, $120$\,W) và \texttt{1230} (\textit{RX~480}, AMD Desktop, $120$\,W). Lưu ý ba giới hạn: khoảng tin cậy $\RegConfidence\%$ áp cho trung bình hình học có điều kiện $\widehat{\mathrm{GM}}(P \mid \mathbf{x})$ chứ không phải khoảng dự báo cá biệt; $\hat{\phi}$ dùng chung không bảo đảm không chệch tại mọi mức phương sai; và không ngoại suy ra ngoài miền 2006--2017.
+Bảng~\ref{tab:reg-forecast} minh họa ước lượng trên ba cấu hình tại $Q_1, Q_2, Q_3$ băng thông: \texttt{\RegForecastOneId} (\textit{\RegForecastOneName}, \RegForecastOneMfg{} \RegForecastOneSegment, $\RegForecastOneActualW$\,W), \texttt{\RegForecastTwoId} (\textit{\RegForecastTwoName}, \RegForecastTwoMfg{} \RegForecastTwoSegment, $\RegForecastTwoActualW$\,W) và \texttt{\RegForecastThreeId} (\textit{\RegForecastThreeName}, \RegForecastThreeMfg{} \RegForecastThreeSegment, $\RegForecastThreeActualW$\,W). Lưu ý ba giới hạn: khoảng tin cậy $\RegConfidence\%$ áp cho trung bình hình học có điều kiện $\widehat{\mathrm{GM}}(P \mid \mathbf{x})$ chứ không phải khoảng dự báo cá biệt; $\hat{\phi}$ dùng chung không bảo đảm không chệch tại mọi mức phương sai; và không ngoại suy ra ngoài miền 2006--2017.
 
 \begin{table}[H]
   \centering
@@ -171,4 +173,4 @@ Bảng~\ref{tab:reg-forecast} minh họa ước lượng trên ba cấu hình t�
 \subsubsection{Kết luận}
 \label{sec:reg-conclusion}
 
-Mô hình log--tuyến tính bội giải thích $87{,}95\%$ biến thiên $\ln P$ trong mẫu ($R^2 = \RegRSquared$) và $R^2_{\mathrm{CV}} = \RegCVRSquaredW$ ($\mathrm{RMSE} = \RegCVRMSE$\,W) khi kiểm định chéo theo \RegClusters{} kiến trúc. Với $\alpha = \RegAlpha$ và sai số chuẩn cụm, băng thông bộ nhớ chi phối mạnh nhất, tiếp theo là phân khúc (Laptop thấp hơn Desktop gần $40\%$), tiến trình và VRAM; xung nhịp lõi và nhãn hiệu hãng không có ý nghĩa khi đã kiểm soát các thông số phần cứng còn lại.
+Mô hình log--tuyến tính bội trên toàn bộ $n = \RegN$ quan sát giải thích $R^2 = \RegRSquared$ biến thiên $\ln P$ trong mẫu và đạt $R^2_{\mathrm{CV}} = \RegCVRSquaredW$ ($\mathrm{RMSE} = \RegCVRMSE$\,W) khi kiểm định chéo theo \RegClusters{} kiến trúc. Với $\alpha = \RegAlpha$ và sai số chuẩn cụm, băng thông bộ nhớ chi phối mạnh nhất, tiếp theo là phân khúc (Laptop thấp hơn Desktop đáng kể), tiến trình chế tạo và dung lượng VRAM; trong khi sự khác biệt theo nhãn hiệu hãng không có ý nghĩa thống kê khi đã kiểm soát các thông số phần cứng còn lại.
