@@ -1,33 +1,30 @@
                             OLS Regression Results                            
 ==============================================================================
-Dep. Variable:               ln_power   R-squared:                       0.879
-Model:                            OLS   Adj. R-squared:                  0.879
-Method:                 Least Squares   F-statistic:                     280.3
-Date:                Thu, 26 Nov 2026   Prob (F-statistic):          2.04e-120
-Time:                        11:11:06   Log-Likelihood:                -222.01
-No. Observations:                1837   AIC:                             460.0
-Df Residuals:                    1829   BIC:                             504.2
-Df Model:                           7                                         
+Dep. Variable:               ln_power   R-squared:                       0.872
+Model:                            OLS   Adj. R-squared:                  0.872
+Method:                 Least Squares   F-statistic:                     357.3
+Date:                Fri, 04 Dec 2026   Prob (F-statistic):          4.36e-147
+Time:                        23:24:58   Log-Likelihood:                -308.13
+No. Observations:                2057   AIC:                             630.3
+Df Residuals:                    2050   BIC:                             669.7
+Df Model:                           6                                         
 Covariance Type:              cluster                                         
-=================================================================================
-                    coef    std err          t      P>|t|     [0.0025     0.9975]
----------------------------------------------------------------------------------
-const             1.1734      0.796      1.475      0.141      -1.078       3.425
-ln_bw             0.6946      0.025     28.247      0.000       0.625       0.764
-ln_core_speed    -0.0470      0.108     -0.436      0.663      -0.352       0.258
-process_nm        0.0182      0.003      6.583      0.000       0.010       0.026
-ln_memory_gb      0.0987      0.034      2.863      0.005       0.001       0.196
-mfg_AMD          -0.0241      0.035     -0.691      0.490      -0.123       0.075
-mfg_ATI          -0.1287      0.059     -2.187      0.030      -0.295       0.038
-is_notebook      -0.4998      0.056     -8.993      0.000      -0.657      -0.342
+================================================================================
+                   coef    std err          t      P>|t|     [0.0025     0.9975]
+--------------------------------------------------------------------------------
+const            1.0795      0.152      7.105      0.000       0.650       1.509
+ln_bw            0.6803      0.024     27.897      0.000       0.611       0.749
+process_nm       0.0135      0.002      6.483      0.000       0.008       0.019
+ln_memory_gb     0.0688      0.034      2.029      0.043      -0.027       0.165
+mfg_AMD         -0.0317      0.036     -0.877      0.381      -0.134       0.070
+mfg_ATI         -0.1756      0.051     -3.436      0.001      -0.320      -0.031
+is_notebook     -0.4939      0.046    -10.732      0.000      -0.624      -0.364
 ==============================================================================
-Omnibus:                      107.080   Durbin-Watson:                   0.941
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):              362.788
-Skew:                          -0.197   Prob(JB):                     1.67e-79
-Kurtosis:                       5.141   Cond. No.                     1.81e+03
+Omnibus:                      132.006   Durbin-Watson:                   0.984
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):              412.217
+Skew:                          -0.285   Prob(JB):                     3.08e-90
+Kurtosis:                       5.118   Cond. No.                         272.
 ==============================================================================
 
 Notes:
 [1] Standard Errors are robust to cluster correlation (CRV1)
-[2] The condition number is large, 1.81e+03. This might indicate that there are
-strong multicollinearity or other numerical problems.

@@ -1,19 +1,19 @@
 {
-  "hypothesis": "Four technical slopes jointly zero, controlling vendor and segment",
+  "hypothesis": "Three technical slopes jointly zero, controlling vendor and segment",
   "alpha": 0.005,
-  "n": 1837,
-  "excluded": 220,
-  "clusters": 273,
+  "n": 2057,
+  "excluded": 0,
+  "clusters": 356,
   "covariance": "architecture-clustered CR1",
-  "f": 273.5053147788476,
-  "df_num": 4.0,
-  "df_denom": 272.0,
-  "p": 5.250890126334925e-94,
-  "r_squared_log": 0.8794888653137813,
+  "f": 375.86565921502444,
+  "df_num": 3.0,
+  "df_denom": 355.0,
+  "p": 8.469318970562606e-110,
+  "r_squared_log": 0.8724323063739594,
   "grouped_cv_watts": {
-    "rmse": 31.557084967489256,
-    "mae": 22.703735246609938,
-    "r2": 0.836395612333849
+    "rmse": 33.561909190749525,
+    "mae": 23.520780266114983,
+    "r2": 0.8096524958589775
   },
   "source_sha256": "5f429dd92e0fdf07404122334b7970ae7bb38aaaef891cdae68ed89804c7a41b",
   "versions": {
