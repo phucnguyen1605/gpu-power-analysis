@@ -2,12 +2,12 @@
 
 \subsubsection{Đề xuất phương pháp}
 
-Với ngưỡng $75$\,W của khe PCIe~x16 (các card vượt ngưỡng cần nguồn phụ PSU), ta kiểm định xem công suất tối đa trung bình tổng thể $\mu$ của GPU rời trên tập dữ liệu sạch ($n = 2\,057$; $\bar{x} = 124{,}93$\,W, $s = 76{,}94$\,W, trung vị $120{,}00$\,W, $\text{IQR} = 107{,}00$\,W, $SE = s/\sqrt{n} = 1{,}70$\,W) có vượt $75$\,W ở mức $\alpha = 0{,}05$ hay không: $H_0: \mu = 75$\,W đối với $H_1: \mu > 75$\,W.
+Với ngưỡng $75$\,W của khe PCIe~x16 (các card desktop vượt ngưỡng cần nguồn phụ PSU), ta kiểm định trước tiên trên toàn tập GPU rời sạch ($n = 2\,057$; $\bar{x} = 124{,}93$\,W, $s = 76{,}94$\,W, trung vị $120{,}00$\,W, $\text{IQR} = 107{,}00$\,W, $SE = s/\sqrt{n} \approx 1{,}70$\,W) xem công suất thiết kế tối đa trung bình tổng thể $\mu$ có vượt ngưỡng tham chiếu $75$\,W ở mức $\alpha = 0{,}05$ hay không: $H_0: \mu \le 75$\,W đối với $H_1: \mu > 75$\,W. Do mẫu gộp bao gồm cả $271$ GPU laptop vốn không dùng khe PCIe rời và chịu giới hạn nguồn thấp hơn, Mục~4.3 sẽ tách riêng hai phân khúc (cho thấy riêng nhóm Desktop đạt trung bình $137{,}1$\,W với $71{,}1\%$ vượt ngưỡng $75$\,W).
 
 \subsubsection{Phân tích kiểm định một mẫu}
 
 \paragraph{Kiểm tra điều kiện phân phối chuẩn.}
-Shapiro--Wilk bác bỏ phân phối chuẩn của \texttt{max\_power\_w} ($W = 0{,}954$, $p = 6{,}16 \cdot 10^{-25} < 0{,}001$); trên đồ thị Q--Q (Hình~\ref{fig:one_sample_qq}), hai đầu mút lệch lên phản ánh phân bố lệch phải. Tuy nhiên, do $n = 2\,057 \gg 30$, theo Định lý giới hạn trung tâm (CLT)~\cite{lumley2002}, $\bar{x}$ vẫn xấp xỉ chuẩn nên \textbf{kiểm định $t$ một mẫu} hợp lệ.
+Shapiro--Wilk bác bỏ phân phối chuẩn của \texttt{max\_power\_w} ($W = 0{,}954$, $p = 6{,}16 \cdot 10^{-25} < 0{,}001$); trên đồ thị Q--Q (Hình~\ref{fig:one_sample_qq}), hai đầu mút lệch lên phản ánh phân bố lệch phải. Tuy nhiên, do $n = 2\,057 \gg 30$, theo Định lý giới hạn trung tâm (CLT)~\cite{lumley2002}, $\bar{x}$ vẫn xấp xỉ chuẩn (kiểm định $t_{n-1}$ và kiểm định $Z$ mẫu lớn cho kết quả gần như trùng khớp nên \textbf{kiểm định $t$ một mẫu} hợp lệ).
 
 \begin{figure}[H]
   \centering
@@ -17,12 +17,12 @@ Shapiro--Wilk bác bỏ phân phối chuẩn của \texttt{max\_power\_w} ($W = 
 \end{figure}
 
 \paragraph{Thực hiện kiểm định $t$ một mẫu và ước lượng khoảng tin cậy.}
-Với bậc tự do $\nu = n - 1 = 2\,056$, thống kê kiểm định $t_{qs} = (124{,}93 - 75)/1{,}70 = 29{,}43$ nằm sâu trong miền bác bỏ một phía $RR = (t_{0{,}95;\ 2\,056};\ +\infty) = (1{,}65;\ +\infty)$ ($p = 1{,}71 \cdot 10^{-159} < 0{,}001$), bác bỏ $H_0$. Khoảng tin cậy $95\%$ hai phía cho $\mu$ đạt $[121{,}61;\ 128{,}26]$\,W ($124{,}93 \pm 1{,}96 \times 1{,}70$).
+Với bậc tự do $\nu = n - 1 = 2\,056$, thống kê kiểm định $t_{qs} = (\bar{x} - 75)/SE = 29{,}43$ (tính từ giá trị chưa làm tròn với $SE \approx 1{,}6965$\,W; nếu thế số đã làm tròn $124{,}93$ và $1{,}70$ cho $\approx 29{,}37$) nằm sâu trong miền bác bỏ một phía $RR = (t_{0{,}95;\ 2\,056};\ +\infty) = (1{,}65;\ +\infty)$ ($p = 1{,}71 \cdot 10^{-159} < 0{,}001$), bác bỏ $H_0$. Khoảng tin cậy $95\%$ hai phía cho $\mu$ đạt $[121{,}61;\ 128{,}26]$\,W ($\approx 124{,}93 \pm 1{,}96 \times 1{,}70$).
 
 \paragraph{Kiểm tra độ bền vững của kết quả.}
 Để loại trừ ảnh hưởng của độ lệch phải (tối đa $375$\,W), Bảng~\ref{tab:one_sample_summary} đối chiếu thêm hai phép kiểm tra:
 \begin{itemize}\tightlist
-  \item \textbf{Wilcoxon có dấu:} kiểm định theo hạng quanh trung vị ($120{,}00$\,W) không cần giả định chuẩn cho $W = 1\,553\,910$, $p = 1{,}60 \cdot 10^{-134} < 0{,}001$, tiếp tục bác bỏ $H_0$.
+  \item \textbf{Wilcoxon có dấu:} kiểm định phi tham số theo hạng đối với giả thuyết quanh ngưỡng $75$\,W ($H_0:\ \mathrm{Med} \le 75$\,W; trung vị mẫu đạt $120{,}00$\,W) không cần giả định chuẩn cho $W = 1\,553\,910$, $p = 1{,}60 \cdot 10^{-134} < 0{,}001$, tiếp tục bác bỏ $H_0$.
   \item \textbf{Kiểm định $t$ trên thang logarit ($\ln P$):} biến đổi $\ln$ giảm độ lệch phải và cho $t_{qs} = 15{,}02$ ($\nu = 2\,056$, $p = 8{,}98 \cdot 10^{-49} < 0{,}001$) so với $\ln(75)$; trung bình nhân đạt $97{,}34$\,W (khoảng tin cậy $95\%$: $[94{,}08;\ 100{,}71]$\,W), vẫn vượt xa $75$\,W.
 \end{itemize}
 
@@ -55,4 +55,4 @@ stats.ttest_1samp(np.log(power), np.log(75.0), alternative="greater")
 
 \subsubsection{Kết luận}
 
-Với $\alpha = 0{,}05$, công suất thiết kế tối đa trung bình của GPU rời ($124{,}93$\,W; khoảng tin cậy $95\%$: $[121{,}61;\ 128{,}26]$\,W) lớn hơn có ý nghĩa ngưỡng $75$\,W của khe PCIe ($t_{qs} = 29{,}43$, $p < 0{,}001$) và đồng thuận qua kiểm định Wilcoxon lẫn thang logarit, khẳng định đa số GPU rời cần nguồn cấp phụ và tản nhiệt riêng.
+Với $\alpha = 0{,}05$, công suất thiết kế tối đa trung bình của toàn mẫu GPU rời ($124{,}93$\,W; khoảng tin cậy $95\%$: $[121{,}61;\ 128{,}26]$\,W) vượt có ý nghĩa ngưỡng $75$\,W ($t_{qs} = 29{,}43$, $p < 0{,}001$) và đồng thuận qua kiểm định Wilcoxon lẫn thang logarit; riêng ở phân khúc Desktop ($137{,}1$\,W với $71{,}1\%$ vượt $75$\,W ở Mục~4.3), phần lớn card màn hình rời vượt giới hạn khe PCIe~x16 và cần nguồn phụ PSU cùng tản nhiệt riêng.

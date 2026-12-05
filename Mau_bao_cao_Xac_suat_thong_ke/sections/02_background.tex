@@ -5,132 +5,111 @@
 \setlength{\abovedisplayshortskip}{1pt}
 \setlength{\belowdisplayshortskip}{1pt}
 
-Phần này xây dựng cơ sở cho việc mô tả công suất GPU rời, ước lượng các đặc trưng tổng thể, so sánh các nhóm sản phẩm và phân tích mối liên hệ giữa công suất với thông số kỹ thuật. Các phương pháp chính gồm thống kê mô tả, ước lượng khoảng, kiểm định giả thuyết, phân tích phương sai và hồi quy tuyến tính bội. Kết quả được diễn giải theo phạm vi dữ liệu sản phẩm và các giả định của từng phương pháp.
+Phần này hệ thống hóa cơ sở lý thuyết theo bốn trụ cột của phân tích thống kê ứng dụng --- \textit{thu thập dữ liệu, thống kê mô tả, suy diễn thống kê và mô hình hóa dự báo} --- bao gồm lý thuyết mẫu, tương quan tuyến tính, ước lượng và kiểm định giả thuyết (một mẫu, hai mẫu độc lập), phân tích phương sai (ANOVA một nhân tố và hai nhân tố có lặp) và hồi quy tuyến tính bội. Song song với các phương pháp chuẩn từ bài giảng, phần trình bày nêu ngắn gọn các công cụ mở rộng phi tham số và sai số chuẩn vững được sử dụng trực tiếp trong Mục~4 khi dữ liệu vi phạm giả định chuẩn, đồng nhất phương sai hoặc độc lập giữa các phiên bản GPU.
 
-\subsection{Đối tượng nghiên cứu và quy ước}
+\subsection{Lý thuyết mẫu và đối tượng nghiên cứu}
 
-Đối tượng phân tích là từng phiên bản GPU rời trong tệp \texttt{All\_GPUs.csv} (loại sản phẩm tích hợp). Biến đáp ứng \(P\) là công suất thiết kế tối đa (\texttt{Max\_Power}, đơn vị W; khác với điện năng tiêu thụ Wh/kWh thực tế và chỉ gọi là TDP/TGP nếu nguồn xác nhận). Các biến giải thích gồm băng thông bộ nhớ, xung nhịp lõi, tiến trình chế tạo, dung lượng/loại bộ nhớ, hãng sản xuất và phân khúc thiết bị. Theo tài liệu GIGABYTE, khe PCIe~x16 cấp tối đa 75\,W cho card desktop nên mốc này làm ngưỡng tham chiếu kỹ thuật (không áp trực tiếp cho GPU notebook).
+Theo khung lý thuyết mẫu, các đại lượng đặc trưng của \textbf{tổng thể} (như trung bình \(\mu\), phương sai \(\sigma^2\), hệ số tương quan \(\rho\)) là các tham số cố định nhưng chưa biết, còn các đại lượng tính từ \textbf{mẫu} cỡ \(n\) (như \(\bar{x}\), \(s^2\), \(r\)) là các thống kê biến động theo mẫu thu thập được. Với dữ liệu thứ cấp \texttt{All\_GPUs.csv}, tính đại diện của mẫu có thể chịu ảnh hưởng từ thiên kiến chọn mẫu hoặc khuyết dữ liệu (\textit{selection/non-response bias}), nên mọi kết luận suy diễn phải gắn với phạm vi mẫu quan sát và cơ chế xử lý khuyết.
 
-Ký hiệu \(n\) chỉ số quan sát hợp lệ tham gia từng phép phân tích (cần báo cáo kèm cỡ nhóm); \(t_{q,\nu}\), \(z_q\) và \(F_{q;d_1,d_2}\) lần lượt là phân vị mức \(q\) của phân phối Student, chuẩn tắc và Fisher với bậc tự do ghi kèm.
+Đối tượng phân tích là từng phiên bản GPU rời (đã loại sản phẩm tích hợp). Biến đáp ứng \(P\) là công suất thiết kế tối đa (\texttt{Max\_Power}, đơn vị W --- chỉ giới hạn công suất thiết kế theo thông số sản phẩm, phân biệt với điện năng tiêu thụ Wh/kWh và chỉ gọi là TDP/TGP nếu nguồn xác nhận). Các biến giải thích gồm băng thông bộ nhớ, tiến trình bán dẫn, dung lượng và loại bộ nhớ, hãng sản xuất và phân khúc thiết bị. Theo quy chuẩn phần cứng, khe PCIe~x16 cấp tối đa \(75\)\,W cho card desktop nên mốc này làm ngưỡng tham chiếu kỹ thuật (card desktop vượt ngưỡng cần nguồn phụ PSU). Trong toàn bài, \(n\) ký hiệu cỡ mẫu hợp lệ của từng phép tính; \(z_q\), \(t_{q,\nu}\) và \(F_{q;d_1,d_2}\) lần lượt là phân vị trên (hoặc phân vị dưới tùy bối cảnh ghi rõ) của phân phối chuẩn tắc, Student và Fisher với bậc tự do đi kèm.
 
-\subsection{Thống kê mô tả và khảo sát mối liên hệ}
+\subsection{Thống kê mô tả và tương quan tuyến tính}
 
 Với \(n\) giá trị hợp lệ \(x_1,\ldots,x_n\), trung bình mẫu, phương sai mẫu hiệu chỉnh và độ lệch chuẩn mẫu là:
 \nopagebreak[4]
 {\small\[
 \bar{x}=\frac{1}{n}\sum_{i=1}^{n}x_i,\qquad
-s^2=\frac{\sum_{i=1}^{n}(x_i-\bar{x})^2}{n-1},\qquad s=\sqrt{s^2}.
+s^2=\frac{1}{n-1}\sum_{i=1}^{n}(x_i-\bar{x})^2,\qquad s=\sqrt{s^2}.
 \]}
+Để mô tả phân bố lệch chuẩn và phát hiện giá trị ngoại lai, ta dùng tóm tắt 5~số (cực tiểu, \(Q_1\), trung vị \(\mathrm{Med}=Q_2\), \(Q_3\), cực đại) với độ trải giữa \(\mathrm{IQR}=Q_3-Q_1\). Theo quy tắc hộp (Tukey fences), các điểm nằm ngoài \([Q_1-1{,}5\,\mathrm{IQR};\;Q_3+1{,}5\,\mathrm{IQR}]\) được gắn cờ ngoại lai. Tương quan giữa \(\bar{x}\) và \(\mathrm{Med}\) phản ánh độ lệch phân phối (\(\bar{x}>\mathrm{Med}\) gợi ý lệch phải). Giả định phân phối chuẩn được kiểm chứng mở rộng bằng đồ thị Q--Q và kiểm định Shapiro--Wilk.
 
-Với các cặp quan sát hợp lệ \((x_i,y_i)\), hệ số tương quan Pearson (nhận giá trị trong \([-1,1]\), xác định khi cả hai biến có phương sai khác 0) đo mức độ và chiều hướng liên hệ tuyến tính:
+Để khảo sát liên hệ tuyến tính giữa hai biến định lượng \((X,Y)\), từ hiệp phương sai \(\mathrm{Cov}(X,Y)=E[(X-\mu_X)(Y-\mu_Y)]\) và tương quan tổng thể \(\rho_{XY}=\mathrm{Cov}(X,Y)/(\sigma_X\sigma_Y)\in[-1,1]\), hệ số tương quan mẫu Pearson được tính qua:
 \nopagebreak[4]
 {\small\[
-r_{XY}=\frac{\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})}
-{\sqrt{\sum_{i=1}^{n}(x_i-\bar{x})^2\sum_{i=1}^{n}(y_i-\bar{y})^2}}.
+r=\frac{S_{xy}}{\sqrt{S_{xx}S_{yy}}},\qquad
+S_{xx}=\sum_{i=1}^{n}(x_i-\bar{x})^2,\quad
+S_{yy}=\sum_{i=1}^{n}(y_i-\bar{y})^2,\quad
+S_{xy}=\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y}).
 \]}
+Cần lưu ý rằng \(|r|\) lớn chỉ đo mức độ kết hợp tuyến tính chứ \textbf{không đồng nghĩa quan hệ nhân quả}, đồng thời \(r\) rất nhạy cảm với giá trị ngoại lai.
 
-\subsection{Ước lượng và kiểm định một mẫu}
+\subsection{Ước lượng khoảng và kiểm định giả thuyết một mẫu}
 
-\subsubsection{Trung bình công suất}
+Trong kiểm định giả thuyết, giả thuyết không \(H_0\) luôn chứa dấu đẳng thức (\(=\), \(\le\), \(\ge\)), còn đối thuyết \(H_1\) mang dấu \(>\), \(<\) hoặc \(\neq\). Quyết định dựa trên vùng bác bỏ \(W_\alpha\) (hoặc giá trị \(p\le\alpha\)) với mức ý nghĩa \(\alpha\) kiểm soát xác suất sai lầm Loại~I (bác bỏ nhầm \(H_0\) khi \(H_0\) đúng; tương ứng sai lầm Loại~II xác suất \(\beta\) là không bác bỏ được \(H_0\) khi \(H_0\) sai). Do đó, khi \(p>\alpha\), kết luận chuẩn mực là \textit{chưa đủ cơ sở bác bỏ \(H_0\)} chứ không khẳng định \(H_0\) đúng.
 
-Gọi \(\mu\) là trung bình tổng thể của \(P\). Khi phương sai chưa biết, khoảng tin cậy hai phía mức \(1-\alpha\) và thống kê kiểm định tại \(\mu_0\) là:
+Gọi \(\mu\) là công suất thiết kế trung bình tổng thể của GPU rời. Khi chưa biết phương sai tổng thể \(\sigma^2\), ước lượng khoảng tin cậy \(100(1-\alpha)\%\) dạng \(\hat{\theta}\pm(\text{nhân tố tin cậy})\cdot SE\) và thống kê kiểm định cho bài toán vượt ngưỡng \(\mu_0=75\)\,W (\(H_0:\mu\le 75\) đối với \(H_1:\mu>75\)) có dạng:
 \nopagebreak[4]
 {\small\[
-CI_{1-\alpha}(\mu)=\bar{x}\pm t_{1-\alpha/2,n-1}\frac{s}{\sqrt{n}},
-\qquad t=\frac{\bar{x}-\mu_0}{s/\sqrt{n}}.
+\mathrm{KTC}_{1-\alpha}(\mu)=\bar{x}\pm t_{\alpha/2;\,n-1}\frac{s}{\sqrt{n}},\qquad
+t_{qs}=\frac{\bar{x}-\mu_0}{s/\sqrt{n}}\quad\text{hoặc}\quad Z_{qs}=\frac{\bar{x}-\mu_0}{s/\sqrt{n}}.
 \]}
-Phân phối Student chính xác với mẫu độc lập chuẩn và dùng xấp xỉ cho mẫu lớn khi trung bình mẫu ổn định. Bài toán vượt ngưỡng 75\,W đặt:
-\nopagebreak[4]
-{\small\[H_0:\mu\leq75,\qquad H_1:\mu>75.\]}
-Tại \(\mu_0=75\), bác bỏ \(H_0\) nếu \(t>t_{0.95,n-1}\) (hoặc \(p\leq0.05\)). Khoảng hai phía 95\% dùng mô tả độ bất định.
+Với mẫu nhỏ phân phối chuẩn chưa biết \(\sigma^2\), thống kê tuân theo \(t(n-1)\) và bác bỏ \(H_0\) khi \(t_{qs}>t_{\alpha;\,n-1}\). Với mẫu lớn (\(n\ge 30\)), nhờ Định lý giới hạn trung tâm (CLT)~\cite{lumley2002}, \(\bar{x}\) xấp xỉ chuẩn nên dùng chuẩn tắc \(Z\) (vùng bác bỏ \(W_\alpha=(z_\alpha;+\infty)\)), trong khi phân phối \(t(n-1)\) cũng hội tụ rất sát về chuẩn tắc. Do \texttt{max\_power\_w} lệch phải mạnh, Mục~4.2 thực hiện song song kiểm định trên thang \(\ln P\) và \textbf{kiểm định Wilcoxon có dấu một mẫu} (phi tham số theo hạng quanh mốc \(75\)\,W, không cần giả định phân phối chuẩn).
 
-\subsubsection{Tỉ lệ GPU vượt ngưỡng}
+\subsection{Kiểm định giả thuyết hai mẫu độc lập}
 
-Đặt \(I_i=1\) nếu \(P_i>75\) và \(0\) nếu ngược lại; \(c=\sum_{i=1}^{n}I_i\), tỉ lệ mẫu \(\hat p=c/n\). Với tỉ lệ tổng thể \(p\) và ngưỡng \(p_0\in(0,1)\), kiểm định phía phải đặt:
-\nopagebreak[4]
-{\small\[H_0:p\leq p_0,\qquad H_1:p>p_0.\]}
-Thống kê Z dạng score dùng phương sai tại biên giả thuyết không:
-\nopagebreak[4]
-{\small\[Z=\frac{\hat p-p_0}{\sqrt{p_0(1-p_0)/n}}.\]}
-Bác bỏ mức 5\% khi \(Z>z_{0.95}\approx1.645\) (cần \(np_0\geq10\) và \(n(1-p_0)\geq10\), ngược lại dùng kiểm định nhị thức chính xác). Khoảng tin cậy Wilson hai phía 95\% cho \(p\) là:
+Khi so sánh công suất trung bình giữa hai phân khúc độc lập (\texttt{Desktop} và \texttt{Laptop}), đặt \(\Delta=\mu_1-\mu_2\) với cặp giả thuyết hai phía \(H_0:\mu_1-\mu_2=0\) đối với \(H_1:\mu_1-\mu_2\neq 0\). Vì phân bố công suất lệch phải, kiểm định đồng nhất phương sai được thực hiện bằng phép thử Levene hiệu chỉnh theo trung vị (Brown--Forsythe) thay cho kiểm định \(F\) cổ điển vốn nhạy cảm với phi chuẩn.
+
+Khi chưa biết \(\sigma_1^2,\sigma_2^2\), lý thuyết phân biệt hai trường hợp: nếu phương sai hai nhóm bằng nhau (hoặc mẫu đủ nhỏ đồng nhất), dùng kiểm định \(t\) phương sai gộp với \(s_p^2=\frac{(n_1-1)s_1^2+(n_2-1)s_2^2}{n_1+n_2-2}\) và \(t=\frac{\bar{x}_1-\bar{x}_2}{s_p\sqrt{1/n_1+1/n_2}}\sim t(n_1+n_2-2)\); ngược lại, khi không giả định phương sai bằng nhau --- phương án được khuyến nghị mặc định và phù hợp khi cỡ mẫu lẫn độ phân tán hai nhóm chênh lệch lớn --- ta dùng \textbf{kiểm định \(t\) Welch}~\cite{delacre2019}:
 \nopagebreak[4]
 {\small\[
-\frac{\hat p+\dfrac{z^2}{2n}\ \pm\ z\sqrt{\dfrac{\hat p(1-\hat p)}{n}+\dfrac{z^2}{4n^2}}}
-{1+\dfrac{z^2}{n}},\qquad z=z_{0.975}\approx1.96.
+t_W=\frac{\bar{x}_1-\bar{x}_2}{\sqrt{s_1^2/n_1+s_2^2/n_2}},\qquad
+\nu=\frac{(s_1^2/n_1+s_2^2/n_2)^2}{\dfrac{(s_1^2/n_1)^2}{n_1-1}+\dfrac{(s_2^2/n_2)^2}{n_2-1}},
 \]}
-Khi dùng \texttt{proportions\_ztest}, đặt \texttt{prop\_var=p0} để khớp phương sai score (không nhầm \(1.96\) hai phía với \(1.645\) một phía).
+kèm khoảng tin cậy \(95\%\) là \((\bar{x}_1-\bar{x}_2)\pm t_{0{,}025;\,\nu}\sqrt{s_1^2/n_1+s_2^2/n_2}\) (bác bỏ \(H_0\) khi \(|t_W|>t_{\alpha/2;\,\nu}\)) và hệ số hiệu ứng Cohen's \(d\). Kết quả được đối chứng bằng \textbf{kiểm định Mann--Whitney \(U\)} (so sánh thứ hạng giữa hai phân khúc), kiểm định trên thang \(\ln P\) và phân tích trên dữ liệu gộp theo kiến trúc chip.
 
-\subsection{So sánh hai nhóm độc lập}
+\subsection{Phân tích phương sai (ANOVA)}
 
-Đặt \(\Delta=\mu_1-\mu_2\) (nhất quán thứ tự hai nhóm) với cặp giả thuyết hai phía \(H_0:\Delta=0\) và \(H_1:\Delta\neq0\).
-
-\subsubsection{Kiểm định Welch}
-
-Welch là lựa chọn chính khi không giả định phương sai bằng nhau. Từ \(\bar x_j, s_j^2, n_j\) của hai nhóm:
-\nopagebreak[4]
-{\small\[t_W=\frac{\bar x_1-\bar x_2}{\sqrt{s_1^2/n_1+s_2^2/n_2}},\qquad
-\nu=\frac{(s_1^2/n_1+s_2^2/n_2)^2}
-{\dfrac{(s_1^2/n_1)^2}{n_1-1}+\dfrac{(s_2^2/n_2)^2}{n_2-1}},\]}
-và khoảng tin cậy 95\% cho chênh lệch trung bình là:
-\nopagebreak[4]
-{\small\[CI_{95\%}(\Delta)=(\bar x_1-\bar x_2)\pm t_{0.975,\nu}\sqrt{s_1^2/n_1+s_2^2/n_2}.\]}
-Welch vẫn đòi hỏi tính độc lập và trung bình nhóm ổn định, không bắt buộc kiểm tra phương sai để chuyển phương pháp.
-
-\subsubsection{Kiểm định t với phương sai gộp}
-
-Khi hai phương sai tổng thể bằng nhau, đặt:
-\nopagebreak[4]
-{\small\[s_p^2=\frac{(n_1-1)s_1^2+(n_2-1)s_2^2}{n_1+n_2-2},\qquad
-t=\frac{\bar x_1-\bar x_2}{s_p\sqrt{1/n_1+1/n_2}}.\]}
-Thống kê theo phân phối Student với \(n_1+n_2-2\) bậc tự do. Trong SciPy, \texttt{ttest\_ind} mặc định giả định phương sai bằng nhau nên cần đặt \texttt{equal\_var=False} cho Welch.
-
-\subsubsection{Kiểm định Mann Whitney}
-
-Mann--Whitney U kiểm định thứ hạng với \(H_0\) là hai phân phối tổng thể giống nhau (chỉ diễn giải theo độ dịch chuyển/trung vị khi cùng hình dạng). Không tự đổi từ Welch sang Mann--Whitney chỉ vì \(p\) của Shapiro--Wilk nhỏ; lựa chọn phải dựa trên đại lượng mục tiêu, cỡ mẫu và ngoại lệ.
-
-\subsection{Phân tích phương sai}
+Khi so sánh \(k\ge 3\) nhóm, việc thực hiện \(m=k(k-1)/2\) kiểm định \(t\) từng cặp làm sai lầm Loại~I toàn cục tăng thành \(\alpha_{FW}=1-(1-\alpha)^m\). ANOVA khắc phục điều này bằng kiểm định \(F\) toàn cục dưới ba giả định: các quan sát độc lập, sai số phân phối chuẩn và đồng nhất phương sai giữa các nhóm.
 
 \subsubsection{ANOVA một nhân tố}
 
-So sánh trung bình \(g\) nhóm qua giả thuyết:
+Xét mô hình \(y_{ij}=\mu+\tau_i+\varepsilon_{ij}\) (hiệu ứng nhóm \(\tau_i\) với \(\sum_{i=1}^k n_i\tau_i=0\)) để kiểm định \(H_0:\mu_1=\cdots=\mu_k\) (tức \(\tau_1=\cdots=\tau_k=0\)) đối với \(H_1:\) có ít nhất một cặp trung bình khác nhau. Với tổng cỡ mẫu \(N=\sum_{i=1}^k n_i\):
 \nopagebreak[4]
-{\small\[H_0:\mu_1=\cdots=\mu_g,\qquad H_1:\text{có ít nhất một cặp trung bình khác nhau}.\]}
-Với \(n_i,\bar y_i\) là cỡ mẫu, trung bình nhóm \(i\) (\(n=\sum_{i=1}^g n_i\)) và \(\bar y\) là trung bình chung, tổng bình phương được phân rã thành:
+{\small\[
+SSB=\sum_{i=1}^{k}n_i(\bar{y}_i-\bar{y})^2,\qquad
+SSW=\sum_{i=1}^{k}\sum_{j=1}^{n_i}(y_{ij}-\bar{y}_i)^2,\qquad
+SST=SSB+SSW,
+\]}
 \nopagebreak[4]
-{\small\[SSB=\sum_{i=1}^{g}n_i(\bar y_i-\bar y)^2,\qquad
-SSW=\sum_{i=1}^{g}\sum_{j=1}^{n_i}(y_{ij}-\bar y_i)^2.\]}
-\nopagebreak[4]
-{\small\[SST=\sum_{i=1}^{g}\sum_{j=1}^{n_i}(y_{ij}-\bar y)^2=SSB+SSW.\]}
-Thống kê kiểm định là:
-\nopagebreak[4]
-{\small\[F=\frac{MSB}{MSW}=\frac{SSB/(g-1)}{SSW/(n-g)}.\]}
-Dưới các giả định sai số độc lập, chuẩn kỳ vọng 0 và đồng nhất phương sai, \(F\sim F(g-1,n-g)\); bác bỏ khi \(F>F_{0.95;g-1,n-g}\) (hoặc \(p\leq0.05\)), sau đó hậu kiểm để xác định từng cặp khác biệt.
+{\small\[
+F=\frac{MSB}{MSW}=\frac{SSB/(k-1)}{SSW/(N-k)}\sim F(k-1,\,N-k).
+\]}
+Bác bỏ \(H_0\) khi \(F>F_{\alpha;\,k-1,\,N-k}\) (hoặc \(p\le\alpha\)). Để xác định cặp khác biệt sau khi bác bỏ \(H_0\), ngoài phương pháp cơ bản \textbf{Fisher's LSD} (\(\mathrm{LSD}_{ij}=t_{\alpha/2;\,N-k}\sqrt{MSW(1/n_i+1/n_j)}\)), do các nhóm bộ nhớ GPU không đồng nhất phương sai và mất cân bằng cỡ mẫu, Mục~4.4 kết hợp thêm \textbf{ANOVA Welch}~\cite{delacre2019}, \textbf{Kruskal--Wallis} (phi tham số theo hạng), hậu kiểm \textbf{Tukey HSD} (kiểm soát \(\alpha_{FW}\)) và \textbf{Games--Howell} (cho phương sai khác nhau).
 
-\subsubsection{ANOVA hai nhân tố có tương tác}
+\subsubsection{ANOVA hai nhân tố có lặp}
 
-Khảo sát đồng thời hãng \(A\) và loại thiết bị \(T\) qua mô hình:
+Đánh giá đồng thời tác động của hãng sản xuất \(A\) (\(a\) mức) và phân khúc \(B\) (\(b\) mức) qua mô hình có lặp:
 \nopagebreak[4]
-{\small\[y_{ijk}=\mu+a_i+b_j+(ab)_{ij}+\varepsilon_{ijk},\]}
-với \(a_i, b_j\) là hiệu ứng chính và \((ab)_{ij}\) là tương tác. Các giả thuyết không lần lượt là:
-\nopagebreak[4]
-{\small\[H_{0A}:a_i=0\ \text{với mọi }i;\qquad H_{0T}:b_j=0\ \text{với mọi }j;\]}
-\nopagebreak[4]
-{\small\[H_{0AT}:(ab)_{ij}=0\ \text{với mọi }i,j.\]}
-Khi có tương tác đáng kể, ưu tiên so sánh đơn trong từng mức kèm hiệu chỉnh bội thay vì diễn giải gộp. Trong thiết kế cân bằng \(n=abr\), bậc tự do của \(A, T, AT\) và sai số là \(a-1,\ b-1,\ (a-1)(b-1)\) và \(ab(r-1)\); với dữ liệu không cân bằng cần xác định rõ mã hóa nhân tố và loại tổng bình phương ước lượng được.
+{\small\[
+Y_{ijk}=\mu+\tau_i+\beta_j+(\tau\beta)_{ij}+\varepsilon_{ijk},
+\]}
+với ba cặp giả thuyết: hiệu ứng chính của hãng \(H_{0a}:\tau_i=0\ \forall i\), hiệu ứng chính của phân khúc \(H_{0b}:\beta_j=0\ \forall j\), và hiệu ứng tương tác \(H_{0ab}:(\tau\beta)_{ij}=0\ \forall i,j\). Các thống kê kiểm định gồm \(F_a=MSG/MSE\), \(F_b=MSB/MSE\) và \(F_{ab}=MSI/MSE\), so với phân phối \(F\) có bậc tự do tử số lần lượt là \(a-1\), \(b-1\), \((a-1)(b-1)\) và bậc tự do mẫu số \(df_E=N-ab\). Khi \(H_{0ab}\) bị bác bỏ (đồ thị trung bình theo ô không song song), tác động của một nhân tố phụ thuộc vào mức của nhân tố kia nên phải phân tích hậu kiểm hiệu ứng đơn (Tukey HSD và Welch \(t\)-test hiệu chỉnh Bonferroni) thay vì diễn giải gộp hiệu ứng chính. Do cỡ ô rất chênh lệch, Mục~4.5 áp dụng tổng bình phương \textbf{Type~III SS} (tổng các thành phần không nhất thiết cộng đúng bằng \(SST\)) trên cả \(P\) và \(\ln P\).
 
 \subsection{Hồi quy tuyến tính bội}
 
-Hồi quy bội mô tả mối liên hệ đồng thời giữa biến đáp ứng $Y_i$ và $q$ biến giải thích dạng $Y_i=\beta_0+\sum_{j=1}^{q}\beta_jX_{ij}+\varepsilon_i$. Với dữ liệu công suất GPU ($P_i, B_i, F_i, M_i > 0$), mô hình log--tuyến tính ứng viên được biểu diễn theo hai thành phần:
+Mô hình hồi quy tuyến tính bội tổng quát có dạng \(Y_i=\beta_0+\beta_1 X_{1i}+\cdots+\beta_k X_{ki}+\varepsilon_i\) (\(\symbfup{Y}=\symbfup{X}\symbfit{\beta}+\symbfit{\varepsilon}\)), dựa trên bốn giả thiết cổ điển đối với sai số ngẫu nhiên: (1)~kỳ vọng bằng không \(E(\varepsilon_i\mid\symbfup{X})=0\), (2)~không tự tương quan \(\mathrm{Cov}(\varepsilon_i,\varepsilon_j)=0\) (\(i\neq j\)), (3)~ngoại sinh \(\mathrm{Cov}(X_{ji},\varepsilon_i)=0\), và (4)~phương sai đồng nhất \(\mathrm{Var}(\varepsilon_i)=\sigma^2\). Áp dụng cho bài toán công suất GPU trên thang logarit (\(P_i,B_i,M_i>0\)), mô hình thực nghiệm sử dụng ba biến kỹ thuật liên tục (đã loại \texttt{core\_speed\_mhz} do khuyết lớn và \texttt{tmus} do đa cộng tuyến \(r=0{,}95\) với băng thông) cùng các biến giả phân loại:
 \nopagebreak[4]
-{\small\[z_i=\ln P_i=\beta_0+\beta_1\ln B_i+\beta_2\ln F_i+\beta_3L_i+\beta_4\ln M_i+C_i+\varepsilon_i,\qquad C_i=\sum_{h=1}^{a-1}\gamma_hD_{ih}+\delta N_i,\]}
-trong đó $B$ là băng thông bộ nhớ (GB/s), $F$ là xung nhịp lõi (MHz), $L$ là tiến trình chế tạo (nm), $M$ là dung lượng VRAM (GB); $D_{ih}$ là biến giả cho $a-1$ hãng so với hãng tham chiếu và $N_i=1$ cho Notebook ($N_i=0$ cho Desktop).
+{\small\[
+z_i=\ln P_i=\beta_0+\beta_1\ln B_i+\beta_2 L_i+\beta_3\ln M_i+\gamma_{\mathrm{AMD}}D_{i,\mathrm{AMD}}+\gamma_{\mathrm{ATI}}D_{i,\mathrm{ATI}}+\delta N_i+\varepsilon_i,
+\]}
+trong đó \(B_i\) là băng thông bộ nhớ (GB/s), \(L_i\) là tiến trình chế tạo (nm), \(M_i\) là dung lượng VRAM (GB), \(D_{i,\mathrm{AMD}},D_{i,\mathrm{ATI}}\) là biến giả hãng (tham chiếu \texttt{Nvidia}) và \(N_i=1\) nếu là \texttt{Laptop} (\(0\) nếu \texttt{Desktop}).
 
-Gọi $\symbfup{X}$ là ma trận thiết kế có hạng cột đầy đủ, phương pháp bình phương tối thiểu (OLS) tìm vector ước lượng $\hat{\symbfit{\theta}}=(\symbfup{X}^\top\symbfup{X})^{-1}\symbfup{X}^\top\symbfup{z}$ làm tối thiểu tổng bình phương phần dư $SSE=\sum_{i=1}^{n}(z_i-\hat z_i)^2$ dưới điều kiện $E(\varepsilon_i\mid\symbfup{X})=0$. Khi cố định các biến khác, $\beta_1, \beta_2, \beta_4$ biểu thị độ co giãn theo $B, F, M$ (tăng 1\% ứng với thay đổi xấp xỉ $\beta_k\%$ của trung bình nhân có điều kiện); còn với $L$ không lấy log và biến giả phân loại, chênh lệch tương ứng lần lượt là $100[\exp(\beta_3)-1]\%$ cho mỗi 1\,nm và $100[\exp(\gamma_h)-1]\%$ hoặc $100[\exp(\delta)-1]\%$ \cite{duan1983}.
-
-Độ phù hợp của mô hình trên thang logarit và kiểm định từng hệ số ($H_0:\theta_j=0$) lẫn toàn cục được đánh giá qua:
+Phương pháp bình phương tối thiểu (OLS) tìm \(\hat{\symbfit{\beta}}=(\symbfup{X}^\top\symbfup{X})^{-1}\symbfup{X}^\top\symbfup{z}\) để cực tiểu hóa tổng bình phương phần dư \(RSS=\sum_{i=1}^n e_i^2\), với \(\hat{\sigma}^2=RSS/(n-k-1)\) (\(k=6\) hệ số dốc). Phân rã \(TSS=ESS+RSS\) cho các thước đo phù hợp, kiểm tra đa cộng tuyến và kiểm định giả thuyết:
 \nopagebreak[4]
-{\small\[R^2=1-\frac{SSE}{SST_z},\qquad R^2_{\mathrm{adj}}=1-(1-R^2)\frac{n-1}{n-q-1},\qquad t_j=\frac{\hat\theta_j}{SE(\hat\theta_j)},\qquad F=\frac{(SST_z-SSE)/q}{SSE/(n-q-1)},\]}
-với $SST_z=\sum_{i=1}^{n}(z_i-\bar z)^2$ và khoảng tin cậy $CI_{95\%}(\theta_j)=\hat\theta_j\pm t_{0.975,n-q-1}SE(\hat\theta_j)$. Khi sai số thay đổi phương sai hoặc phụ thuộc theo cụm kiến trúc, kiểm định và khoảng tin cậy phải dùng ma trận hiệp phương sai vững/cụm thay cho sai số chuẩn cổ điển \cite{cameron2015}. Do $\exp(\hat z)$ ước lượng trung bình nhân có điều kiện chứ không phải trung bình số học của $P$, việc dự báo trên thang Watt cần hiệu chỉnh biến đổi ngược phù hợp (như hệ số Duan smearing) và được đánh giá khách quan bằng sai số ngoài mẫu hoặc kiểm định chéo \cite{duan1983}.
+{\small\[
+R^2=\frac{ESS}{TSS}=1-\frac{RSS}{TSS},\qquad
+\bar{R}^2=1-(1-R^2)\frac{n-1}{n-k-1},\qquad
+\mathrm{VIF}_j=\frac{1}{1-R_j^2},
+\]}
+\nopagebreak[4]
+{\small\[
+t_j=\frac{\hat{\beta}_j}{SE(\hat{\beta}_j)},\qquad
+\mathrm{KTC}_{1-\alpha}(\beta_j)=\hat{\beta}_j\pm t_{\alpha/2;\,n-k-1}\,SE(\hat{\beta}_j),\qquad
+F=\frac{R^2/k}{(1-R^2)/(n-k-1)}.
+\]}
+Khi cố định các biến khác, tác động phần trăm lên trung bình hình học có điều kiện \(\exp\{E(\ln P\mid\symbfup{x})\}\) là \(100[(1{,}01)^{\hat{\beta}_j}-1]\%\) khi biến lấy log tăng \(1\%\), và \(100[\exp(\hat{\theta})-1]\%\) cho mỗi tăng \(1\)\,nm tiến trình (\(\hat{\theta}=\hat{\beta}_2\)) hoặc chuyển nhóm biến giả (\(\hat{\theta}\in\{\hat{\gamma}_{\mathrm{AMD}},\,\hat{\gamma}_{\mathrm{ATI}},\,\hat{\delta}\}\))~\cite{duan1983}.
+
+Do dữ liệu thực tế có nhiều card dùng chung kiến trúc chip và phương sai sai số thay đổi, Mục~4.6 kiểm tra giả định bằng kiểm định \textbf{Breusch--Pagan}, \textbf{White} và khoảng cách \textbf{Cook's} \(D\), đồng thời sử dụng \textbf{sai số chuẩn vững theo cụm CR1} theo kiến trúc~\cite{cameron2015} (đối chiếu với sai số chuẩn vững \textbf{HC3}) khi tính thống kê \(t_j\), \(F\) (Wald cụm) và khoảng tin cậy. Để quy đổi dự báo về thang Watt mà không bị chệch do biến đổi phi tuyến \(\exp(\hat{z}_i)\), phương trình áp dụng hệ số hiệu chỉnh phi tham số \textbf{Duan smearing} \(\hat{\phi}=\frac{1}{n}\sum_{i=1}^n\exp(e_i)\)~\cite{duan1983} và đánh giá sai số dự báo ngoài mẫu bằng \textbf{kiểm định chéo} \(5\) \textbf{phần tách theo cụm kiến trúc}.
 
 \subsection{Xây dựng thuật toán và cấu trúc chương trình}
 
@@ -198,7 +177,7 @@ Về cấu trúc dữ liệu, tập dữ liệu bảng xuyên suốt chương tr
     Tiền xử lý \& chuẩn hóa đơn vị & \texttt{read\_raw}, \texttt{select\_columns}, \texttt{clean\_text}, \texttt{parse\_columns}, \texttt{filter\_rows}, \texttt{derive\_variables}, \texttt{parse\_number}, \texttt{parse\_bandwidth}, \texttt{parse\_multiplier} & Đọc CSV gốc thành \texttt{DataFrame}, chuẩn hóa ô khuyết, tách đơn vị số và lỗi nhân bản \texttt{(xN)}, lọc GPU rời hợp lệ, tạo biến dẫn xuất (nhóm bộ nhớ, phân khúc) và lưu Parquet (\texttt{load\_analysis}). \\
     Kiểm định giả định \& 1--2 mẫu & \texttt{stats.shapiro}, \texttt{stats.levene}, \texttt{stats.ttest\_1samp}, \texttt{stats.wilcoxon}, \texttt{stats.ttest\_ind}, \texttt{stats.mannwhitneyu} & Kiểm tra phân phối chuẩn (Shapiro--Wilk), đồng nhất phương sai (Levene theo trung vị), thực hiện kiểm định $t$ một mẫu, $t$ Welch hai mẫu và các kiểm định phi tham số đối chứng trên từng \texttt{Series}. \\
     ANOVA một chiều \& hai chiều & \texttt{anova\_oneway}, \texttt{stats.kruskal}, \texttt{tukey\_hsd}, \texttt{build\_gpu\_power\_hypotheses}, \texttt{prepare\_two\_way\_sample}, \texttt{run\_two\_way\_anova}, \texttt{conclude\_two\_way\_anova} & Kiểm định đa nhóm (Welch ANOVA, Kruskal--Wallis), hậu kiểm cặp (Tukey HSD, Fisher's LSD, Games--Howell), xây dựng mô hình Type III SS và trả về đối tượng \texttt{TwoWayAnovaResult}. \\
-    Hồi quy bội \& kiểm chứng dự báo & \texttt{sm.OLS}, \texttt{get\_robustcov\_results}, \texttt{variance\_inflation\_factor}, \texttt{het\_breuschpagan}, \texttt{het\_white} & Khớp mô hình log--tuyến tính trên ma trận \texttt{numpy.ndarray}, tính sai số chuẩn cụm theo kiến trúc (\texttt{HC3}/cluster), kiểm tra đa cộng tuyến VIF và kiểm định chéo $5$ phần kèm hiệu chỉnh Duan. \\
+    Hồi quy bội \& kiểm chứng dự báo & \texttt{sm.OLS}, \texttt{get\_robustcov\_results}, \texttt{variance\_inflation\_factor}, \texttt{het\_breuschpagan}, \texttt{het\_white} & Khớp mô hình log--tuyến tính trên ma trận \texttt{numpy.ndarray}, tính sai số chuẩn cụm CR1 theo kiến trúc (kèm đối chiếu \texttt{HC3}), kiểm tra đa cộng tuyến VIF và kiểm định chéo $5$ phần kèm hiệu chỉnh Duan. \\
     \bottomrule
   \end{tabularx}
 \end{table}

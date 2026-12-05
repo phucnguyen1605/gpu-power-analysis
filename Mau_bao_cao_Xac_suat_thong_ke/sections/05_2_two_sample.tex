@@ -47,12 +47,12 @@ Shapiro--Wilk bác bỏ tính chuẩn ở cả Desktop ($W = 0{,}964$, $p = 1{,}
 }{}
 
 \paragraph{Kiểm định tính đồng nhất phương sai.}
-Kiểm định Levene (Brown--Forsythe) bác bỏ phương sai bằng nhau ($F_{BF} = 197{,}23$; $df = (1;\ 2\,055)$; $p = 7{,}5 \cdot 10^{-43}$): độ lệch chuẩn Desktop ($74{,}3$\,W) gấp $2{,}2$ lần Laptop ($33{,}8$\,W) và cỡ mẫu lệch $6{,}6$ lần. Vì vậy chọn \textbf{kiểm định $t$ Welch}.
+Kiểm định Levene (Brown--Forsythe) bác bỏ phương sai bằng nhau ($F_{BF} = 197{,}23$; $df = (1;\ 2\,055)$; $p = 7{,}5 \cdot 10^{-43}$): độ lệch chuẩn Desktop ($74{,}3$\,W) gấp $2{,}2$ lần Laptop ($33{,}8$\,W) và cỡ mẫu lệch $6{,}6$ lần. Vì vậy chọn \textbf{kiểm định $t$ Welch} (không giả định phương sai bằng nhau --- phương án được khuyến nghị mặc định khi cỡ mẫu và độ phân tán chênh lệch lớn).
 
 \paragraph{Kiểm định Welch hai mẫu độc lập.}
 Chênh lệch mẫu đạt $137{,}1 - 44{,}5 = 92{,}6$\,W ($SE_W = 2{,}70$\,W), cho $t_W = 34{,}29$ ($\nu = 749{,}9$), vượt xa ngưỡng tới hạn $t_{0{,}975;\ 749{,}9} = 1{,}96$ ($p = 1{,}1 \cdot 10^{-155}$). Ta bác bỏ $H_0$ với khoảng tin cậy $95\%$ là $[87{,}3;\ 97{,}9]$\,W và Cohen's $d = 1{,}32$ (hiệu ứng rất lớn; Đoạn code~\ref{lst:two_sample}).
 
-\begin{lstlisting}[caption={Các kiểm định chính của bài toán so sánh hai mẫu (rút gọn từ \texttt{report\_two\_sample.py}).}, label={lst:two_sample}]
+\begin{lstlisting}[caption={Các kiểm định chính của bài toán so sánh hai mẫu (rút gọn từ \texttt{kiemdinh2mau.py}).}, label={lst:two_sample}]
 desktop = gpu.loc[gpu["segment"] == "Desktop", "max_power_w"]
 laptop = gpu.loc[gpu["segment"] == "Laptop", "max_power_w"]
 stats.shapiro(desktop); stats.shapiro(laptop)

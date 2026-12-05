@@ -40,17 +40,17 @@ Bảng~\ref{tab:gpu_descriptive_stats} tổng hợp các giá trị đặc trưn
         \hline
         \rowcolor{TableHead}
         \textbf{Tên biến} & \textbf{Min} & \textbf{Max} & \textbf{Mean} & \textbf{SD} & \textbf{Median} & \textbf{Q1} & \textbf{Q3} & \textbf{IQR} \\ \hline
-        \texttt{max\_power\_w} (Watts) & 5.00 & 375.00 & 124.93 & 76.94 & 120.00 & 64.00 & 171.00 & 107.00 \\ \hline
-        \texttt{process\_nm} (nm) & 14.00 & 150.00 & 30.93 & 13.63 & 28.00 & 28.00 & 40.00 & 12.00 \\ \hline
-        \texttt{memory\_bandwidth\_gb\_s} (GB/s) & 4.00 & 547.20 & 144.86 & 110.73 & 112.20 & 57.70 & 224.00 & 166.30 \\ \hline
-        \texttt{memory\_mb} (MB) & 128.00 & 16384.00 & 3063.13 & 2531.27 & 2048.00 & 1024.00 & 4096.00 & 3072.00 \\ \hline
-        \texttt{tmus} & 4.00 & 256.00 & 76.58 & 57.33 & 64.00 & 32.00 & 120.00 & 88.00 \\ \hline
-        \texttt{texture\_rate\_per\_watt} & 0.03 & 1.92 & 0.66 & 0.37 & 0.59 & 0.37 & 0.84 & 0.47 \\ \hline
+        \texttt{max\_power\_w} (Watts) & 5,00 & 375,00 & 124,93 & 76,94 & 120,00 & 64,00 & 171,00 & 107,00 \\ \hline
+        \texttt{process\_nm} (nm) & 14,00 & 150,00 & 30,93 & 13,63 & 28,00 & 28,00 & 40,00 & 12,00 \\ \hline
+        \texttt{memory\_bandwidth\_gb\_s} (GB/s) & 4,00 & 547,20 & 144,86 & 110,73 & 112,20 & 57,70 & 224,00 & 166,30 \\ \hline
+        \texttt{memory\_mb} (MB) & 128,00 & 16384,00 & 3063,13 & 2531,27 & 2048,00 & 1024,00 & 4096,00 & 3072,00 \\ \hline
+        \texttt{tmus} & 4,00 & 256,00 & 76,58 & 57,33 & 64,00 & 32,00 & 120,00 & 88,00 \\ \hline
+        \texttt{texture\_rate\_per\_watt} & 0,03 & 1,92 & 0,66 & 0,37 & 0,59 & 0,37 & 0,84 & 0,47 \\ \hline
     \end{tabular}%
     }
 \end{table}
 
-Bên cạnh đó, đối với biến phân loại định tính Hãng sản xuất (\texttt{manufacturer}) sau khi loại bỏ các hãng không có dữ liệu GPU rời trong mẫu (như Intel), bảng tần số và tần suất được tổng hợp ở Bảng~\ref{tab:freq_manufacturer}.
+Bên cạnh đó, đối với biến phân loại định tính Hãng sản xuất (\texttt{manufacturer}) sau khi lọc đủ thông số trên các GPU rời (khiến 7 dòng GPU rời của Intel thiếu trường thông số hợp lệ bị loại ở bước làm sạch), bảng tần số và tần suất được tổng hợp ở Bảng~\ref{tab:freq_manufacturer}.
 
 \begin{table}[H]
     \centering
@@ -62,10 +62,10 @@ Bên cạnh đó, đối với biến phân loại định tính Hãng sản xu�
         \hline
         \rowcolor{TableHead}
         \textbf{Hãng sản xuất} & \textbf{Số lượng mẫu (Tần số)} & \textbf{Tỷ lệ (\%)} & \textbf{Tỷ lệ tích lũy (\%)} \\ \hline
-        Nvidia & 1186 & 57.66\% & 57.66\% \\ \hline
-        AMD & 794 & 38.60\% & 96.26\% \\ \hline
-        ATI & 77 & 3.74\% & 100.00\% \\ \hline
-        \textbf{Tổng cộng} & \textbf{2057} & \textbf{100.00\%} & -- \\ \hline
+        Nvidia & 1186 & 57,66\% & 57,66\% \\ \hline
+        AMD & 794 & 38,60\% & 96,26\% \\ \hline
+        ATI & 77 & 3,74\% & 100,00\% \\ \hline
+        \textbf{Tổng cộng} & \textbf{2057} & \textbf{100,00\%} & -- \\ \hline
     \end{tabular}
 \end{table}
 
@@ -103,7 +103,7 @@ sns.heatmap(df[cols].corr(), annot=True, fmt=".2f", cmap="coolwarm")
 
 Nhận xét từ Hình~\ref{fig:desc_plots}:
 \begin{itemize}\tightlist
-    \item \textbf{Histogram (a):} \texttt{max\_power\_w} lệch phải mạnh ($5\text{--}375\text{ W}$, trung vị $120\text{ W}$, $Q_3 = 171\text{ W}$, $\text{IQR} = 107\text{ W}$); biến đổi $\ln$ thu gọn phân bố về vùng $4{,}0\text{--}5{,}5$, cân đối hơn cho kiểm định và hồi quy.
-    \item \textbf{Boxplot (b):} Ở cả AMD và Nvidia, Laptop có trung vị ($28\text{--}35\text{ W}$) và $\text{IQR}$ thấp hơn rõ rệt so với Desktop ($120\text{--}143\text{ W}$); ATI chỉ có mẫu Desktop; ngoại lệ phía trên $Q_3 + 1{,}5\,\mathrm{IQR}$ tập trung ở GPU máy trạm hoặc laptop chơi game.
+    \item \textbf{Histogram (a):} \texttt{max\_power\_w} lệch phải mạnh ($5\text{--}375\text{ W}$, trung vị $120\text{ W}$, $Q_3 = 171\text{ W}$, $\text{IQR} = 107\text{ W}$); biến đổi $\ln$ thu gọn phân bố về khoảng $1{,}6\text{--}5{,}9$ (tập trung dày ở vùng $4{,}0\text{--}5{,}5$), cân đối hơn cho kiểm định và hồi quy.
+    \item \textbf{Boxplot (b):} Ở cả AMD và Nvidia, Laptop có trung vị ($28\text{--}35\text{ W}$) và $\text{IQR}$ thấp hơn rõ rệt so với Desktop ($120\text{--}143\text{ W}$); ATI chỉ có mẫu Desktop; ngoại lệ phía trên $Q_3 + 1{,}5\,\mathrm{IQR}$ tập trung ở các mẫu GPU Desktop hiệu năng cao (đạt tới $375\text{ W}$) hoặc các mẫu laptop chơi game.
     \item \textbf{Tương quan Pearson (c):} \texttt{max\_power\_w} tương quan thuận rất mạnh với \texttt{memory\_bandwidth\_gb\_s} ($r = 0{,}85$), \texttt{tmus} ($r = 0{,}83$) và trung bình với \texttt{memory\_mb} ($r = 0{,}51$); \texttt{process\_nm} tương quan nghịch mạnh với \texttt{texture\_rate\_per\_watt} ($r = -0{,}70$); \texttt{tmus} và \texttt{memory\_bandwidth\_gb\_s} tương quan rất cao ($r = 0{,}95$, cần lưu ý đa cộng tuyến).
 \end{itemize}

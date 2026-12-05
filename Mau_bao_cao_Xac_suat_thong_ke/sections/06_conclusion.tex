@@ -1,5 +1,5 @@
 % =====================================================================
-% Mục 6. Kết luận và hướng mở rộng
+% Mục 5. Kết luận và đề nghị
 % =====================================================================
 
 \section{Kết luận và đề nghị}
@@ -14,10 +14,10 @@ Từ $2\,057$ GPU rời giai đoạn 2003--2017, năm phương pháp suy diễn 
   \item \textbf{Kiểm định hai mẫu:} Desktop ($137{,}1$\,W) cao hơn Laptop ($44{,}5$\,W) $92{,}6$\,W (khoảng tin cậy $95\%$: $[87{,}3;\ 97{,}9]$\,W; Welch $t_W = 34{,}29$, $p < 0{,}001$, $d = 1{,}32$); giữ vững qua Mann--Whitney~$U$, $\ln P$ và mức kiến trúc.
   \item \textbf{ANOVA một chiều:} Công suất tăng dần theo bộ nhớ ($F_{\text{Welch}} = \AnovaWelchF$, $\eta^2 = \AnovaEtaSq$, $p < 0{,}001$; \AnovaPairsSignificant/\AnovaPairs{} cặp khác biệt theo trật tự $\text{DDR2} \approx \text{DDR3} < \text{GDDR3} < \text{GDDR5} < \text{GDDR5X}$).
   \item \textbf{ANOVA hai chiều:} Trên thang logarit ($N = \AnovaSampleN$), hãng ($p$~\AnovaLogPMaker), phân khúc ($p$~\AnovaLogPSeg, \AnovaLogEtaSegPct{}\% phương sai cục bộ) và tương tác ($p$~\AnovaLogPInter) đều có ý nghĩa: hai hãng tương đương ở Desktop (\AnovaGeomNvidiaDesktop{} vs \AnovaGeomAmdDesktop{}~W), nhưng ở Laptop Nvidia vượt AMD \AnovaLaptopGeomGapPct{}\% (\AnovaGeomNvidiaLaptop{} vs \AnovaGeomAmdLaptop{}~W).
-  \item \textbf{Hồi quy log--tuyến tính bội:} Trên \RegN{} GPU (\RegClusters{} cụm), mô hình đạt $R^2 = \RegRSquared$ và $R^2_{\mathrm{CV}} = \RegCVRSquaredW$ ($\mathrm{RMSE} = \RegCVRMSE$\,W); băng thông, phân khúc, tiến trình và VRAM có ý nghĩa ($\alpha = \RegAlpha$), còn hãng sản xuất không khác biệt sau khi kiểm soát thông số.
+  \item \textbf{Hồi quy log--tuyến tính bội:} Trên \RegN{} GPU (\RegClusters{} cụm), mô hình đạt $R^2 = \RegRSquared$ và $R^2_{\mathrm{CV}} = \RegCVRSquaredW$ ($\mathrm{RMSE} = \RegCVRMSE$\,W); ở mức $\alpha = \RegAlpha$, băng thông ($p = 1{,}70 \cdot 10^{-91}$) và tiến trình ($p = 3{,}01 \cdot 10^{-10}$) có ý nghĩa dương, Laptop thấp hơn Desktop $38{,}977\%$ ($p = 1{,}85 \cdot 10^{-23}$), dung lượng VRAM chưa đạt ngưỡng ($\hat{\beta}_3 = 0{,}069$, $p = 0{,}0432 > \RegAlpha$), AMD không khác biệt Nvidia ($p = 0{,}3813$), còn khác biệt âm của nhãn \texttt{ATI} ($p = 6{,}61 \cdot 10^{-4}$) phản ánh cụm $77$ card AMD Polaris $14$\,nm năm $2016$ bị gắn nhầm nhãn từ nguồn Kaggle.
 \end{itemize}
 
-Tổng kết, công suất GPU rời chủ yếu do ràng buộc nhiệt--điện của phân khúc và quy mô phần cứng chi phối, thay vì thương hiệu nhà sản xuất.
+Tổng kết, công suất GPU rời chủ yếu do ràng buộc nhiệt--điện của phân khúc và quy mô thông số phần cứng (đặc biệt là băng thông bộ nhớ và tiến trình bán dẫn) chi phối, thay vì thương hiệu nhà sản xuất; tín hiệu khác biệt còn lại ở nhãn \texttt{ATI} bắt nguồn từ lỗi gán nhãn cụm card Polaris 2016 trong dữ liệu nguồn.
 
 \subsection{Ưu điểm, nhược điểm và đề nghị mở rộng}
 

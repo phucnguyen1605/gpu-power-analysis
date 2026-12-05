@@ -25,7 +25,7 @@
 
 \subsubsection{Xử lý dữ liệu}
 
-{\sloppy Từ \AnovaTotalCleaned{} GPU rời sạch, ATI có \AnovaAtiDesktop{} mẫu Desktop nhưng khuyết Laptop (\AnovaAtiLaptop{} mẫu), nên phân tích giữ lại Nvidia và AMD ($N = \AnovaSampleN$, ô nhỏ nhất \AnovaCellAmdLaptopN{} mẫu) để đủ $4$ ô có lặp (Đoạn code~\ref{lst:anova_call}, Bảng~\ref{tab:anova_cells}).\par}
+{\sloppy Từ \AnovaTotalCleaned{} GPU rời sạch, nhóm nhãn \texttt{ATI} có \AnovaAtiDesktop{} mẫu Desktop (toàn bộ là các card AMD Polaris năm $2016$ tiến trình $14$\,nm như RX~460/470/480 bị gắn nhầm nhãn hãng từ dữ liệu nguồn Kaggle) nhưng khuyết hoàn toàn phân khúc Laptop (\AnovaAtiLaptop{} mẫu), nên phân tích hai chiều giữ lại Nvidia và AMD ($N = \AnovaSampleN$, ô nhỏ nhất \AnovaCellAmdLaptopN{} mẫu) để đủ $4$ ô có lặp (Đoạn code~\ref{lst:anova_call}, Bảng~\ref{tab:anova_cells}).\par}
 
 \begin{lstlisting}[language=Python, label={lst:anova_call},
   caption={Truyền dữ liệu đã làm sạch vào hàm chạy ANOVA hai chiều}]
@@ -109,7 +109,7 @@ Trên \textbf{thang gốc (Panel~A)}, chỉ có \textbf{phân khúc} có ý ngh�
   \label{fig:anova_tukey_ci}
 \end{figure}
 
-{\sloppy \textbf{(3)~Kiểm chứng hiệu ứng đơn bằng Welch $t$-test} (không giả định phương sai bằng nhau, Bảng~\ref{tab:anova_simple_effects}): kết quả nhất quán trên cả hai thang --- Desktop luôn vượt Laptop ở cả hai hãng ($p < 0{,}001$); trong Laptop, Nvidia cao hơn AMD rõ ngay trên thang gốc ($t = \AnovaRawWelchLaptopT$, $p$~\AnovaRawWelchLaptopP) lẫn thang log ($p$~\AnovaLogWelchLaptopP); còn trong Desktop hai hãng tương đương trên thang gốc ($p$~\AnovaRawWelchDesktopP) và không khác biệt có ý nghĩa sau hiệu chỉnh bội trên thang log ($p$~\AnovaLogWelchDesktopP).\par}
+{\sloppy \textbf{(3)~Kiểm chứng hiệu ứng đơn bằng Welch $t$-test} (không giả định phương sai bằng nhau, Bảng~\ref{tab:anova_simple_effects}): kết quả nhất quán trên cả hai thang --- Desktop luôn vượt Laptop ở cả hai hãng ($p < 0{,}001$); trong Laptop, Nvidia cao hơn AMD rõ ngay trên thang gốc ($t = \AnovaRawWelchLaptopT$, $p$~\AnovaRawWelchLaptopP) lẫn thang log ($p$~\AnovaLogWelchLaptopP); còn trong Desktop hai hãng tương đương trên thang gốc ($p$~\AnovaRawWelchDesktopP) và trên thang log ($p$~\AnovaLogWelchDesktopP) cũng không đạt ngưỡng hiệu chỉnh Bonferroni cho $4$ phép kiểm tra hiệu ứng đơn ($\alpha_{\mathrm{adj}} = 0{,}05/4 = 0{,}0125$), đồng thuận với hậu kiểm Tukey~HSD ($p$~\AnovaLogTukeyDeskP).\par}
 
 \begin{table}[H]
   \centering

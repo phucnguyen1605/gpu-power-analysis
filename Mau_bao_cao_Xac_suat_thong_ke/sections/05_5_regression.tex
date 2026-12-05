@@ -1,4 +1,4 @@
-% Mục 5.2: Bài toán hồi quy tuyến tính bội.
+% Mục 4.6: Bài toán hồi quy tuyến tính bội.
 % Số liệu lấy từ generated/regression_*.tex, sinh bởi scripts/reports/report_regression.py.
 % Dùng nguyên bộ dữ liệu cuối của Mục 3 (không đưa core_speed_mhz vào mô hình nên giữ trọn n = 2057);
 % mục này không sửa hay tạo thêm dữ liệu.
@@ -13,7 +13,7 @@
 
 \textbf{Bài toán.} Với $\alpha = \RegAlpha$ (độ tin cậy $\RegConfidence\%$), băng thông bộ nhớ, tiến trình chế tạo và dung lượng bộ nhớ có đồng thời liên hệ có ý nghĩa với $\ln P$ sau khi kiểm soát hãng và phân khúc hay không?
 
-Từ \RegRowsInput{} dòng ở Mục~3, biến \texttt{core\_speed\_mhz} không được đưa vào mô hình do khuyết dữ liệu đáng kể và đã được xem xét riêng ở các mục trước; nhờ đó mô hình giữ nguyên toàn bộ $n = \RegN{}$ quan sát thuộc \RegClusters{} kiến trúc (\texttt{architecture}) mà không loại bỏ dòng nào ($\RegRowsExcluded{}$ dòng bị loại). Biến phụ thuộc là $z_i = \ln P_i$ (W); biến giải thích gồm 3 thông số kỹ thuật ($\ln B_i$ với băng thông GB/s, $L_i$ với tiến trình nm, $\ln M_i$ với VRAM quy về $\texttt{memory\_mb / 1024}$ GB) cùng các biến giả $D_{i,\mathrm{AMD}}, D_{i,\mathrm{ATI}}$ (tham chiếu \texttt{Nvidia}) và $N_i = 1$ cho \texttt{Laptop} ($0$ cho \texttt{Desktop}). Do nhiều card dùng chung kiến trúc, suy diễn dùng sai số chuẩn vững theo cụm CR1 theo \RegClusters{} kiến trúc \cite{cameron2015} ($df = \RegClusters - 1 = \RegPrimaryDfTwo$).
+Từ \RegRowsInput{} dòng ở Mục~3, hai biến \texttt{core\_speed\_mhz} (khuyết dữ liệu lớn) và \texttt{tmus} (đa cộng tuyến rất cao $r = 0{,}95$ với băng thông bộ nhớ ở Mục~4.1.2) không được đưa vào phương trình; nhờ đó mô hình giữ nguyên toàn bộ $n = \RegN{}$ quan sát hợp lệ ($\RegRowsExcluded{}$ dòng bị loại) thuộc \RegClusters{} kiến trúc (\texttt{architecture}). Biến phụ thuộc là $z_i = \ln P_i$ (W); biến giải thích gồm 3 thông số kỹ thuật ($\ln B_i$ với băng thông GB/s, $L_i$ với tiến trình nm, $\ln M_i$ với VRAM quy về $\texttt{memory\_mb / 1024}$ GB) cùng các biến giả $D_{i,\mathrm{AMD}}, D_{i,\mathrm{ATI}}$ (tham chiếu \texttt{Nvidia}) và $N_i = 1$ cho \texttt{Laptop} ($0$ cho \texttt{Desktop}). Do nhiều card dùng chung kiến trúc, suy diễn dùng sai số chuẩn vững theo cụm CR1 theo \RegClusters{} kiến trúc \cite{cameron2015} ($df = \RegClusters - 1 = \RegPrimaryDfTwo$).
 
 \subsubsection{Mô hình}
 \label{sec:reg-model}
@@ -53,9 +53,9 @@ Phương trình thực nghiệm thu được từ các ước lượng trong B�
 
 Mô hình đạt $R^2 = \RegRSquared$, $R^2_{\mathrm{adj}} = \RegAdjRSquared$, và kiểm định Wald theo sai số chuẩn cụm cho $F(\RegPrimaryDfOne;\ \RegPrimaryDfTwo) = \RegPrimaryF$ ($p = \RegPrimaryP \le \RegAlpha$), bác bỏ $H_0$. Bảng~\ref{tab:reg-effects} quy đổi tác động phần trăm chính xác lên trung bình hình học có điều kiện $\exp\{\mathrm{E}(\ln P \mid \mathbf{x})\}$ khi cố định các biến khác:
 \begin{itemize}
-  \item \textbf{Băng thông ($\ln B$):} yếu tố chi phối mạnh nhất ($\hat{\beta}_1$ và $p$ trong Bảng~\ref{tab:reg-coef}); tăng $1\%$ băng thông kéo công suất tăng theo tỷ lệ phần trăm tương ứng ở Bảng~\ref{tab:reg-effects}.
-  \item \textbf{Tiến trình ($L$) \& VRAM ($\ln M$):} tiến trình $L$ lớn hơn $1$\,nm hoặc dung lượng VRAM tăng $1\%$ đều làm thay đổi mức công suất trung bình hình học theo các hệ số $\hat{\beta}_2, \hat{\beta}_3$ trong Bảng~\ref{tab:reg-coef}--\ref{tab:reg-effects}.
-  \item \textbf{Phân khúc \& hãng:} phân khúc \texttt{Laptop} tiêu thụ công suất thấp hơn đáng kể so với \texttt{Desktop} ($\hat{\delta} < 0$), trong khi khác biệt theo nhãn hiệu hãng (\texttt{AMD} và \texttt{ATI} so với \texttt{Nvidia}) được kiểm định ở mức ý nghĩa $\alpha = \RegAlpha$ trong Bảng~\ref{tab:reg-coef}.
+  \item \textbf{Băng thông ($\ln B$):} yếu tố chi phối mạnh nhất ($\hat{\beta}_1 = 0{,}680$, $p = 1{,}70 \cdot 10^{-91} \le \RegAlpha$ trong Bảng~\ref{tab:reg-coef}); tăng $1\%$ băng thông kéo công suất trung bình hình học tăng $0{,}679\%$ (Bảng~\ref{tab:reg-effects}).
+  \item \textbf{Tiến trình ($L$) \& VRAM ($\ln M$):} tiến trình $L$ lớn hơn $1$\,nm liên hệ tăng $1{,}356\%$ công suất có ý nghĩa ($\hat{\beta}_2 = 0{,}013$, $p = 3{,}01 \cdot 10^{-10} \le \RegAlpha$). Ngược lại, hệ số dung lượng VRAM ($\hat{\beta}_3 = 0{,}069$, $+0{,}068\%$ mỗi $+1\%$ VRAM, KTC~$\RegConfidence\%$: $[-0{,}027;\ 0{,}165]$) có $p = 0{,}0432 > \RegAlpha = 0{,}005$ nên chưa đạt ngưỡng ý nghĩa nghiêm ngặt đã chọn (dù có ý nghĩa ở mức $0{,}05$).
+  \item \textbf{Phân khúc \& hãng:} phân khúc \texttt{Laptop} tiêu thụ công suất thấp hơn rõ rệt so với \texttt{Desktop} ($\hat{\delta} = -0{,}494$, giảm $38{,}977\%$, $p = 1{,}85 \cdot 10^{-23}$). Về hãng (tham chiếu \texttt{Nvidia}), \texttt{AMD} không khác biệt có ý nghĩa ($\hat{\gamma}_{\mathrm{AMD}} = -0{,}032$, $p = 0{,}3813 > \RegAlpha$), trong khi \texttt{ATI} có hệ số âm có ý nghĩa ($\hat{\gamma}_{\mathrm{ATI}} = -0{,}176$, giảm $16{,}108\%$, $p = 6{,}61 \cdot 10^{-4} \le \RegAlpha$); kết quả này phản ánh đặc thù toàn bộ $77$ dòng nhãn \texttt{ATI} thực chất là các card AMD Polaris năm $2016$ tiến trình $14$\,nm (RX~460/470/480) bị gắn nhầm nhãn hãng từ nguồn Kaggle gốc.
 \end{itemize}
 
 \begin{table}[H]
@@ -152,7 +152,7 @@ smearing_factor = np.exp(ols.resid).mean()
   \label{fig:reg-cv}
 \end{figure}
 
-Bảng~\ref{tab:reg-forecast} minh họa ước lượng trên ba cấu hình tại $Q_1, Q_2, Q_3$ băng thông: \texttt{\RegForecastOneId} (\textit{\RegForecastOneName}, \RegForecastOneMfg{} \RegForecastOneSegment, $\RegForecastOneActualW$\,W), \texttt{\RegForecastTwoId} (\textit{\RegForecastTwoName}, \RegForecastTwoMfg{} \RegForecastTwoSegment, $\RegForecastTwoActualW$\,W) và \texttt{\RegForecastThreeId} (\textit{\RegForecastThreeName}, \RegForecastThreeMfg{} \RegForecastThreeSegment, $\RegForecastThreeActualW$\,W). Lưu ý ba giới hạn: khoảng tin cậy $\RegConfidence\%$ áp cho trung bình hình học có điều kiện $\widehat{\mathrm{GM}}(P \mid \mathbf{x})$ chứ không phải khoảng dự báo cá biệt; $\hat{\phi}$ dùng chung không bảo đảm không chệch tại mọi mức phương sai; và không ngoại suy ra ngoài miền 2006--2017.
+Bảng~\ref{tab:reg-forecast} minh họa ước lượng trên ba cấu hình tại $Q_1, Q_2, Q_3$ băng thông: \texttt{\RegForecastOneId} (\textit{\RegForecastOneName}, \RegForecastOneMfg{} \RegForecastOneSegment, $\RegForecastOneActualW$\,W), \texttt{\RegForecastTwoId} (\textit{\RegForecastTwoName}, \RegForecastTwoMfg{} \RegForecastTwoSegment, $\RegForecastTwoActualW$\,W) và \texttt{\RegForecastThreeId} (\textit{\RegForecastThreeName}, \RegForecastThreeMfg{} \RegForecastThreeSegment, $\RegForecastThreeActualW$\,W --- phiên bản laptop hiệu năng cao dùng chip kiến trúc desktop nên công suất thực tế cao hơn mức dự báo trung bình của phân khúc Laptop). Lưu ý ba giới hạn: khoảng tin cậy $\RegConfidence\%$ áp cho trung bình hình học có điều kiện $\widehat{\mathrm{GM}}(P \mid \mathbf{x})$ chứ không phải khoảng dự báo cá biệt; $\hat{\phi}$ dùng chung không bảo đảm không chệch tại mọi mức phương sai; và không ngoại suy ra ngoài miền 2003--2017.
 
 \begin{table}[H]
   \centering
@@ -173,4 +173,4 @@ Bảng~\ref{tab:reg-forecast} minh họa ước lượng trên ba cấu hình t�
 \subsubsection{Kết luận}
 \label{sec:reg-conclusion}
 
-Mô hình log--tuyến tính bội trên toàn bộ $n = \RegN$ quan sát giải thích $R^2 = \RegRSquared$ biến thiên $\ln P$ trong mẫu và đạt $R^2_{\mathrm{CV}} = \RegCVRSquaredW$ ($\mathrm{RMSE} = \RegCVRMSE$\,W) khi kiểm định chéo theo \RegClusters{} kiến trúc. Với $\alpha = \RegAlpha$ và sai số chuẩn cụm, băng thông bộ nhớ chi phối mạnh nhất, tiếp theo là phân khúc (Laptop thấp hơn Desktop đáng kể), tiến trình chế tạo và dung lượng VRAM; trong khi sự khác biệt theo nhãn hiệu hãng không có ý nghĩa thống kê khi đã kiểm soát các thông số phần cứng còn lại.
+Mô hình log--tuyến tính bội trên toàn bộ $n = \RegN$ quan sát giải thích $R^2 = \RegRSquared$ biến thiên $\ln P$ trong mẫu và đạt $R^2_{\mathrm{CV}} = \RegCVRSquaredW$ ($\mathrm{RMSE} = \RegCVRMSE$\,W) khi kiểm định chéo theo \RegClusters{} kiến trúc. Với $\alpha = \RegAlpha$ và sai số chuẩn cụm, băng thông bộ nhớ chi phối mạnh nhất, tiếp theo là phân khúc (Laptop thấp hơn Desktop $38{,}977\%$) và tiến trình chế tạo; dung lượng VRAM chưa đạt ý nghĩa tại ngưỡng nghiêm ngặt $\RegAlpha$ ($p = 0{,}0432$); còn giữa các nhãn hiệu hãng, AMD không khác biệt so với Nvidia ($p = 0{,}3813$), trong khi hệ số âm của nhóm \texttt{ATI} ($p = 6{,}61 \cdot 10^{-4}$) xuất phát từ $77$ card AMD Polaris $14$\,nm năm $2016$ bị gắn nhầm nhãn trên dữ liệu gốc.
