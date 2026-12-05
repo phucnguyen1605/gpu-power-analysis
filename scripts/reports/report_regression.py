@@ -13,10 +13,11 @@ Outputs go to report/generated/ unless --output-dir is specified. The tables
 are LaTeX row bodies, matching report_anova.py, with Reg macros in a separate
 regression_numbers.tex file. Coefficient effects are also exported separately.
 
-H0: the four technical slopes are jointly zero, conditional on vendor/segment.
+H0: the three technical slopes are jointly zero, conditional on vendor/segment.
 Inference is clustered by the supplied architecture labels (CR1); clusters are
-assumed independent. Validation holds out entire architectures. Only rows
-missing core clock are excluded, and the shared input is never modified.
+assumed independent. Validation holds out entire architectures. core_speed_mhz
+is omitted from the model so all complete observations in the shared input are
+retained without dropping rows, and the shared input is never modified.
 
 Intervals for example configurations cover the geometric conditional mean.
 They are not arithmetic-mean confidence intervals or individual prediction
@@ -50,11 +51,10 @@ mpl.rcParams.update(
     {"pdf.fonttype": 42, "ps.fonttype": 42, "font.family": "DejaVu Sans"}
 )
 
-TECHNICAL = ["ln_bw", "ln_core_speed", "process_nm", "ln_memory_gb"]
+TECHNICAL = ["ln_bw", "process_nm", "ln_memory_gb"]
 NUMERIC = [
     "max_power_w",
     "memory_bandwidth_gb_s",
-    "core_speed_mhz",
     "memory_mb",
     "process_nm",
 ]
@@ -77,13 +77,13 @@ class Analysis:
 
 
 def prepare_sample(data: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Validate required fields and exclude rows missing only the core clock.
+    """Validate required fields without using core_speed_mhz so all rows remain.
 
     Args:
         data: The shared cleaned analysis dataset.
 
     Returns:
-        A complete regression sample and the rows excluded for missing clock.
+        The complete regression sample and an empty excluded DataFrame.
 
     Raises:
         ValueError: If required data are absent, invalid or nonpositive.
@@ -94,13 +94,12 @@ def prepare_sample(data: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     sample = data.copy()
     for column in NUMERIC:
         sample[column] = pd.to_numeric(sample[column], errors="raise").astype(float)
-    required = [column for column in NUMERIC if column != "core_speed_mhz"]
-    if sample[required + CATEGORICAL].isna().any().any():
-        raise ValueError("Unexpected missing values outside core_speed_mhz")
+    if sample[NUMERIC + CATEGORICAL].isna().any().any():
+        raise ValueError("Unexpected missing values in required model columns")
     if np.isinf(sample[NUMERIC].to_numpy()).any():
         raise ValueError("Infinite values in physical specifications")
-    excluded = sample.loc[sample["core_speed_mhz"].isna()].copy()
-    sample = sample.loc[sample["core_speed_mhz"].notna()].reset_index(drop=True)
+    excluded = sample.iloc[0:0].copy()
+    sample = sample.reset_index(drop=True)
     if sample.empty or (sample[NUMERIC] <= 0).any().any():
         raise ValueError("The sample must contain positive physical specifications")
     for column in CATEGORICAL:
@@ -114,7 +113,6 @@ def prepare_sample(data: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     for source, target in [
         ("max_power_w", "ln_power"),
         ("memory_bandwidth_gb_s", "ln_bw"),
-        ("core_speed_mhz", "ln_core_speed"),
     ]:
         sample[target] = np.log(sample[source])
     sample["ln_memory_gb"] = np.log(sample["memory_mb"] / 1024.0)
@@ -122,7 +120,7 @@ def prepare_sample(data: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def fit_model(data: pd.DataFrame) -> Analysis:
-    """Fit OLS and robust covariance variants, then test four technical slopes.
+    """Fit OLS and robust covariance variants, then test three technical slopes.
 
     Args:
         data: The shared cleaned GPU dataset.
@@ -157,7 +155,7 @@ def fit_model(data: pd.DataFrame) -> Analysis:
         df_correction=True,
         use_t=True,
     )
-    restriction = np.zeros((4, design.shape[1]))
+    restriction = np.zeros((len(TECHNICAL), design.shape[1]))
     for index, term in enumerate(TECHNICAL):
         restriction[index, design.columns.get_loc(term)] = 1.0
     return Analysis(
@@ -203,8 +201,6 @@ def diagnostics(analysis: Analysis) -> tuple[pd.DataFrame, pd.DataFrame]:
     )
     residual = analysis.ols.resid
     bp = het_breuschpagan(residual, design)
-    # White's auxiliary design contains redundant dummy squares/interactions.
-    # The diagnostic uses a pseudoinverse and rank-based degrees of freedom.
     with warnings.catch_warnings():
         warnings.filterwarnings(
             "ignore", message=r"The design matrix is rank-deficient\..*"
@@ -312,8 +308,8 @@ def cross_validate(
 def illustrative_estimates(analysis: Analysis, alpha: float) -> pd.DataFrame:
     """Estimate three observed configurations with geometric-mean cluster CIs.
 
-    These are in-sample illustrations. No arithmetic-mean CI or prediction
-    interval is claimed under the observed nonconstant residual variance.
+    Includes exact manufacturer and segment labels from the dataset to prevent
+    manual label mismatches when reporting illustrative rows.
     """
     order = np.argsort(analysis.sample["memory_bandwidth_gb_s"].to_numpy())
     indices = order[[len(order) // 4, len(order) // 2, 3 * len(order) // 4]]
@@ -322,7 +318,9 @@ def illustrative_estimates(analysis: Analysis, alpha: float) -> pd.DataFrame:
     variance = np.einsum("ij,jk,ik->i", design, analysis.clustered.cov_params(), design)
     critical = stats.t.ppf(1 - alpha / 2, analysis.clusters - 1)
     margin = critical * np.sqrt(np.maximum(variance, 0))
-    table = analysis.sample.iloc[indices][["gpu_id", "name", *NUMERIC]].copy()
+    table = analysis.sample.iloc[indices][
+        ["gpu_id", "name", "manufacturer", "segment", *NUMERIC]
+    ].copy()
     table["geometric_mean_w"] = np.exp(predicted_log)
     table["geometric_ci_low"] = np.exp(predicted_log - margin)
     table["geometric_ci_high"] = np.exp(predicted_log + margin)
@@ -394,7 +392,7 @@ def add_effects(coefficients: pd.DataFrame) -> pd.DataFrame:
     effects = []
     bases = []
     for row in result.itertuples():
-        if row.term in {"ln_bw", "ln_core_speed", "ln_memory_gb"}:
+        if row.term in {"ln_bw", "ln_memory_gb"}:
             effects.append(100 * np.expm1(row.estimate * np.log1p(0.01)))
             bases.append("Predictor +1 percent; other predictors fixed")
         elif row.term == "process_nm":
@@ -524,7 +522,6 @@ def export_tables(
     names = {
         "const": r"$\beta_0$",
         "ln_bw": r"$\ln B$",
-        "ln_core_speed": r"$\ln F$",
         "process_nm": r"$L$ (nm)",
         "ln_memory_gb": r"$\ln M$",
         "mfg_AMD": "AMD vs Nvidia",
@@ -566,7 +563,9 @@ def export_tables(
         f"{int(row.gpu_id)} & {decimal(row.geometric_mean_w, 1)} & "
         f"$[{decimal(row.geometric_ci_low, 1)}; "
         f"{decimal(row.geometric_ci_high, 1)}]$ & "
-        f"{decimal(row.smearing_adjusted_w, 1)} " + r"\\"
+        f"{decimal(row.smearing_adjusted_w, 1)} "
+        + r"\\"
+        + f" % {row.name} | {row.manufacturer} {row.segment} | {row.max_power_w:g} W"
         for row in estimates.itertuples()
     ]
     (output / "regression_forecast_table.tex").write_text(
@@ -592,6 +591,12 @@ def export_tables(
         "CVRSquaredW": decimal(metrics["r2"], 4),
         "Reject": int(primary_p <= alpha),
     }
+    for label, row in zip(["One", "Two", "Three"], estimates.itertuples()):
+        values[f"Forecast{label}Id"] = int(row.gpu_id)
+        values[f"Forecast{label}Name"] = latex_escape(str(row.name))
+        values[f"Forecast{label}Mfg"] = latex_escape(str(row.manufacturer))
+        values[f"Forecast{label}Segment"] = latex_escape(str(row.segment))
+        values[f"Forecast{label}ActualW"] = decimal(float(row.max_power_w), 0)
     macros = [
         rf"\newcommand{{\Reg{name}}}{{{value}}}" for name, value in values.items()
     ]
@@ -643,7 +648,7 @@ def main() -> None:
         )
     result = {
         "hypothesis": (
-            "Four technical slopes jointly zero, controlling vendor and segment"
+            "Three technical slopes jointly zero, controlling vendor and segment"
         ),
         "alpha": args.alpha,
         "n": len(analysis.sample),
