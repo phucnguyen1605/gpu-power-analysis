@@ -1,0 +1,291 @@
+% !TeX program = xelatex
+% MAU DINH DANG BAO CAO TU PDF Assignment_Xac_suat_thong_ke.
+% Day la mau bo cuc co the chinh sua, khong phai ban chep toan van PDF.
+% Bien dich bang XeLaTeX 2 lan de cap nhat muc luc va tong so trang.
+% Dat logo_bach_khoa.png cung thu muc voi tep .tex nay.
+\documentclass[12pt,a4paper]{article}
+
+% ==================== 1. TIENG VIET VA PHONG CHU ====================
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+\usepackage{polyglossia}
+\setdefaultlanguage{vietnamese}
+
+% ==================== 2. KHO GIAY VA LE TRANG ======================
+% Cac kich thuoc duoc dung lai theo bo cuc quan sat trong PDF mau.
+\usepackage[
+  a4paper,
+  left=3cm,right=2cm,
+  top=3cm,bottom=2cm,
+  headheight=27pt,headsep=15pt,footskip=19pt
+]{geometry}
+\setlength{\parindent}{15pt}
+\setlength{\parskip}{0pt}
+\usepackage{setspace}
+\setstretch{1.1}
+\raggedbottom
+\setlength{\emergencystretch}{1.5em}
+
+% ==================== 3. CAC GOI DINH DANG =========================
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{unicode-math}
+\setmathfont{Latin Modern Math}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\definecolor{TableHead}{HTML}{E8EDF2}
+\usepackage{array,tabularx,longtable,booktabs}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{float}
+\usepackage[section]{placeins}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.70}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{2}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\setlength{\intextsep}{6pt plus 2pt minus 1pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 1pt}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{indentfirst}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{hyperref}
+\hypersetup{hidelinks,unicode=true,pdfauthor={},
+  pdftitle={Phân tích các yếu tố ảnh hưởng đến công suất tiêu thụ của GPU rời}}
+\urlstyle{same}
+
+% ==================== 4. THONG TIN CAN THAY ========================
+% Sua cac lenh duoi day de dung cho bai cua nhom.
+\newcommand{\TenDaiHoc}{ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}
+\newcommand{\TenTruong}{TRƯỜNG ĐẠI HỌC BÁCH KHOA}
+\newcommand{\TenKhoa}{KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH}
+\newcommand{\TenMonHoc}{XÁC SUẤT VÀ THỐNG KÊ (MT2013)}
+\newcommand{\HocKy}{261}
+\newcommand{\NamHoc}{2026 - 2027}
+\newcommand{\TenDeTai}{Phân tích các yếu tố ảnh hưởng đến\\
+  công suất tiêu thụ của GPU rời}
+\newcommand{\GiangVien}{ThS. Huỳnh Thái Duy Phương}
+\newcommand{\LopNhom}{Lớp L11, Nhóm 19}
+\newcommand{\DiaDiemNgayThang}{Thành phố Hồ Chí Minh, tháng 12 năm 2026}
+\newcommand{\NoiDungChanTrang}{Bài tập lớn Xác suất và Thống kê
+  (Học kỳ \HocKy) - Năm học \NamHoc}
+
+% ==================== 4b. NAP SO LIEU SINH TU PYTHON ===============
+\input{generated/overview_numbers.tex}
+\input{generated/preprocessing_numbers.tex}
+% Các mục sau sẽ nạp thêm: anova_numbers, anova_two_way_numbers, regression_numbers.
+
+% ==================== 5. DAU TRANG VA CHAN TRANG ===================
+\newcommand{\LogoTruong}[1]{%
+  \IfFileExists{logo_bach_khoa.png}{%
+    \includegraphics[width=#1]{logo_bach_khoa.png}%
+  }{\fbox{\parbox[c][#1][c]{#1}{\centering\scriptsize LOGO}}}%
+}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{%
+  \begin{minipage}[c]{1.5cm}
+    \hspace*{2mm}\LogoTruong{8mm}
+  \end{minipage}%
+  \begin{minipage}[c]{\dimexpr\textwidth-1.5cm\relax}
+    \ttfamily\fontsize{10}{12}\selectfont
+    Trường Đại học Bách khoa TP. Hồ Chí Minh\\
+    Khoa Khoa học và Kỹ thuật Máy tính
+  \end{minipage}%
+}
+\fancyfoot[L]{\ttfamily\fontsize{7}{9}\selectfont\NoiDungChanTrang}
+\fancyfoot[R]{\ttfamily\fontsize{7}{9}\selectfont Page \thepage/\pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancypagestyle{plain}{\pagestyle{fancy}}
+
+% ==================== 6. TIEU DE VA MUC LUC ========================
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{2}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection}{1em}{}
+% Cap thu tu theo mau: 5.1.2.a, 5.1.2.b, ...
+\renewcommand{\theparagraph}{\thesubsubsection.\alph{paragraph}}
+\titleformat{\paragraph}[block]{\normalfont\normalsize\bfseries}{\theparagraph}{1em}{}
+\titlespacing{\section}{0pt}{0pt}{0.15\baselineskip}
+\titlespacing{\subsection}{0pt}{0pt}{0.15\baselineskip}
+\titlespacing{\subsubsection}{0pt}{0pt}{0.15\baselineskip}
+\titlespacing{\paragraph}{0pt}{0pt}{0.15\baselineskip}
+\setlist[itemize]{leftmargin=2.5em,itemsep=0pt,parsep=0pt,topsep=2pt}
+\setlist[enumerate]{leftmargin=2.5em,itemsep=0pt,parsep=0pt,topsep=2pt}
+\gappto\captionsvietnamese{%
+  \renewcommand{\contentsname}{Mục lục}%
+  \renewcommand{\listfigurename}{Danh sách hình vẽ}%
+  \renewcommand{\listtablename}{Danh sách bảng}%
+  \renewcommand{\figurename}{Hình}%
+  \renewcommand{\tablename}{Bảng}%
+  \renewcommand{\lstlistingname}{Đoạn code}%
+  \renewcommand{\refname}{Tài liệu tham khảo}%
+}
+\captionsetup{font=normalsize,labelfont=normalfont,labelsep=colon,skip=5pt}
+
+% ==================== 7. MA NGUON VA HINH MINH HOA ================
+% Mac dinh Python. Co the doi language=R neu can trinh bay ma R.
+\definecolor{codegreen}{RGB}{0,110,0}
+\definecolor{codeblue}{RGB}{0,0,160}
+\lstdefinestyle{maubaocao}{%
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{codeblue},
+  commentstyle=\color{codegreen},
+  stringstyle=\color{codegreen},
+  showstringspaces=false,
+  keepspaces=true,
+  columns=fullflexible,
+  breaklines=true,
+  breakatwhitespace=false,
+  tabsize=4,
+  frame=none,
+  numbers=none,
+  aboveskip=6pt,belowskip=6pt
+}
+\lstset{style=maubaocao}
+% Chen hinh: \HinhBaoCao{duong_dan_anh}{Chu thich}{nhan-tham-chieu}
+% Neu chua co anh, mau tu hien khung trong de van bien dich duoc.
+\newcommand{\HinhBaoCao}[3]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{#1}{%
+      \includegraphics[width=.96\linewidth,height=.33\textheight,keepaspectratio]{#1}%
+    }{%
+      \fbox{\begin{minipage}[c][4cm][c]{.92\linewidth}
+        \centering\itshape Vị trí chèn hình minh họa\\[6pt]
+        \normalfont\small Thay bằng hình hoặc biểu đồ của nhóm.
+      \end{minipage}}%
+    }
+    \caption{#2}\label{#3}
+  \end{figure}%
+}
+
+\begin{document}
+
+% ==================== TRANG BIA ==================================
+% Bia khong danh so. Cac node dat theo vi tri cua PDF tham chieu.
+\begin{titlepage}
+\begin{singlespace}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=north,inner sep=0,align=center]
+    at ([yshift=-46.7mm]current page.north) {%
+      \begin{minipage}{16cm}\centering
+        \fontsize{10}{14}\selectfont
+        \TenDaiHoc\\\TenTruong\\\TenKhoa
+      \end{minipage}};
+  \node[anchor=north,inner sep=0]
+    at ([yshift=-77.7mm]current page.north) {\LogoTruong{40mm}};
+  \node[anchor=north west,inner sep=0]
+    at ([xshift=48.2mm,yshift=-141.8mm]current page.north west) {%
+      \begin{minipage}{114mm}
+        {\fontsize{14.4}{17.3}\selectfont\bfseries BÀI TẬP LỚN MÔN \TenMonHoc\par}
+        \vspace{5mm}\hrule height .4pt\vspace{4mm}
+        {\fontsize{14.4}{17.3}\selectfont\bfseries
+          Đề tài dữ liệu\par}
+        \vspace{4mm}
+        {\fontsize{17.2}{19.3}\selectfont\bfseries Phân tích các yếu tố ảnh hưởng đến công suất tiêu thụ của GPU rời\par}
+        \vspace{1mm}\hrule height .4pt
+      \end{minipage}};
+  \node[anchor=north west,inner sep=0]
+    at ([xshift=56mm,yshift=-197.8mm]current page.north west) {%
+      \begin{minipage}{139mm}
+        \fontsize{10}{12.4}\selectfont
+        \begin{tabular}{@{}r@{\hspace{4mm}}l@{}}
+          Giảng viên hướng dẫn: & ThS. Huỳnh Thái Duy Phương\\[4mm]
+          Sinh viên thực hiện:
+	 & Nguyễn Hoàng	Phúc -- 2633036 (Lớp L11, Nhóm 19)\\
+          & Nguyễn Quốc Đạt -- 2510287 (Lớp L11, Nhóm 19)\\
+          & Nguyễn Thái Sơn -- 2510216 (Lớp L11, Nhóm 19)\\
+          & Nguyễn Thanh Lộc -- 2311958 (Lớp L11, Nhóm 19)\\
+          & Văn Đức Hàng -- 2510303 (Lớp L11, Nhóm 19)\\
+        \end{tabular}
+      \end{minipage}};
+  \node[anchor=north,inner sep=0]
+    at ([yshift=-236.2mm]current page.north) {%
+      \selectfont Thành phố Hồ Chí Minh, tháng 12 năm 2026};
+\end{tikzpicture}
+\null
+\end{singlespace}
+\end{titlepage}
+
+% ==================== PHAN CONG NHIEM VU ==========================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\begin{center}
+  {\Large\bfseries Bảng phân công nhiệm vụ và mức độ đóng góp\par}
+\end{center}
+\vspace{3mm}
+\begingroup
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\noindent\begin{tabularx}{\textwidth}{|c|>{\centering\arraybackslash}p{3.4cm}|c|>{\centering\arraybackslash}X|c|}
+  \hline
+  \textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Nhiệm vụ} & \textbf{Mức độ đóng góp}\\\hline
+  1 & Nguyễn Hoàng Phúc & 2633036 & Thực hiện làm sạch dữ liệu \& ANOVA 1 chiều &  \%\\\hline
+  2 & Nguyễn Quốc Đạt & 2510287 & Tìm hiểu cơ sở lý thuyết, kiểm định 2 mẫu \& Tổng hợp báo cáo & [\ldots]\,\%\\\hline
+  3 & Nguyễn Thái Sơn & 2510216 & Thực hiện thống kê mô tả \& Kiểm định 1 mẫu & [\ldots]\,\%\\\hline
+  4 & Nguyễn Thanh Lộc & 2311958 & Tổng quan dữ liệu và ANOVA 2 chiều & [\ldots]\,\%\\\hline
+  5 & Văn Đức Hàng & 2510303 & Tìm hiểu cơ sở lý thuyết, Thực hiện Hồi quy tuyến tính đa biến \& Tổng hợp báo cáo & [\ldots]\,\%\\\hline
+\end{tabularx}
+\endgroup
+
+% ==================== MUC LUC VA DANH SACH HINH ===================
+\clearpage
+\tableofcontents
+%\clearpage
+%\phantomsection
+%\addcontentsline{toc}{section}{\listfigurename}
+%\listoffigures
+% Neu can danh sach bang, bo dau % o ba dong sau:
+% \clearpage
+% \addcontentsline{toc}{section}{\listtablename}
+% \listoftables
+
+% ==================== NOI DUNG BAO CAO ============================
+\clearpage
+\emergencystretch=3em
+
+% Mục 1: Tổng quan đề tài (bài toán, câu hỏi nghiên cứu, dữ liệu, biến ứng viên)
+\input{sections/01_overview.tex}
+
+% Mục 2: Cơ sở lý thuyết và kế hoạch phân tích
+\input{sections/02_background.tex}
+
+% Các mục 3--6 sẽ được bổ sung ở các đợt chỉnh sửa tiếp theo.
+
+% ==================== TAI LIEU THAM KHAO ==========================
+\clearpage
+\begin{thebibliography}{99}
+  \bibitem{pcisig} PCI-SIG, \emph{PCI Express Card Electromechanical Specification},
+    phần quy định công suất cấp qua khe x16 (75\,W).
+  \bibitem{lumley2002} T.~Lumley, P.~Diehr, S.~Emerson, and L.~Chen, ``The importance of
+    the normality assumption in large public health data sets,'' \emph{Annu. Rev. Public
+    Health}, vol.~23, pp.~151--169, 2002, doi: 10.1146/annurev.publhealth.23.100901.140546.
+  \bibitem{benjamin2018} D.~J. Benjamin \emph{et al.}, ``Redefine statistical significance,''
+    \emph{Nat. Hum. Behav.}, vol.~2, pp.~6--10, 2018, doi: 10.1038/s41562-017-0189-z.
+  \bibitem{cameron2015} A.~C. Cameron and D.~L. Miller, ``A practitioner's guide to
+    cluster-robust inference,'' \emph{J. Human Resources}, vol.~50, no.~2, pp.~317--372,
+    2015, doi: 10.3368/jhr.50.2.317.
+  \bibitem{harrell2015} F.~E. Harrell, \emph{Regression Modeling Strategies}, 2nd~ed.
+    Cham: Springer, 2015, doi: 10.1007/978-3-319-19425-7.
+  \bibitem{donders2006} A.~R.~T. Donders, G.~J.~M.~G. van der Heijden, T.~Stijnen, and
+    K.~G.~M. Moons, ``Review: A gentle introduction to imputation of missing values,''
+    \emph{J. Clin. Epidemiol.}, vol.~59, no.~10, pp.~1087--1091, 2006,
+    doi: 10.1016/j.jclinepi.2006.01.014.
+\end{thebibliography}
+
+\end{document}
