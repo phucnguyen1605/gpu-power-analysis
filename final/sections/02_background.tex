@@ -27,9 +27,9 @@ phù hợp), rồi kết luận.
       fill=TableHead!60, text width=2.55cm, minimum height=1.55cm},
     arr/.style={-{Stealth[length=2.2mm]}, semithick}
   ]
-    \node[box] (clean) at (0,0) {\textbf{Mô tả \& làm sạch}\\Mục 3, 4.1\\(Q1)};
-    \node[box] (screen) at (3.25,0) {\textbf{Sàng lọc biến}\\Mục 4.2--4.5\\(Q1--Q4)};
-    \node[box] (model) at (6.5,0) {\textbf{Xây dựng mô hình}\\Mục 4.6\\(Q5)};
+    \node[box] (clean) at (0,0) {\textbf{Mô tả \& làm sạch}\\Mục \ref{sec:preprocessing}, \ref{sec:descriptive}\\(Q1)};
+    \node[box] (screen) at (3.25,0) {\textbf{Sàng lọc biến}\\Mục \ref{sec:two-sample}--\ref{sec:anova-two}\\(Q2--Q4)};
+    \node[box] (model) at (6.5,0) {\textbf{Xây dựng mô hình}\\Mục \ref{sec:regression}\\(Q5)};
     \node[box] (check) at (9.75,0) {\textbf{Kiểm tra mô hình}\\điều kiện áp dụng\\độ phù hợp};
     \node[box] (concl) at (13,0) {\textbf{Kết luận}\\Mục 5\\trả lời câu hỏi chính};
     \draw[arr] (clean) -- (screen);
@@ -90,8 +90,7 @@ và mô hình hồi quy (Q5). Q1 và Q2 giữ thang gốc: mốc $75$\,W và ch�
        & Hiểu hình dạng phân phối để chọn thang đo; mốc $75$\,W có ý nghĩa kỹ thuật (giới
          hạn cấp nguồn của khe PCIe) nên là ngưỡng so sánh hợp lý
        & Quan sát độc lập; trung bình mẫu xấp xỉ chuẩn
-       & Đối chiếu bằng kiểm định Wilcoxon và trên thang $\ln P$; mốc $75$\,W dùng lại
-         khi đọc dự báo ở Q5 \\
+       & Đối chiếu bằng kiểm định Wilcoxon; khoảng tin cậy theo cụm kiến trúc \\
     Q2 & $P$ theo phân khúc
        & Kiểm định $t$ Welch hai mẫu độc lập
        & So sánh đúng hai nhóm; hai nhóm khác nhau rõ về cỡ mẫu và độ phân tán nên không
@@ -131,8 +130,11 @@ $D_{ih}$ là biến giả cho AMD và ATI (so với Nvidia; hệ số của ATI 
 RX~400) và $N_i = 1$ nếu là GPU laptop. Với cách viết
 này, $\beta_1$ và $\beta_3$ đọc là ``tăng 1\% biến giải thích thì công suất tăng khoảng
 $\beta\%$'', còn $\beta_2$, $\gamma_h$, $\delta$ đọc là chênh lệch phần trăm
-$100(e^{\beta} - 1)\%$. Danh sách biến này mới là dự kiến. Nếu
-nó thay đổi sau bước sàng lọc hoặc kiểm tra mô hình, báo cáo sẽ nêu lý do.
+$100(e^{\beta} - 1)\%$. Loại bộ nhớ không có trong mô hình
+vì nhiều khả năng trùng thông tin với băng thông và phân khúc, và mô hình cũng không có số
+hạng tương tác hãng $\times$ phân khúc. Cả hai được thử thêm ở Mục~\ref{sec:regression}: biến
+nào chỉ được giữ nếu đạt mức ý nghĩa của mô hình cuối và giải thích thêm được một phần biến
+thiên đáng kể. Nếu danh sách biến thay đổi, báo cáo sẽ nêu lý do.
 
 \subsection{Cách đánh giá các điều kiện áp dụng}
 \label{sec:assumptions}
@@ -164,7 +166,7 @@ Các điều kiện ở Bảng~\ref{tab:method-plan} được kiểm tra như nh
 
 Báo cáo dùng hai mức ý nghĩa, tùy vai trò của từng bước:
 \begin{itemize}\tightlist
-  \item \textbf{Bước sàng lọc (Q1--Q4): $\alpha = 0{,}05$.} Ở bước này, bỏ sót một biến
+  \item \textbf{Kiểm định ở Q1 và bước sàng lọc (Q2--Q4): $\alpha = 0{,}05$.} Ở bước này, bỏ sót một biến
     có tiềm năng tệ hơn giữ nhầm một biến, nên nhóm dùng ngưỡng thông thường. Chạy nhiều
     kiểm định ở mức $0{,}05$ làm khả năng có ít nhất một dương tính giả vượt $5\%$. Rủi ro
     này chấp nhận được vì không biến nào được giữ chỉ nhờ bước sàng lọc: mọi biến đều phải

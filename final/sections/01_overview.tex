@@ -55,8 +55,8 @@ Câu hỏi chính được tách thành năm câu hỏi con, xếp theo trình t
     \textbf{Câu hỏi} & \textbf{Nội dung} & \textbf{Vai trò trong bài toán chính} \\
     \midrule
     Q1 & Công suất GPU rời phân bố ra sao, mức nền so với ngưỡng $75$\,W thế nào?
-       & Hiểu biến đầu ra; quyết định thang đo (gốc hay logarit) cho các phân tích sau.
-         Mốc $75$\,W được dùng lại khi đọc dự báo của mô hình ở Q5. \\
+       & Hiểu biến đầu ra và chọn thang đo (gốc hay logarit) cho các phân tích sau; trả lời
+         ở Mục~\ref{sec:descriptive}. Mốc $75$\,W được dùng lại khi đọc dự báo ở Q5. \\
     Q2 & Phân khúc Desktop và Laptop có khác nhau về công suất không?
        & Sàng lọc biến \emph{phân khúc}. \\
     Q3 & Các nhóm loại bộ nhớ có khác nhau về công suất không?
@@ -74,10 +74,10 @@ Câu hỏi chính được tách thành năm câu hỏi con, xếp theo trình t
   \end{tabularx}
 \end{table}
 
-Q1--Q4 là các bước sàng lọc. Kết quả của chúng giúp quyết định biến nào, ở dạng nào, được
-đưa vào mô hình ở Q5, và phần kết luận trả lời câu hỏi chính dựa trên mô hình đó. Q1 còn
-cho một mốc để đọc mô hình: với một cấu hình cho trước, công suất dự báo nằm trên hay dưới
-$75$\,W cho biết card có cần nguồn phụ không.
+Q1 mô tả biến đầu ra. Q2--Q4 là các bước sàng lọc, giúp quyết định biến nào, ở dạng nào,
+được đưa vào mô hình ở Q5, và phần kết luận trả lời câu hỏi chính dựa trên mô hình đó. Q1
+còn cho một mốc để đọc mô hình: với một cấu hình cho trước, công suất dự báo nằm trên hay
+dưới $75$\,W cho biết card có cần nguồn phụ không.
 
 \subsection{Nguồn dữ liệu và đặc điểm sơ bộ}
 \label{sec:data-source}
@@ -112,7 +112,7 @@ Intel là GPU tích hợp nên bị loại khi lọc GPU rời; \PreIntelCards{}
 
 Nhãn ATI cần đọc thận trọng. AMD mua lại ATI năm 2006 và về sau thôi dùng thương hiệu này,
 nhưng toàn bộ \DescNATI{} card mang nhãn ATI trong dữ liệu cuối đều là Radeon RX~460/470/480
-phát hành năm \DescAtiYearMax{}, tức một dòng card AMD đời Polaris gồm \DescAtiChips{} chip. Có
+(các card có ghi năm đều phát hành năm \DescAtiYearMax{}), tức một dòng card AMD đời Polaris gồm \DescAtiChips{} chip. Có
 lẽ nguồn dữ liệu gán nhãn theo tên cũ. Nhóm giữ nguyên nhãn như dữ liệu gốc ghi, không tự
 gộp vào AMD, và hiểu ``ATI'' trong báo cáo là dòng RX~400 này. Mọi kết luận về nhóm ATI vì
 thế chỉ nói về dòng sản phẩm đó.

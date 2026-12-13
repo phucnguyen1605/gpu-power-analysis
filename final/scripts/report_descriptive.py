@@ -22,10 +22,11 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import statsmodels.api as sm
 from scipy import stats
 
-from gpu_power_analysis import paths
-from gpu_power_analysis.preprocess import load_analysis
+from gpu_power_final import paths
+from gpu_power_final.preprocess import load_analysis
 
 mpl.use("Agg")
 mpl.rcParams.update(
@@ -39,7 +40,7 @@ mpl.rcParams.update(
 
 logger = logging.getLogger("report_descriptive")
 
-FINAL = paths.ROOT / "final"
+FINAL = paths.ROOT
 GENERATED = FINAL / "generated"
 FIGURES = FINAL / "figures"
 
@@ -152,6 +153,13 @@ def group_numbers(data: pd.DataFrame) -> dict[str, str]:
         numbers[f"LaptopPct{key}"] = percent(laptop_rows, len(rows))
         bandwidth = rows["memory_bandwidth_gb_s"].median()
         numbers[f"MedianBandwidth{key}"] = decimal(bandwidth, 0)
+    nvidia_amd = []
+    for segment in SEGMENT_ORDER:
+        rows = data[data["segment"] == segment]
+        medians = rows.groupby("manufacturer", observed=True)["max_power_w"].median()
+        nvidia_amd.append(100 * (medians["Nvidia"] / medians["AMD"] - 1))
+    for segment, gap in zip(SEGMENT_ORDER, nvidia_amd, strict=True):
+        numbers[f"NvidiaOverAmd{segment}"] = decimal(gap, 0)
     # Every "ATI" row is a 2016 Radeon RX 400 board (AMD Polaris); the source
     # keeps the old brand name, and the report keeps the label as recorded.
     ati = data[data["manufacturer"] == "ATI"]
@@ -216,6 +224,47 @@ def headline_numbers(data: pd.DataFrame) -> dict[str, str]:
         "AboveAuxPct": percent(above, len(data)),
         "LaptopAboveAux": str(int(((power > AUX_POWER_LIMIT_W) & laptop).sum())),
     }
+
+
+def one_sample_numbers(data: pd.DataFrame) -> dict[str, str]:
+    """One-sided t test of mean power against the 75 W slot limit, with checks.
+
+    The plain t interval treats every card as independent; the cluster-robust
+    interval (clusters = architecture) shows how much wider it gets when cards
+    sharing a chip are allowed to be alike.
+    """
+    power = data["max_power_w"].astype(float).to_numpy()
+    test = stats.ttest_1samp(power, AUX_POWER_LIMIT_W, alternative="greater")
+    low, high = stats.t.interval(
+        0.95, len(power) - 1, loc=power.mean(), scale=stats.sem(power)
+    )
+    wilcoxon = stats.wilcoxon(power - AUX_POWER_LIMIT_W, alternative="greater")
+    clusters = data["architecture"].astype(str).to_numpy()
+    fit = sm.OLS(power, np.ones(len(power))).fit(
+        cov_type="cluster", cov_kwds={"groups": clusters}
+    )
+    cluster_low, cluster_high = fit.conf_int()[0]
+    plain_width = high - low
+    cluster_width = cluster_high - cluster_low
+    return {
+        "OneSampleT": math_decimal(test.statistic, 1),
+        "OneSampleP": p_bound(test.pvalue),
+        "OneSampleDf": str(int(test.df)),
+        "OneSampleCiLow": math_decimal(low, 1),
+        "OneSampleCiHigh": math_decimal(high, 1),
+        "OneSampleExcessLow": decimal(low - AUX_POWER_LIMIT_W, 0),
+        "OneSampleExcessHigh": decimal(high - AUX_POWER_LIMIT_W, 0),
+        "OneSampleWilcoxonP": p_bound(wilcoxon.pvalue),
+        "OneSampleClusterCiLow": math_decimal(cluster_low, 1),
+        "OneSampleClusterCiHigh": math_decimal(cluster_high, 1),
+        "OneSampleClusters": str(len(set(clusters))),
+        "OneSampleWidthRatio": math_decimal(cluster_width / plain_width, 1),
+    }
+
+
+def p_bound(value: float) -> str:
+    """P-value for the text: a bound below 0.001, otherwise three decimals."""
+    return "$< 0{,}001$" if value < 0.001 else f"${math_decimal(value, 3)}$"
 
 
 def write_macros(numbers: dict[str, str], path: Path) -> None:
@@ -313,7 +362,12 @@ def main() -> None:
     GENERATED.mkdir(exist_ok=True)
     FIGURES.mkdir(exist_ok=True)
     data = load()
-    numbers = headline_numbers(data) | group_numbers(data) | correlation_numbers(data)
+    numbers = (
+        headline_numbers(data)
+        | group_numbers(data)
+        | correlation_numbers(data)
+        | one_sample_numbers(data)
+    )
     write_macros(numbers, GENERATED / "descriptive_numbers.tex")
     (GENERATED / "descriptive_summary_rows.tex").write_text(summary_rows(data))
     plot_distribution(data, FIGURES / "desc_power_distribution.pdf")

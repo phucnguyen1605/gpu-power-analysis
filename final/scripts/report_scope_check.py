@@ -1,57 +1,47 @@
-"""Count in-scope rows dropped only because a column outside the model is missing.
+"""Count the cards the relaxed step-5 rule keeps although a check column is missing.
 
-Step 5 of the preprocessing keeps a row only when every kept column except the core
-clock is present. Some of those columns (TMUs, texture rate per watt, release year)
-are not in the regression, so this script counts the rows they cost.
+Step 5 now requires only the columns some analysis uses. TMUs (with the texture
+rate per watt) and the release year may be missing; this script counts those
+cards in the analysis dataset and describes who they are.
 
-Usage (from the repository root):
-    .venv/bin/python final/scripts/report_scope_check.py
+Usage (from final/, with PYTHONPATH=src):
+    python scripts/report_scope_check.py
 
 Output:
-    final/generated/scope_numbers.tex   numbers quoted in section 3, as macros
+    generated/scope_numbers.tex   numbers quoted in section 3, as macros
 """
 
 import logging
 
 import pandas as pd
 
-from gpu_power_analysis import paths
-from gpu_power_analysis import preprocess as pre
+from gpu_power_final import paths
+from gpu_power_final.preprocess import load_analysis
 
 logger = logging.getLogger("report_scope_check")
 
-OUTPUT = paths.ROOT / "final" / "generated" / "scope_numbers.tex"
-
-# Columns the screening tests and the regression of the revised report use.
-MODEL_COLUMNS = [
-    "max_power_w",
-    "memory_bandwidth_gb_s",
-    "process_nm",
-    "memory_mb",
-    "manufacturer",
-    "segment",
-    "memory_type_group",
-    "architecture",
-]
+OUTPUT = paths.ROOT / "generated" / "scope_numbers.tex"
 
 
-def scope_numbers(scoped: pd.DataFrame) -> dict[str, int]:
-    """Rows complete on the model columns, and those step 5 still drops."""
-    kept = scoped.drop(columns=pre.OPTIONAL_COLUMNS).notna().all(axis=1)
-    model_complete = scoped[MODEL_COLUMNS].notna().all(axis=1)
-    lost = model_complete & ~kept
+def scope_numbers(analysis: pd.DataFrame) -> dict[str, int | str]:
+    """Cards without a TMU count or a release year, and who they are."""
+    no_tmus = analysis["tmus"].isna()
+    no_year = analysis["release_year"].isna()
+    no_tmus_rows = analysis[no_tmus]
     return {
-        "ModelComplete": int(model_complete.sum()),
-        "LostNonModel": int(lost.sum()),
-        "LostTmus": int((lost & scoped["tmus"].isna()).sum()),
-        "LostYear": int((lost & scoped["release_year"].isna()).sum()),
+        "Kept": int((no_tmus | no_year).sum()),
+        "NoTmus": int(no_tmus.sum()),
+        "NoTmusLaptop": int((no_tmus_rows["segment"] == "Laptop").sum()),
+        "NoTmusNvidia": int((no_tmus_rows["manufacturer"] == "Nvidia").sum()),
+        "NoTmusMeanYear": str(round(no_tmus_rows["release_year"].mean())),
+        "NoYear": int(no_year.sum()),
     }
 
 
 def main() -> None:
     """Write the counts as LaTeX macros named Scope plus their key."""
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    numbers = scope_numbers(pd.read_parquet(paths.IN_SCOPE_PARQUET))
+    numbers = scope_numbers(load_analysis())
     lines = [
         f"\\newcommand{{\\Scope{key}}}{{{value}}}" for key, value in numbers.items()
     ]
