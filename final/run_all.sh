@@ -10,4 +10,5 @@ PY="../.venv/bin/python"
 "$PY" scripts/report_preprocessing.py
 "$PY" scripts/report_scope_check.py
 "$PY" scripts/report_descriptive.py
+"$PY" scripts/report_anova_one_way.py
 "$PY" -m pytest -q tests

@@ -1,0 +1,131 @@
+% =====================================================================
+% Mục 4.3: ANOVA một yếu tố theo loại bộ nhớ (Q3), trên thang ln P (D9).
+% Số liệu: generated/anova_one_*.tex, figures/anova_one_residual_qq.pdf,
+% sinh bởi scripts/report_anova_one_way.py. Không có số ghi cứng.
+% =====================================================================
+
+\subsection{ANOVA một yếu tố: loại bộ nhớ}
+\label{sec:anova-one}
+
+Mục~\ref{sec:descriptive} cho thấy công suất tăng dần từ DDR2 đến GDDR5X, nhưng cũng cho thấy
+card DDR3 phần lớn là card rẻ và card laptop. Câu hỏi Q3 vì thế có hai phần: các nhóm loại bộ
+nhớ có khác nhau về công suất không, và nếu có thì khác biệt đó còn lại bao nhiêu khi đã biết
+băng thông và phân khúc. Chỉ phần thứ hai quyết định loại bộ nhớ có đáng đưa vào mô hình.
+
+\subsubsection{Bài toán và dữ liệu}
+
+Biến đầu ra là $\ln P$, theo kế hoạch ở Mục~\ref{sec:method-plan}. Phân tích dùng
+\AnovaOneN{} card thuộc \AnovaOneGroups{} nhóm DDR2, DDR3, GDDR3, GDDR5 và GDDR5X. Nhóm
+``Other'' (\AnovaOneOtherN{} card) gộp nhiều công nghệ khác nhau như GDDR4 hay HBM, nên trung
+bình của nó không đại diện cho loại bộ nhớ nào và được bỏ ra. Gọi $\mu_k$ là trung bình $\ln P$
+của nhóm $k$:
+\[
+  H_0\colon \mu_1 = \mu_2 = \dots = \mu_5
+  \qquad\text{và}\qquad
+  H_1\colon \text{có ít nhất hai nhóm khác nhau}, \qquad \alpha = 0{,}05.
+\]
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Công suất theo nhóm loại bộ nhớ. TB và ĐLC tính trên $\ln P$; cột ``$e^{\text{TB}}$''
+    đổi trung bình $\ln P$ về W (trung bình nhân); ``Số chip'' là số kiến trúc khác nhau.}
+  \label{tab:anova-one-groups}
+  \begin{tabular}{l r r r r r r}
+    \toprule
+    Nhóm & Số card & Số chip & TB $\ln P$ & ĐLC $\ln P$ & $e^{\text{TB}}$ (W)
+      & Laptop (\%) \\
+    \midrule
+    \csname @@input\endcsname generated/anova_one_groups.tex
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Cỡ nhóm chênh nhau nhiều: GDDR5 có \AnovaOneNGddrFive{} card, DDR2 chỉ có \AnovaOneNDdrTwo{}.
+Đáng chú ý hơn là cột số chip. \AnovaOneNGddrFiveX{} card GDDR5X chỉ mang
+\AnovaOneChipsGddrFiveX{} nhãn chip, và đều là GTX~1080, GTX~1080~Ti hay Titan~Xp của Nvidia
+đời 2016--2017, kèm nhiều phiên bản của các hãng đối tác. Độ lệch chuẩn rất nhỏ của nhóm ($\AnovaOneSdMin$) phản ánh
+điều đó, không phải một quy luật của bộ nhớ GDDR5X.
+
+\subsubsection{Kiểm tra điều kiện}
+
+\textbf{Độc lập.} Các card cùng chip có công suất gần nhau, và \AnovaOneN{} card chỉ thuộc
+\AnovaOneChips{} chip. Điều kiện này không thỏa hoàn toàn, nên $p$-value dưới đây nhỏ hơn
+thực tế. Ở bước sàng lọc, nhóm chấp nhận hạn chế này (Mục~\ref{sec:assumptions}); phép kiểm
+tra cuối của mục dùng sai số chuẩn theo cụm chip.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.42\linewidth]{figures/anova_one_residual_qq.pdf}
+  \caption{Đồ thị Q--Q của phần dư ANOVA một yếu tố ($\ln P$ trừ trung bình nhóm); đường đỏ là
+    đường tham chiếu của phân phối chuẩn.}
+  \label{fig:anova-one-qq}
+\end{figure}
+
+\textbf{Phân phối chuẩn.} Phần dư bám đường tham chiếu ở khoảng giữa và lệch ở đuôi trái
+(Hình~\ref{fig:anova-one-qq}; hệ số bất đối xứng $\AnovaOneResidSkew$, độ nhọn thừa
+$\AnovaOneResidKurt$). Đuôi trái là các card laptop công suất rất thấp đã thấy ở
+Mục~\ref{sec:descriptive}. Shapiro--Wilk bác bỏ tính chuẩn ($p$~\AnovaOneShapiroP{}), nhưng
+với hơn hai nghìn quan sát thì điều này gần như chắc chắn. Mức lệch ở đây vừa phải và cỡ nhóm
+nhỏ nhất vẫn có \AnovaOneNDdrTwo{} card, nên thống kê $F$ vẫn dùng được~\cite{lumley2002}.
+
+\textbf{Phương sai đều.} Điều kiện này bị vi phạm rõ: kiểm định Levene cho
+$W = \AnovaOneLeveneW$ ($p$~\AnovaOneLeveneP{}), và độ lệch chuẩn của $\ln P$ đi từ
+$\AnovaOneSdMin$ (GDDR5X) đến $\AnovaOneSdMax$ (GDDR3), gấp $\AnovaOneSdRatio$ lần. Thang log
+đã làm phương sai giữa desktop và laptop đều hơn (Mục~\ref{sec:descriptive}), nhưng không đủ
+cho các nhóm bộ nhớ. GDDR3 phân tán nhất vì nó gồm cả card laptop và card desktop của nhiều
+đời, với công suất từ vài W đến hơn 200\,W. Theo kế hoạch, nhóm đối chiếu kết quả bằng Welch ANOVA (không cần phương sai
+đều) và Kruskal--Wallis (không cần phân phối chuẩn).
+
+\subsubsection{Kết quả}
+
+ANOVA cổ điển cho $F(\AnovaOneDfBetween,\ \AnovaOneDfWithin) = \AnovaOneF$
+($p$~\AnovaOneP{}), nên bác bỏ $H_0$. Hai phép đối chiếu cho cùng kết luận: Welch ANOVA
+$F = \AnovaOneWelchF$ ($p$~\AnovaOneWelchP{}) và Kruskal--Wallis $H = \AnovaOneKruskalH$
+($p$~\AnovaOneKruskalP{}). Vi phạm phương sai đều vì thế không làm thay đổi kết luận.
+Loại bộ nhớ giải thích $\eta^2 = \AnovaOneEtaSq$, tức khoảng \AnovaOneEtaPct\% biến thiên của
+$\ln P$. Đây là hiệu ứng lớn, không chỉ có ý nghĩa thống kê.
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{So sánh từng cặp bằng Tukey HSD trên $\ln P$. ``Chênh lệch'' là hiệu trung bình
+    $\ln P$ (nhóm trước trừ nhóm sau); cột ``\%'' đổi hiệu đó thành phần trăm chênh lệch công
+    suất, $100(e^{d} - 1)$.}
+  \label{tab:anova-one-tukey}
+  \begin{tabular}{l r c r r}
+    \toprule
+    Cặp & Chênh lệch & KTC 95\% & \% & $p$ hiệu chỉnh \\
+    \midrule
+    \csname @@input\endcsname generated/anova_one_tukey.tex
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Tukey HSD tách được \AnovaOneTukeySignificant{}/\AnovaOneTukeyPairs{} cặp
+(Bảng~\ref{tab:anova-one-tukey}). Cặp duy nhất không khác nhau là \AnovaOneTukeyNonSigList{}:
+trung bình nhân của hai nhóm gần như bằng nhau (\AnovaOneGmeanDdrTwo{} và
+\AnovaOneGmeanDdrThree{}\,W), dù DDR3 ra đời sau. Nếu loại bộ nhớ chỉ đại diện cho thế hệ công
+nghệ thì DDR3 phải nằm giữa DDR2 và GDDR3. Thực tế DDR3 đứng ngang DDR2 vì nó là bộ nhớ của
+card phổ thông: \AnovaOneGmeanDdrThree{}\,W so với \AnovaOneGmeanGddrThree{}\,W của GDDR3.
+Phần lớn khác biệt giữa các nhóm vì thế là khác biệt về phân khúc và quy mô card.
+
+\subsubsection{Loại bộ nhớ còn thông tin riêng không}
+
+Để trả lời phần thứ hai của Q3, nhóm thêm loại bộ nhớ vào một mô hình chỉ gồm $\ln B$ và
+phân khúc. $R^2$ tăng từ $\AnovaOneBaseRsq$ lên $\AnovaOneFullRsq$, tức loại bộ nhớ giải thích
+thêm \AnovaOnePartialEtaPct\% phần biến thiên mà băng thông và phân khúc chưa giải thích được
+($F = \AnovaOneAddedF$, $p$~\AnovaOneAddedP{}). Khi tính sai số chuẩn theo cụm chip, kiểm định
+đồng thời các hệ số của loại bộ nhớ vẫn cho $p$~\AnovaOneAddedClusterP{}.
+
+Dự đoán ở Mục~\ref{sec:descriptive} vì thế chỉ đúng một phần. Một mình loại bộ nhớ giải thích
+\AnovaOneEtaPct\% biến thiên của $\ln P$, nhưng khi đã có băng thông và phân khúc thì nó chỉ làm
+$R^2$ tăng thêm \AnovaOneAddedRsqPoints{} điểm phần trăm. Phần lớn thông tin của nó đúng là trùng
+với hai biến kia; phần còn lại nhỏ nhưng khác 0 rõ ràng. Một cách giải thích có thể là cùng một mức băng thông, bộ nhớ thế hệ mới đạt được
+bằng bus hẹp hơn và ít chip nhớ hơn, nên tốn ít điện hơn. Mô hình ở bước này chưa có tiến
+trình và dung lượng bộ nhớ, nên chưa thể tách cách giải thích đó khỏi ảnh hưởng của thế hệ.
+
+Theo nguyên tắc ở Mục~\ref{sec:pipeline}, bước sàng lọc chỉ đề xuất. Loại bộ nhớ được giữ
+làm biến ứng viên và thử thêm vào mô hình đầy đủ ở Mục~\ref{sec:regression}. Mô hình đó mới
+quyết định nó có ở lại hay không, dựa trên mức ý nghĩa $0{,}005$ và phần biến thiên giải thích
+thêm.

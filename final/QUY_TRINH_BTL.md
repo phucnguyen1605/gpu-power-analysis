@@ -314,10 +314,10 @@ Cập nhật trạng thái khi rà từng mục của bản cũ.
 | 4.1 Thống kê mô tả | `sections/04_descriptive.tex` | | Nhận xét 4 ý; hình đọc được; dấu phẩy thập phân; đoạn nối sang sàng lọc | 🟨 Đã viết lại, chờ review |
 | 4 (mở đầu, sau 4.1) | file chính | | Đoạn sơ đồ "sàng lọc → mô hình" | ⬜ Chưa |
 | 4.2 Một mẫu | `sections/05_1_one_sample.tex` | | Theo D1: gộp vào 4.1 (kiểm định t + CI, 2–3 câu) | ➡️ Gộp vào 4.1 |
-| 4.3 Hai mẫu | `sections/05_2_two_sample.tex` | | Câu quyết định cho mô hình; giả định | ⬜ Chưa |
-| 4.4 ANOVA 1 yếu tố | `sections/05_3_anova_one_way.tex` | | Kiểm tra giả định; quyết định biến hãng | ⬜ Chưa |
-| 4.5 ANOVA 2 yếu tố | `sections/05_4_anova_two_way.tex` | | Quyết định số hạng tương tác | ⬜ Chưa |
-| 4.6 Hồi quy | `sections/05_5_regression.tex` | | Tách 6a/6b; lời văn khớp kết quả mới (VRAM, ATI) | ⬜ Chưa |
+| 4.2 Hai mẫu (cũ 4.3) | `sections/04_2_two_sample.tex` | | Welch trên thang gốc; câu quyết định cho mô hình | ⬜ Chưa |
+| 4.3 ANOVA 1 yếu tố (cũ 4.4) | `sections/04_3_anova_one_way.tex`, `scripts/report_anova_one_way.py` | TV1 | ln P; Levene vi phạm → Welch + Kruskal đối chiếu; Tukey 9/10 cặp; loại bộ nhớ thêm 2,3 điểm R² sau ln B + phân khúc (p cụm < 0,001) → giữ làm ứng viên, 4.5 quyết định | 🟨 Đã viết, chờ review |
+| 4.4 ANOVA 2 yếu tố (cũ 4.5) | `sections/04_4_anova_two_way.tex` | | Quyết định số hạng tương tác (D2) | ⬜ Chưa |
+| 4.5 Hồi quy (cũ 4.6) | `sections/04_5_regression.tex` | | Thử thêm loại bộ nhớ (D3) và tương tác (D2); kiểm tra điều kiện, độ phù hợp, dự báo | ⬜ Chưa |
 | 5. Kết luận | `sections/06_conclusion.tex` | | Trả lời câu hỏi chính, không tóm tắt rời rạc | ⬜ Chưa |
 | Nguồn dữ liệu & code | file chính | TV1 | Bổ sung mục đang bị comment | ⬜ Chưa |
 | Slide | `Slide_thuyettrinh/` | | Đồng bộ với báo cáo (bỏ ln F) | ⬜ Chưa |
