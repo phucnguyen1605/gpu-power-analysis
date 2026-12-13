@@ -314,8 +314,8 @@ Cập nhật trạng thái khi rà từng mục của bản cũ.
 | 4.1 Thống kê mô tả | `sections/04_descriptive.tex` | | Nhận xét 4 ý; hình đọc được; dấu phẩy thập phân; đoạn nối sang sàng lọc | 🟨 Đã viết lại, chờ review |
 | 4 (mở đầu, sau 4.1) | file chính | | Đoạn sơ đồ "sàng lọc → mô hình" | ⬜ Chưa |
 | 4.2 Một mẫu | `sections/05_1_one_sample.tex` | | Theo D1: gộp vào 4.1 (kiểm định t + CI, 2–3 câu) | ➡️ Gộp vào 4.1 |
-| 4.2 Hai mẫu (cũ 4.3) | `sections/04_2_two_sample.tex` | | Welch trên thang gốc; câu quyết định cho mô hình | ⬜ Chưa |
-| 4.3 ANOVA 1 yếu tố (cũ 4.4) | `sections/04_3_anova_one_way.tex`, `scripts/report_anova_one_way.py` | TV1 | ln P; Levene vi phạm → Welch + Kruskal đối chiếu; Tukey 9/10 cặp; loại bộ nhớ thêm 2,3 điểm R² sau ln B + phân khúc (p cụm < 0,001) → giữ làm ứng viên, 4.5 quyết định | 🟨 Đã viết, chờ review |
+| 4.2 Hai mẫu (cũ 4.3) | `sections/04_2_two_sample.tex`, `scripts/report_two_sample.py` | | Welch thang gốc: chênh 92,1 W, KTC theo cụm rộng gấp 3; ở cùng băng thông laptop thấp hơn ~40% (p cụm < 0,001) → đưa phân khúc vào mô hình | 🟨 Đã viết, chờ review |
+| 4.3 ANOVA 1 yếu tố (cũ 4.4) | `sections/04_3_anova_one_way.tex`, `scripts/report_anova_one_way.py` | TV1 | ln P; Levene vi phạm → Welch + Kruskal đối chiếu; Games–Howell 9/10 cặp (Tukey khớp 10/10); loại bộ nhớ thêm 2,3 điểm R² sau ln B + phân khúc (p cụm < 0,001) → giữ làm ứng viên, 4.5 quyết định | 🟨 Đã viết, chờ review |
 | 4.4 ANOVA 2 yếu tố (cũ 4.5) | `sections/04_4_anova_two_way.tex` | | Quyết định số hạng tương tác (D2) | ⬜ Chưa |
 | 4.5 Hồi quy (cũ 4.6) | `sections/04_5_regression.tex` | | Thử thêm loại bộ nhớ (D3) và tương tác (D2); kiểm tra điều kiện, độ phù hợp, dự báo | ⬜ Chưa |
 | 5. Kết luận | `sections/06_conclusion.tex` | | Trả lời câu hỏi chính, không tóm tắt rời rạc | ⬜ Chưa |

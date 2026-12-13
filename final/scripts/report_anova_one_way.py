@@ -3,7 +3,8 @@
 The response is the log of the rated maximum power, as planned in section 2.2;
 the factor is ``memory_type_group`` without the mixed "Other" group. Besides the
 classic F-test the script runs the checks and cross-checks of the method plan
-(Levene, residual Q-Q plot, Welch ANOVA, Kruskal-Wallis, Tukey HSD) and one
+(Levene, residual Q-Q plot, Welch ANOVA, Kruskal-Wallis, Games-Howell with
+Tukey HSD as a cross-check) and one
 screening number: how much of ln(power) memory type still explains once
 bandwidth and segment are known.
 
@@ -13,7 +14,7 @@ Usage (from final/, with PYTHONPATH=src):
 Outputs:
     generated/anova_one_numbers.tex   numbers quoted in the text, as macros
     generated/anova_one_groups.tex    rows of the per-group table
-    generated/anova_one_tukey.tex     rows of the Tukey HSD table
+    generated/anova_one_tukey.tex     rows of the Games-Howell table
     figures/anova_one_residual_qq.pdf normal Q-Q plot of the ANOVA residuals
 """
 
@@ -131,53 +132,89 @@ def group_rows(data: pd.DataFrame) -> tuple[str, dict[str, str]]:
     return "\n".join(rows) + "\n", numbers
 
 
-def tukey_rows(data: pd.DataFrame) -> tuple[str, dict[str, str]]:
-    """Tukey HSD rows (difference read as a ratio of power) and summary counts."""
-    tukey = pairwise_tukeyhsd(data["log_power"], data["group"].astype(str), ALPHA)
-    table = pd.DataFrame(
-        tukey.summary().data[1:], columns=tukey.summary().data[0]
-    ).astype({"meandiff": float, "lower": float, "upper": float, "p-adj": float})
-    rows, significant = [], 0
+def games_howell(data: pd.DataFrame) -> pd.DataFrame:
+    """Games-Howell pairwise comparisons, which do not assume equal variances.
+
+    For groups i and j the statistic is the studentized range
+    q = |d| / sqrt((s_i^2/n_i + s_j^2/n_j) / 2) with Welch degrees of freedom;
+    the difference d is the later group in GROUP_ORDER minus the earlier one.
+    """
+    summary = data.groupby("group", observed=True)["log_power"].agg(
+        ["mean", "var", "size"]
+    )
+    k = len(GROUP_ORDER)
+    rows = []
     for first, second in itertools.combinations(GROUP_ORDER, 2):
-        match = table[(table["group1"] == first) & (table["group2"] == second)]
-        sign = 1.0
-        if match.empty:
-            match = table[(table["group1"] == second) & (table["group2"] == first)]
-            sign = -1.0
-        row = match.iloc[0]
-        diff, low, high = (
-            sign * row["meandiff"],
-            sign * row["lower"],
-            sign * row["upper"],
+        a, b = summary.loc[first], summary.loc[second]
+        diff = b["mean"] - a["mean"]
+        va, vb = a["var"] / a["size"], b["var"] / b["size"]
+        se = np.sqrt((va + vb) / 2)
+        df = (va + vb) ** 2 / (va**2 / (a["size"] - 1) + vb**2 / (b["size"] - 1))
+        q_crit = stats.studentized_range.ppf(1 - ALPHA, k, df)
+        rows.append(
+            {
+                "first": first,
+                "second": second,
+                "diff": diff,
+                "low": diff - q_crit * se,
+                "high": diff + q_crit * se,
+                "p": float(stats.studentized_range.sf(abs(diff) / se, k, df)),
+            }
         )
-        low, high = min(low, high), max(low, high)
-        significant += int(row["p-adj"] < ALPHA)
+    return pd.DataFrame(rows)
+
+
+def tukey_reject(data: pd.DataFrame) -> dict[frozenset[str], bool]:
+    """Whether Tukey HSD separates each pair, keyed by the pair of groups."""
+    tukey = pairwise_tukeyhsd(data["log_power"], data["group"].astype(str), ALPHA)
+    table = pd.DataFrame(tukey.summary().data[1:], columns=tukey.summary().data[0])
+    return {
+        frozenset((a, b)): str(r) == "True"
+        for a, b, r in zip(
+            table["group1"], table["group2"], table["reject"], strict=True
+        )
+    }
+
+
+def comparison_rows(data: pd.DataFrame) -> tuple[str, dict[str, str]]:
+    """Games-Howell table rows and the counts quoted in the text."""
+    howell = games_howell(data)
+    tukey = tukey_reject(data)
+    rows = []
+    for row in howell.itertuples():
         rows.append(
             " & ".join(
                 [
-                    f"{second} -- {first}",
-                    table_decimal(diff),
-                    f"[{math_decimal(low)};\\ {math_decimal(high)}]".join("$$"),
-                    decimal(100 * (np.exp(diff) - 1), 0),
-                    p_cell(row["p-adj"]),
+                    f"{row.second} -- {row.first}",
+                    table_decimal(row.diff),
+                    f"[{math_decimal(row.low)};\\ {math_decimal(row.high)}]".join("$$"),
+                    decimal(100 * (np.exp(row.diff) - 1), 0),
+                    p_cell(row.p),
                 ]
             )
             + r" \\"
         )
-    pairs = len(rows)
+    howell_reject = howell["p"] < ALPHA
+    agree = sum(
+        bool(rej) == tukey[frozenset((f, s))]
+        for f, s, rej in zip(
+            howell["first"], howell["second"], howell_reject, strict=True
+        )
+    )
+    not_sig = [
+        f"{f}--{s}"
+        for f, s, rej in zip(
+            howell["first"], howell["second"], howell_reject, strict=True
+        )
+        if not rej
+    ]
     return "\n".join(rows) + "\n", {
-        "TukeyPairs": str(pairs),
-        "TukeySignificant": str(significant),
-        "TukeyNotSignificant": str(pairs - significant),
+        "PostPairs": str(len(howell)),
+        "PostSignificant": str(int(howell_reject.sum())),
+        "PostNonSigList": ", ".join(not_sig) or "--",
+        "TukeySignificant": str(sum(tukey.values())),
+        "TukeyAgree": str(agree),
     }
-
-
-def tukey_non_significant(data: pd.DataFrame) -> list[str]:
-    """Pairs that Tukey HSD does not separate, as 'A--B' labels."""
-    tukey = pairwise_tukeyhsd(data["log_power"], data["group"].astype(str), ALPHA)
-    table = pd.DataFrame(tukey.summary().data[1:], columns=tukey.summary().data[0])
-    keep = table[table["reject"].astype(str) == "False"]
-    return [f"{a}--{b}" for a, b in zip(keep["group1"], keep["group2"], strict=True)]
 
 
 def test_numbers(data: pd.DataFrame) -> dict[str, str]:
@@ -274,10 +311,9 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     data, other = load()
     groups_tex, numbers = group_rows(data)
-    tukey_tex, tukey_numbers = tukey_rows(data)
+    tukey_tex, tukey_numbers = comparison_rows(data)
     numbers |= tukey_numbers | test_numbers(data)
     numbers["OtherN"] = str(other)
-    numbers["TukeyNonSigList"] = ", ".join(tukey_non_significant(data)) or "--"
     GENERATED.mkdir(exist_ok=True)
     FIGURES.mkdir(exist_ok=True)
     write_macros(numbers, NUMBERS_OUTPUT)

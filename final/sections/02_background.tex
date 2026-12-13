@@ -98,7 +98,7 @@ và mô hình hồi quy (Q5). Q1 và Q2 giữ thang gốc: mốc $75$\,W và ch�
        & Hai nhóm độc lập; trung bình mẫu xấp xỉ chuẩn
        & Đối chiếu bằng Mann--Whitney $U$ \\
     Q3 & $\ln P$ theo nhóm loại bộ nhớ
-       & ANOVA một yếu tố, hậu kiểm Tukey
+       & ANOVA một yếu tố, hậu kiểm Tukey (Games--Howell nếu phương sai không đều)
        & So sánh nhiều hơn hai nhóm cùng lúc mà không làm tăng sai lầm loại I như khi chạy
          nhiều kiểm định $t$
        & Phần dư xấp xỉ chuẩn; phương sai đều (Levene); độc lập
@@ -130,11 +130,9 @@ $D_{ih}$ là biến giả cho AMD và ATI (so với Nvidia; hệ số của ATI 
 RX~400) và $N_i = 1$ nếu là GPU laptop. Với cách viết
 này, $\beta_1$ và $\beta_3$ đọc là ``tăng 1\% biến giải thích thì công suất tăng khoảng
 $\beta\%$'', còn $\beta_2$, $\gamma_h$, $\delta$ đọc là chênh lệch phần trăm
-$100(e^{\beta} - 1)\%$. Loại bộ nhớ không có trong mô hình
-vì nhiều khả năng trùng thông tin với băng thông và phân khúc, và mô hình cũng không có số
-hạng tương tác hãng $\times$ phân khúc. Cả hai được thử thêm ở Mục~\ref{sec:regression}: biến
-nào chỉ được giữ nếu đạt mức ý nghĩa của mô hình cuối và giải thích thêm được một phần biến
-thiên đáng kể. Nếu danh sách biến thay đổi, báo cáo sẽ nêu lý do.
+$100(e^{\beta} - 1)\%$. Loại bộ nhớ (có thể trùng thông tin
+với băng thông và phân khúc) và tương tác hãng $\times$ phân khúc chưa có trong mô hình; cả hai
+được thử thêm ở Mục~\ref{sec:regression} và chỉ được giữ nếu đạt mức ý nghĩa của mô hình cuối.
 
 \subsection{Cách đánh giá các điều kiện áp dụng}
 \label{sec:assumptions}
@@ -200,6 +198,5 @@ Bản chất của dữ liệu đặt ra các giới hạn sau cho kết luận:
     tự động áp dụng cho các thế hệ GPU sau này.
 \end{itemize}
 
-Toàn bộ phân tích được thực hiện bằng Python (\texttt{pandas}, \texttt{SciPy},
-\texttt{statsmodels}); mã nguồn và cách chạy lại được trình bày ở phần Nguồn dữ liệu và mã
-nguồn.
+Phân tích dùng Python (\texttt{pandas}, \texttt{SciPy}, \texttt{statsmodels}); mã nguồn ở
+phần Nguồn dữ liệu và mã nguồn.
