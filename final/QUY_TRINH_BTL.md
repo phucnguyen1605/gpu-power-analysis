@@ -127,6 +127,10 @@ Sơ đồ đọc một chiều, nhưng thực tế là **vòng lặp**: nếu b�
 
 **Cần trả lời** cho từng quyết định: **làm gì → vì sao → ảnh hưởng gì đến phân tích sau**.
 
+> **Lưu ý của thầy:** không cần ghi chi tiết cách xử lý tiền xử lý (regex, tên hàm, từng thao tác
+> chuỗi). Thân bài chỉ nêu **quyết định và lý do**, kèm bảng số dòng; chi tiết kỹ thuật đưa ra
+> phụ lục. Mục 3 nên ngắn (khoảng 2–3 trang).
+
 - Lọc phạm vi: chỉ giữ GPU rời. Vì sao?
 - Chọn biến: biến nào giữ, biến nào bỏ, vì sao (khuyết nhiều, trùng thông tin, không liên quan).
 - Dữ liệu khuyết: tỉ lệ bao nhiêu, xử lý thế nào (bỏ dòng, không điền), vì sao.
@@ -306,8 +310,8 @@ Cập nhật trạng thái khi rà từng mục của bản cũ.
 |---|---|---|---|---|
 | 1. Tổng quan | `sections/01_overview.tex` | | Một mục tiêu chính; bỏ xung nhịp khỏi mục tiêu | 🟨 Đã viết lại, chờ review |
 | 2. Cơ sở lý thuyết → Kế hoạch phương pháp | `sections/02_background.tex` | | Bỏ chép công thức; bảng phương pháp; bỏ lý thuyết tỉ lệ thừa; lý do α | 🟨 Đã viết lại, chờ review |
-| 3. Tiền xử lý | `sections/03_preprocessing.tex` | TV1 | Lý do giữ/bỏ cho từng quyết định; hệ quả bỏ `Core_Speed` | ⬜ Chưa |
-| 4.1 Thống kê mô tả | `sections/04_descriptive.tex` | | Nhận xét 4 ý; hình đọc được; dấu phẩy thập phân; đoạn nối sang sàng lọc | ⬜ Chưa |
+| 3. Tiền xử lý | `sections/03_preprocessing.tex` | TV1 | Lý do giữ/bỏ cho từng quyết định; hệ quả bỏ `Core_Speed` | 🟨 Đã viết lại, chờ review |
+| 4.1 Thống kê mô tả | `sections/04_descriptive.tex` | | Nhận xét 4 ý; hình đọc được; dấu phẩy thập phân; đoạn nối sang sàng lọc | 🟨 Đã viết lại, chờ review |
 | 4 (mở đầu, sau 4.1) | file chính | | Đoạn sơ đồ "sàng lọc → mô hình" | ⬜ Chưa |
 | 4.2 Một mẫu | `sections/05_1_one_sample.tex` | | Nối với câu hỏi chính hoặc chuyển vào mô tả | ⬜ Chưa |
 | 4.3 Hai mẫu | `sections/05_2_two_sample.tex` | | Câu quyết định cho mô hình; giả định | ⬜ Chưa |
@@ -362,7 +366,10 @@ Mỗi người xem phần mình phụ trách, ghi vào cột **Nhóm chốt** (�
 | D1 | **Đề bài có bắt buộc đủ các bài kiểm định không?** (1 mẫu, 2 mẫu, ANOVA, hồi quy) | (a) Bắt buộc → chỉ rút gọn, không bỏ bài nào · (b) Không bắt buộc → có thể gộp 4.2 vào 4.1 | Quyết định 4.2 giữ hay gộp | |
 | D2 | ANOVA 2 yếu tố cho thấy **tương tác hãng × phân khúc có ý nghĩa**, nhưng mô hình hồi quy không có số hạng tương tác | (a) Thêm tương tác vào mô hình (chạy lại code hồi quy) · (b) Giữ mô hình, kiểm tra và giải thích vì sao tương tác không còn khi đã kiểm soát thông số kỹ thuật | Mục 2, 4.5, 4.6, 5 | |
 | D3 | **Loại bộ nhớ** có trong ANOVA 1 yếu tố nhưng không có trong mô hình | (a) Giải thích là trùng thông tin với băng thông/tiến trình và kiểm chứng (VIF hoặc thử thêm vào mô hình) · (b) Thêm vào mô hình | Mục 2, 4.4, 4.6 | |
-| D4 | **TMUs**: Mục 3 cũ xếp vào biến giải thích nhưng mô hình không dùng | (a) Ghi vào bảng biến ứng viên kèm lý do không đưa vào mô hình · (b) Sửa Mục 3 | Mục 1.4, 3 | |
+| D4 | **TMUs**: Mục 3 cũ xếp vào biến giải thích nhưng mô hình không dùng | (a) Ghi vào bảng biến ứng viên kèm lý do không đưa vào mô hình · (b) Sửa Mục 3 | Mục 1.4, 3 | ✅ Kết hợp: Mục 3 chia biến theo vai trò (TMUs là biến kiểm tra dữ liệu), Mục 1.4 thêm một câu |
 | D5 | **Mức ý nghĩa**: sàng lọc α = 0,05, mô hình cuối α = 0,005 (khớp code hiện tại) | (a) Giữ hai mức như Mục 2 đã viết · (b) Thống nhất một mức (phải chạy lại code) | Mục 2 và mọi mục kiểm định | |
-| D6 | **Số dòng không khớp**: Mục 3 ghi 2057 dòng, `regression_numbers.tex` trên nhánh tổng hợp là `RegN = 1837` | Kiểm tra lại script hồi quy và dữ liệu đầu vào | Mục 4.6 | |
+| D6 | **Số dòng không khớp**: Mục 3 ghi 2057 dòng, `regression_numbers.tex` trên nhánh tổng hợp là `RegN = 1837` | Kiểm tra lại script hồi quy và dữ liệu đầu vào | Mục 4.6 | ✅ Đã giải quyết: 1837 là số của mô hình cũ còn `Core_Speed`; `main` đã chạy lại cho `RegN = 2057`. Mục 4.6 lấy file từ `main` |
+| D7 | **91 dòng đủ biến mô hình vẫn bị loại** vì thiếu `TMUs` (63) hoặc năm phát hành (28), là các biến không vào mô hình | (a) Giữ 2057 dòng, nêu thành hạn chế (Mục 3.4 đang viết vậy) · (b) Sửa bước lọc chỉ bắt buộc biến mô hình → 2148 dòng, chạy lại toàn bộ code và mọi số liệu | Mục 3, toàn bộ Mục 4 | |
+| D8 | **Nhãn ATI**: cả 77 card "ATI" là Radeon RX 460/470/480 (2016, AMD Polaris), nguồn dữ liệu gán nhãn theo tên cũ | (a) Gộp vào AMD, chạy lại · (b) Giữ nhãn gốc, ghi rõ và diễn giải là dòng RX 400 | Mục 1.3, 1.4, 3, 4.1, 4.5, 4.6 | ✅ (b) Giữ nhãn gốc để tôn trọng dữ liệu; Mục 1.3 giải thích, hệ số ATI ở 4.6 đọc là chênh lệch của dòng RX 400 |
+| D9 | **Thang đo ở bước sàng lọc** | — | Mục 2.2, Bảng 3, 4.1–4.5 | ✅ Q1, Q2 trên thang gốc (mốc 75 W, chênh lệch W dễ đọc; Welch không cần phương sai đều); Q3, Q4, Q5 trên ln P. ANOVA một yếu tố (4.4) phải chạy lại trên ln P |
 

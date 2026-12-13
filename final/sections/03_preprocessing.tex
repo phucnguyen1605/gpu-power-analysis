@@ -1,0 +1,145 @@
+% =====================================================================
+% Mục 3. Tiền xử lý dữ liệu (bản viết lại, rút gọn)
+% Cần nạp trước: generated/preprocessing_numbers.tex, generated/scope_numbers.tex
+% Chỉ nêu quyết định và lý do; chi tiết kỹ thuật (regex, đẳng thức kiểm chứng)
+% để ở phụ lục. Mọi mục sau dùng đúng bộ dữ liệu của mục này.
+% =====================================================================
+
+\section{Tiền xử lý dữ liệu}
+\label{sec:preprocessing}
+
+Mục này đưa tệp gốc về bộ dữ liệu chứa đúng các GPU và các biến mà câu hỏi chính cần.
+Nhóm không sửa tệp gốc, không điền giá trị nhân tạo và không làm sạch thêm ở các mục sau,
+nên mọi phân tích ở Mục~4 chạy trên cùng \PreRowsFinal{} card. Chi tiết kỹ thuật nằm ở phụ
+lục.
+
+\subsection{Vai trò của các biến được giữ lại}
+\label{sec:variable-roles}
+
+Nhóm giữ \PreColsSelected{} trong \PreColsRaw{} biến gốc, chia theo vai trò ở
+Bảng~\ref{tab:variable-roles}. Chỉ nhóm biến ứng viên (khớp Bảng~\ref{tab:candidates}) đi
+vào mô hình.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.2}
+  \caption{Vai trò của các biến được giữ lại}
+  \label{tab:variable-roles}
+  \begin{tabularx}{\linewidth}{@{}L{0.20\linewidth} L{0.34\linewidth} X@{}}
+    \toprule
+    \rowcolor{TableHead}
+    \textbf{Nhóm} & \textbf{Biến} & \textbf{Dùng để} \\
+    \midrule
+    Biến đầu ra & \texttt{Max\_Power} & Trả lời Q1--Q5. \\
+    Biến giải thích ứng viên
+      & \texttt{Memory\_Bandwidth}, \texttt{Process}, \texttt{Memory},
+        \texttt{Notebook\_GPU} (phân khúc), \texttt{Manufacturer}, \texttt{Memory\_Type}
+      & Sàng lọc ở Mục~4.2--4.5 và mô hình ở Mục~4.6. \\
+    Biến kiểm tra dữ liệu
+      & \texttt{TMUs}, \texttt{ROPs}, \texttt{Texture\_Rate}, \texttt{Boost\_Clock},
+        \texttt{Memory\_Bus}, \texttt{Memory\_Speed}
+      & Phát hiện và sửa lỗi nhập liệu bằng các quan hệ vật lý giữa thông số. Phần lớn thông
+        tin về quy mô chip trong các biến này đã có trong băng thông. \\
+    Biến xác định phạm vi và nhận diện
+      & \texttt{Dedicated}, \texttt{Release\_Date}, \texttt{Name}, \texttt{Architecture}
+      & Lọc GPU rời đã phát hành; \texttt{Architecture} dùng làm cụm khi tính sai số chuẩn
+        ở Mục~4.6. \\
+    Biến tùy chọn & \texttt{Core\_Speed} & Không vào mô hình chính (Mục~\ref{sec:missing}). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\texttt{PSU} và \texttt{Power\_Connector} bị bỏ vì chúng được chọn theo công suất, tức là
+hệ quả của biến đầu ra. \texttt{Pixel\_Rate} và \texttt{Shader} bị bỏ vì trùng thông tin.
+
+\subsection{Chuẩn hóa và sửa lỗi}
+\label{sec:cleaning}
+
+Phần lớn biến số được lưu dưới dạng chuỗi kèm đơn vị, nên nhóm tách đơn vị và ép kiểu, đổi
+\PreBandwidthInMb{} giá trị băng thông ghi bằng MB/s về GB/s, và đánh dấu \PreCellsMarkedMissing{}
+ô khuyết ẩn (chuỗi rỗng, ``\texttt{-}'', ``\texttt{Unknown Release Date}'').
+
+Hai loại lỗi được sửa vì có bằng chứng chắc chắn là nhập sai~\cite{vandenbroeck2005}:
+\begin{itemize}\tightlist
+  \item \PreRopsMultiplier{} dòng ghi \texttt{ROPs} dạng ``$a$~(x$N$)'' có \texttt{TMUs} và
+    \texttt{Memory\_Bus} bị chia cho $N$. Sau khi nhân lại, số dòng vi phạm quan hệ giữa tốc độ
+    texture, số TMU và xung nhịp giảm từ \PreTextureMismatchBefore{} xuống
+    \PreTextureMismatchAfter{}.
+  \item Một card ghi công suất $1$\,W, trong khi \PreInvalidPowerSiblings{} card khác dùng cùng chip
+    đều ghi \PreInvalidPowerSiblingWatts{}\,W. Giá trị này được đổi thành khuyết thay vì gán
+    \PreInvalidPowerSiblingWatts{}\,W, để không tự tạo dữ liệu.
+\end{itemize}
+
+Giá trị cực trị không có bằng chứng sai thì được giữ, như \PreLowPowerLaptopCards{} card
+laptop dưới $10$\,W hay các card ép xung ghi $375$\,W; Mục~4.6 kiểm tra xem chúng có chi phối
+mô hình không (khoảng cách Cook).
+
+\subsection{Phạm vi phân tích}
+\label{sec:scope}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.2}
+  \caption{Số dòng sau từng bước lọc}
+  \label{tab:rows}
+  \begin{tabularx}{\linewidth}{@{}L{0.30\linewidth} r r X@{}}
+    \toprule
+    \rowcolor{TableHead}
+    \textbf{Bước} & \textbf{Loại} & \textbf{Còn lại} & \textbf{Lý do} \\
+    \midrule
+    Tệp gốc & & \PreRowsRaw{} & \\
+    Bỏ GPU tích hợp hoặc không rõ loại
+      & \the\numexpr\PreIntegrated+\PreUnknownDedicated\relax{} & \PreRowsDedicated{}
+      & GPU tích hợp dùng chung nguồn và tản nhiệt với CPU, công suất mang nghĩa khác. \\
+    Bỏ card nhiều GPU & \PreMultiGpuRemoved{} & \PreRowsSingleGpu{}
+      & Thông số trong dữ liệu là của một chip, còn công suất là của cả card, nên quan hệ
+        giữa thông số và công suất bị sai lệch. \\
+    Bỏ card chưa phát hành & \PreUnreleasedRemoved{} & \PreRowsReleased{}
+      & Thông số chưa phải bản thương mại cuối cùng. \\
+    Bỏ dòng thiếu biến bắt buộc & \PreRowsIncomplete{} & \PreRowsFinal{}
+      & Không điền giá trị nhân tạo (Mục~\ref{sec:missing}). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Bộ cuối gồm \PreRowsFinal{} GPU rời một chip (\PreDesktop{} desktop, \PreLaptop{} laptop)
+mang nhãn Nvidia, AMD và ATI (nhãn ATI giữ như dữ liệu gốc, thật ra là dòng RX~400 của
+AMD, Mục~\ref{sec:data-source}), phát hành \PreReleaseYearMin{}--\PreReleaseYearMax{}. Nhiều card dùng
+chung chip nên không hoàn toàn độc lập; Mục~4.6 dùng sai số chuẩn theo cụm kiến trúc.
+
+\subsection{Dữ liệu khuyết và phạm vi đại diện}
+\label{sec:missing}
+
+Một dòng được giữ khi có đủ mọi biến đã chọn, trừ \texttt{Core\_Speed}. Cách này loại
+\PreRowsIncomplete{} dòng (\PreRowsIncompletePct{}\%), trong đó \PrePowerMissing{} dòng thiếu
+\texttt{Max\_Power} (con số \OvwPowerMissing{} ở Mục~\ref{sec:data-source} tính trên cả tệp gốc). Nhóm không điền trung vị: thử điền thì \PrePowerAtMedianImputed{}\% card
+có cùng một giá trị và độ lệch chuẩn giảm giả tạo từ \PrePowerSdDropped{} xuống
+\PrePowerSdImputed{}\,W~\cite{donders2006}. Quy tắc này áp cả cho biến ngoài mô hình, nên
+\ScopeLostNonModel{} dòng đủ biến mô hình vẫn bị loại vì thiếu \texttt{TMUs}
+(\ScopeLostTmus{}) hoặc năm phát hành (\ScopeLostYear{}).
+
+Bỏ dòng khuyết chỉ không gây sai lệch nếu chỗ khuyết ngẫu nhiên, mà ở đây thì không hẳn.
+Card thiếu công suất cũ hơn rõ rệt (năm trung bình \PreMissingMeanYear{}
+so với \PreObservedMeanYear{}, $z = \PreMissingYearZ$, $p$~\PreMissingYearP{}) và có tỉ lệ
+AMD cao hơn (\PreMissingAmdPct{}\% so với \PreObservedAmdPct{}\%). Hệ quả cụ thể:
+\begin{itemize}\tightlist
+  \item Công suất trung bình của bộ cuối (\PreFinalPowerMean{}\,W) cao hơn một chút so với
+    \PreRowsWithPower{} card có ghi công suất (\PreAllPowerMean{}\,W).
+  \item Chênh lệch Nvidia trừ AMD đổi từ $\PreNvidiaMinusAmdAll$ sang
+    $\PreNvidiaMinusAmdFinal$\,W, nên kết luận về hãng nhạy với việc bỏ dòng nhất.
+  \item Tỉ lệ desktop cần nguồn phụ gần như giữ nguyên (\PreAllDesktopAuxPct{}\% so với
+    \PreFinalDesktopAuxPct{}\%).
+  \item Chỉ còn \PreRowsBeforeTwoThousandSix{} card trước 2006, nên kết luận thực chất đại
+    diện cho giai đoạn 2006--\PreReleaseYearMax{}.
+\end{itemize}
+
+\texttt{Core\_Speed} khuyết \PreCoreMissingInFinalPct{}\%. Bắt buộc biến này sẽ còn
+\PreRowsIfCoreRequired{} dòng và mẫu lệch về card mạnh (card bị mất trung bình
+\PreCoreMissingPowerMean{}\,W so với \PreCoreKnownPowerMean{}\,W); nó lại tương quan mạnh với
+tiến trình ($r = \PreCoreProcessCorr$) và năm ($r = \PreCoreYearCorr$). Vì vậy nhóm để nó
+ngoài mô hình chính, chấp nhận rằng một phần tác động của xung nhịp sẽ dồn vào tiến trình và
+băng thông khi diễn giải ở Mục~4.6.

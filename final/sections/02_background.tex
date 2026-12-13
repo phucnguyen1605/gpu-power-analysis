@@ -7,9 +7,9 @@
 \section{Cơ sở lý thuyết và kế hoạch phân tích}
 \label{sec:method}
 
-Định nghĩa và công thức của các phương pháp đã có trong giáo trình nên không được nhắc lại
-ở đây. Mục này trình bày lý do chọn từng phương pháp cho dữ liệu GPU, biến mà phương pháp áp
-dụng lên, điều kiện cần kiểm tra và cách xử lý khi điều kiện không thỏa.
+Với từng câu hỏi con, mục này nêu phương pháp được chọn, lý do chọn cho dữ liệu GPU, điều
+kiện cần kiểm tra và cách xử lý khi điều kiện không thỏa. Định nghĩa và công thức đã có trong
+giáo trình nên không nhắc lại.
 
 \subsection{Quy trình phân tích tổng thể}
 \label{sec:pipeline}
@@ -44,11 +44,11 @@ phù hợp), rồi kết luận.
   \label{fig:pipeline}
 \end{figure}
 
-Danh sách biến ứng viên đã được lập từ hiểu biết chuyên môn (Mục~\ref{sec:candidates}),
-và các kiểm định ở bước sàng lọc chỉ củng cố hoặc đặt nghi vấn cho từng biến. Các biến kỹ
-thuật liên quan lẫn nhau, nên một biến khác biệt rõ khi xét riêng vẫn có thể mất ý nghĩa
-khi xét cùng các biến khác, và ngược lại. Do đó nhóm không loại hay giữ biến chỉ vì một
-$p$-value đơn lẻ; kết luận về từng biến được đưa ra ở mô hình bội~\cite{harrell2015}.
+Bước sàng lọc chỉ củng cố hoặc đặt nghi vấn cho các biến đã chọn ở
+Mục~\ref{sec:candidates}. Các biến kỹ thuật liên quan lẫn nhau, nên một biến khác biệt rõ
+khi xét riêng vẫn có thể mất ý nghĩa khi xét cùng các biến khác, và ngược lại. Vì vậy nhóm
+không loại hay giữ biến chỉ vì một $p$-value đơn lẻ; kết luận về từng biến dựa trên mô hình
+bội~\cite{harrell2015}.
 
 Mũi tên nét đứt trong sơ đồ cho biết quy trình có thể lặp lại. Nếu bước kiểm tra phát hiện
 điều kiện bị vi phạm (phần dư lệch, phương sai không đều, có điểm ảnh hưởng lớn), nhóm quay
@@ -57,13 +57,16 @@ lại điều chỉnh mô hình và ghi rõ đã điều chỉnh gì.
 \subsection{Thang đo của biến đầu ra}
 \label{sec:scale}
 
-Công suất là đại lượng dương và thường lệch phải: đa số card ở mức trung bình, một số ít
-card cao cấp có công suất rất lớn. Các thông số phần cứng cũng thường tác động theo tỉ lệ,
-ví dụ tăng gấp đôi băng thông làm công suất tăng một số phần trăm nhất định, chứ không cộng
-thêm một số W cố định. Nếu dữ liệu đúng như vậy thì nên phân tích trên thang logarit $\ln P$
-(với $P$ là \texttt{Max\_Power}): phân phối gần đối xứng hơn, phương sai giữa các nhóm đều
-hơn, và hệ số đọc được trực tiếp thành phần trăm thay đổi. Phần thống kê mô tả sẽ kiểm tra
-điều này trước khi áp dụng.
+Công suất là đại lượng dương, và các thông số phần cứng thường tác động theo tỉ lệ: tăng
+gấp đôi băng thông làm công suất tăng theo một tỉ lệ gần như cố định, dù card đang ở mức
+$30$ hay $200$\,W. Nhóm công suất cao thường cũng dao động rộng hơn tính bằng W. Nếu dữ liệu đúng như vậy
+thì nên phân tích trên thang logarit $\ln P$ (với $P$ là \texttt{Max\_Power}): phương sai
+giữa các nhóm đều hơn, quan hệ với các thông số thẳng hơn, và hệ số đọc được thành phần trăm
+thay đổi. Mục~\ref{sec:descriptive} kiểm tra các điều này trên dữ liệu.
+
+Thang log cần nhất cho các phương pháp giả định phương sai đều, tức hai bài ANOVA (Q3, Q4)
+và mô hình hồi quy (Q5). Q1 và Q2 giữ thang gốc: mốc $75$\,W và chênh lệch tính bằng W dễ
+đọc hơn, còn kiểm định $t$ Welch ở Q2 không cần phương sai đều.
 
 \subsection{Kế hoạch phương pháp}
 \label{sec:method-plan}
@@ -95,18 +98,18 @@ hơn, và hệ số đọc được trực tiếp thành phần trăm thay đổ
          giả định phương sai bằng nhau
        & Hai nhóm độc lập; trung bình mẫu xấp xỉ chuẩn
        & Đối chiếu bằng Mann--Whitney $U$ \\
-    Q3 & $P$ theo nhóm loại bộ nhớ
+    Q3 & $\ln P$ theo nhóm loại bộ nhớ
        & ANOVA một yếu tố, hậu kiểm Tukey
        & So sánh nhiều hơn hai nhóm cùng lúc mà không làm tăng sai lầm loại I như khi chạy
          nhiều kiểm định $t$
        & Phần dư xấp xỉ chuẩn; phương sai đều (Levene); độc lập
        & Đối chiếu bằng Welch ANOVA hoặc Kruskal--Wallis \\
-    Q4 & $P$ theo hãng $\times$ phân khúc (Nvidia, AMD; ATI không có laptop)
+    Q4 & $\ln P$ theo hãng $\times$ phân khúc (Nvidia, AMD; nhóm ATI không có laptop)
        & ANOVA hai yếu tố có tương tác, tổng bình phương loại III
        & Cần biết khác biệt giữa các hãng có thay đổi theo phân khúc không; số mẫu các ô
          không bằng nhau nên dùng loại III
        & Như ANOVA một yếu tố; mỗi ô có đủ quan sát
-       & Phân tích trên $\ln P$; so sánh đơn trong từng phân khúc \\
+       & So sánh đơn trong từng phân khúc; đối chiếu trên thang gốc \\
     Q5 & $\ln P$ theo băng thông, tiến trình, dung lượng, hãng, phân khúc
        & Hồi quy tuyến tính bội (mô hình log), ước lượng OLS
        & Là phương pháp duy nhất trong kế hoạch xét \emph{đồng thời} mọi biến, tách được
@@ -124,7 +127,8 @@ hơn, và hệ số đọc được trực tiếp thành phần trăm thay đổ
     + \sum_{h} \gamma_h D_{ih} + \delta N_i + \varepsilon_i,
 \]
 trong đó $B$ là băng thông (GB/s), $L$ là tiến trình (nm), $M$ là dung lượng bộ nhớ (GB),
-$D_{ih}$ là biến giả cho hãng (so với Nvidia) và $N_i = 1$ nếu là GPU laptop. Với cách viết
+$D_{ih}$ là biến giả cho AMD và ATI (so với Nvidia; hệ số của ATI là chênh lệch của dòng
+RX~400) và $N_i = 1$ nếu là GPU laptop. Với cách viết
 này, $\beta_1$ và $\beta_3$ đọc là ``tăng 1\% biến giải thích thì công suất tăng khoảng
 $\beta\%$'', còn $\beta_2$, $\gamma_h$, $\delta$ đọc là chênh lệch phần trăm
 $100(e^{\beta} - 1)\%$. Danh sách biến này mới là dự kiến. Nếu
@@ -150,8 +154,9 @@ Các điều kiện ở Bảng~\ref{tab:method-plan} được kiểm tra như nh
   \item \textbf{Đa cộng tuyến.} Các thông số kỹ thuật thường tăng cùng nhau theo thế hệ, nên
     hệ số phóng đại phương sai (VIF) được kiểm tra trước khi diễn giải từng hệ số.
   \item \textbf{Điểm ảnh hưởng.} Dùng đòn bẩy (leverage) và khoảng cách Cook để tìm các card
-    chi phối kết quả. Card là lỗi dữ liệu đã được xử lý ở Mục~3; card có giá trị thật nhưng
-    cực trị được giữ lại và kiểm tra độ nhạy (ước lượng lại khi bỏ chúng).
+    chi phối kết quả. Lỗi dữ liệu đã được sửa ở Mục~\ref{sec:cleaning}; card có giá trị
+    thật nhưng cực trị được giữ lại và kiểm tra độ nhạy bằng cách ước lượng lại khi bỏ
+    chúng.
 \end{itemize}
 
 \subsection{Mức ý nghĩa và cách báo cáo kết quả}
@@ -159,11 +164,11 @@ Các điều kiện ở Bảng~\ref{tab:method-plan} được kiểm tra như nh
 
 Báo cáo dùng hai mức ý nghĩa, tùy vai trò của từng bước:
 \begin{itemize}\tightlist
-  \item \textbf{Bước sàng lọc (Q1--Q4): $\alpha = 0{,}05$.} Bước này cần tránh bỏ sót biến
-    có tiềm năng, nên dùng ngưỡng thông thường. Bước sàng lọc gồm nhiều kiểm định, mỗi
-    kiểm định ở mức $0{,}05$, nên khả năng có ít nhất một kết quả dương tính giả cao hơn
-    $5\%$. Nhóm chấp nhận rủi ro này vì không biến nào được giữ lại chỉ nhờ bước sàng lọc:
-    mọi biến đều phải qua mô hình cuối với ngưỡng chặt hơn.
+  \item \textbf{Bước sàng lọc (Q1--Q4): $\alpha = 0{,}05$.} Ở bước này, bỏ sót một biến
+    có tiềm năng tệ hơn giữ nhầm một biến, nên nhóm dùng ngưỡng thông thường. Chạy nhiều
+    kiểm định ở mức $0{,}05$ làm khả năng có ít nhất một dương tính giả vượt $5\%$. Rủi ro
+    này chấp nhận được vì không biến nào được giữ chỉ nhờ bước sàng lọc: mọi biến đều phải
+    qua mô hình cuối với ngưỡng chặt hơn.
   \item \textbf{Mô hình cuối (Q5): $\alpha = 0{,}005$.} Với khoảng hai nghìn quan sát, những
     khác biệt rất nhỏ cũng dễ đạt $p < 0{,}05$; mô hình lại kiểm định nhiều hệ số cùng lúc.
     Ngưỡng chặt hơn giảm nguy cơ kết luận sai rằng một biến có liên hệ~\cite{benjamin2018}.
@@ -179,13 +184,13 @@ hầu như khác biệt nào cũng có ý nghĩa thống kê, nên người đ�
 
 Bản chất của dữ liệu đặt ra các giới hạn sau cho kết luận:
 \begin{itemize}\tightlist
-  \item \textbf{Chỉ kết luận về mối liên hệ.} Dữ liệu là thông số của sản phẩm có sẵn, nhóm
-    không thể thay đổi từng thông số để quan sát công suất, nên chỉ kết luận được biến nào
-    gắn với công suất.
+  \item \textbf{Chỉ kết luận về mối liên hệ} (Mục~\ref{sec:research-question}): dữ liệu là
+    thông số của sản phẩm có sẵn, không phải thí nghiệm.
   \item \textbf{Dữ liệu khuyết.} Các dòng thiếu biến cần thiết bị loại (không điền giá trị
     nhân tạo, vì điền làm méo phương sai và hệ số~\cite{donders2006}). Cách làm này chỉ không
-    gây sai lệch nếu chỗ khuyết không liên quan có hệ thống đến công suất; Mục~3 kiểm tra
-    điều kiện này và nêu phạm vi đại diện của dữ liệu còn lại.
+    gây sai lệch nếu chỗ khuyết không liên quan có hệ thống đến công suất.
+    Mục~\ref{sec:missing} cho thấy chỗ khuyết tập trung ở card cũ và card AMD, nên kết luận
+    chủ yếu đại diện cho GPU rời từ 2006 trở đi.
   \item \textbf{Dùng cùng dữ liệu để sàng lọc và ước lượng.} Điều này làm $p$-value của mô
     hình cuối có phần lạc quan. Nhóm bù một phần bằng kiểm định chéo theo kiến trúc, tức là
     đánh giá mô hình trên các kiến trúc không dùng khi ước lượng.
