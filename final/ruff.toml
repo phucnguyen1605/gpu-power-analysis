@@ -1,0 +1,7 @@
+# Same rules as the repository (../pyproject.toml); paths below are relative to final/.
+extend = "../pyproject.toml"
+
+[lint.per-file-ignores]
+# Numbered pipeline scripts are run directly, never imported.
+"scripts/*" = ["N999"]
+"tests/*" = ["D"]

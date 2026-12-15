@@ -12,9 +12,8 @@
 
 Khi chọn hoặc thiết kế một card đồ họa (GPU) rời, người ta cần biết card tiêu thụ bao
 nhiêu điện và tỏa bao nhiêu nhiệt. Thông số cho biết điều này là công suất thiết kế tối đa
-(\texttt{Max\_Power}, đơn vị W). Người dùng dựa vào nó để chọn bộ nguồn (PSU), nhà sản xuất
-dựa vào nó để thiết kế tản nhiệt, và người thiết kế laptop dựa vào nó để biết card có đặt
-vừa khung máy không. Khe cắm PCIe~x16 chỉ cấp tối đa $75$\,W~\cite{pcisig}, nên card vượt
+(\texttt{Max\_Power}, đơn vị W). Con số này quyết định bộ nguồn (PSU) cần mua, cỡ tản nhiệt
+cần thiết kế, và với laptop là card có lắp vừa khung máy hay không. Khe cắm PCIe~x16 chỉ cấp tối đa $75$\,W~\cite{pcisig}, nên card vượt
 mức này phải có đầu cấp nguồn phụ và thường cần tản nhiệt lớn hơn.
 
 Nhóm chọn \texttt{Max\_Power} làm biến đầu ra (biến phụ thuộc). Ngoài ý nghĩa thực tế vừa
@@ -56,16 +55,15 @@ Câu hỏi chính được tách thành năm câu hỏi con, xếp theo trình t
     \textbf{Câu hỏi} & \textbf{Nội dung} & \textbf{Vai trò trong bài toán chính} \\
     \midrule
     Q1 & Công suất GPU rời phân bố ra sao, mức nền so với ngưỡng $75$\,W thế nào?
-       & Hiểu biến đầu ra; quyết định thang đo (gốc hay logarit) cho các phân tích sau.
-         Mốc $75$\,W được dùng lại khi đọc dự báo của mô hình ở Q5. \\
+       & Hiểu biến đầu ra và chọn thang đo (gốc hay logarit) cho các phân tích sau; trả lời
+         ở Mục~\ref{sec:descriptive}. Mốc $75$\,W được dùng lại khi đọc dự báo ở Q5. \\
     Q2 & Phân khúc Desktop và Laptop có khác nhau về công suất không?
        & Sàng lọc biến \emph{phân khúc}. \\
-    Q3 & Các nhóm loại bộ nhớ (thế hệ công nghệ) có khác nhau về công suất không?
-       & Sàng lọc thông tin về \emph{thế hệ công nghệ}; đối chiếu với các biến kỹ thuật
-         liên tục. \\
+    Q3 & Các nhóm loại bộ nhớ có khác nhau về công suất không?
+       & Sàng lọc biến \emph{loại bộ nhớ}; xem nó có mang thông tin riêng ngoài phân khúc và
+         các biến kỹ thuật liên tục không. \\
     Q4 & Hãng sản xuất có gắn với công suất không, và khác biệt giữa các hãng có phụ thuộc
-         phân khúc không? (Chỉ xét Nvidia và AMD, vì ATI không có GPU laptop trong dữ
-         liệu.)
+         phân khúc không? (Chỉ xét Nvidia và AMD, vì nhóm ATI không có GPU laptop.)
        & Sàng lọc biến \emph{hãng}; quyết định có cần số hạng tương tác hãng $\times$ phân
          khúc. \\
     Q5 & Khi xét đồng thời băng thông, tiến trình, dung lượng bộ nhớ, hãng và phân khúc,
@@ -76,10 +74,10 @@ Câu hỏi chính được tách thành năm câu hỏi con, xếp theo trình t
   \end{tabularx}
 \end{table}
 
-Q1--Q4 là các bước sàng lọc. Kết quả của chúng giúp quyết định biến nào, ở dạng nào, được
-đưa vào mô hình ở Q5, và phần kết luận trả lời câu hỏi chính dựa trên mô hình đó. Q1 còn
-cho một mốc để đọc mô hình: với một cấu hình cho trước, công suất dự báo nằm trên hay dưới
-$75$\,W cho biết card có cần nguồn phụ không.
+Q1 mô tả biến đầu ra. Q2--Q4 là các bước sàng lọc, giúp quyết định biến nào, ở dạng nào,
+được đưa vào mô hình ở Q5, và phần kết luận trả lời câu hỏi chính dựa trên mô hình đó. Q1
+còn cho một mốc để đọc mô hình: với một cấu hình cho trước, công suất dự báo nằm trên hay
+dưới $75$\,W cho biết card có cần nguồn phụ không.
 
 \subsection{Nguồn dữ liệu và đặc điểm sơ bộ}
 \label{sec:data-source}
@@ -88,9 +86,9 @@ Dữ liệu là tệp \texttt{All\_GPUs.csv} trong bộ \textit{Computer Parts (
 bố trên Kaggle ({\small\url{https://www.kaggle.com/datasets/iliassekkaf/computerparts}}),
 tổng hợp từ cơ sở dữ liệu phần cứng Game-Debate và tài liệu kỹ thuật của các hãng. Tệp gốc
 có \OvwRowsRaw{} dòng (mỗi dòng là một mẫu GPU) và \OvwColsRaw{} biến, phát hành trong giai
-đoạn \OvwDateMin{}--\OvwDateMax{}. Sau khi làm sạch, dữ liệu phân tích chỉ còn các card phát
-hành từ \PreReleaseYearMin{} đến \PreReleaseYearMax{}, nên mọi kết luận của báo cáo đều nằm
-trong khoảng thời gian này.
+đoạn \OvwDateMin{}--\OvwDateMax{}. Sau khi làm sạch, dữ liệu phân tích gồm các card phát hành
+từ \PreReleaseYearMin{} đến \PreReleaseYearMax{}, phần lớn từ 2006 trở đi
+(Mục~\ref{sec:missing}), nên kết luận của báo cáo chỉ áp dụng cho giai đoạn này.
 
 Tệp gồm cả GPU rời (\OvwDedicatedYes{} mẫu) và GPU tích hợp (\OvwDedicatedNo{} mẫu). GPU
 tích hợp dùng chung nguồn và tản nhiệt với CPU, nên \texttt{Max\_Power} của chúng có ý nghĩa
@@ -110,8 +108,14 @@ trước khi phân tích.
 Số mẫu giữa các hãng chênh lệch nhiều: Nvidia chiếm \OvwNvidiaPct{}\%, AMD
 \OvwAmdPct{}\%, còn ATI chỉ \OvwAtiPct{}\% và Intel \OvwIntelPct{}\%. Gần như toàn bộ GPU
 Intel là GPU tích hợp nên bị loại khi lọc GPU rời; \PreIntelCards{} card Intel rời còn lại
-đều thiếu biến cần cho phân tích, nên dữ liệu cuối chỉ có ba hãng Nvidia, AMD và ATI. Kết
-luận về ATI, hãng nhỏ nhất còn lại, vì thế kém chắc chắn hơn và được ghi vào phần hạn chế.
+đều thiếu biến cần cho phân tích, nên dữ liệu cuối chỉ còn ba nhãn Nvidia, AMD và ATI.
+
+Nhãn ATI cần đọc thận trọng. AMD mua lại ATI năm 2006 và về sau thôi dùng thương hiệu này,
+nhưng toàn bộ \DescNATI{} card mang nhãn ATI trong dữ liệu cuối đều là Radeon RX~460/470/480
+(các card có ghi năm đều phát hành năm \DescAtiYearMax{}), tức một dòng card AMD đời Polaris gồm \DescAtiChips{} chip. Có
+lẽ nguồn dữ liệu gán nhãn theo tên cũ. Nhóm giữ nguyên nhãn như dữ liệu gốc ghi, không tự
+gộp vào AMD, và hiểu ``ATI'' trong báo cáo là dòng RX~400 này. Mọi kết luận về nhóm ATI vì
+thế chỉ nói về dòng sản phẩm đó.
 
 \subsection{Biến giải thích ứng viên}
 \label{sec:candidates}
@@ -151,11 +155,12 @@ nghi vấn cho từng biến, và kết luận về mỗi biến dựa trên mô
     Hãng (Nvidia, AMD, ATI)
       & Phân loại
       & Mỗi hãng có kiến trúc và chiến lược sản phẩm riêng; cần kiểm tra khác biệt còn lại
-        sau khi đã tính đến thông số kỹ thuật. \\
+        sau khi đã tính đến thông số kỹ thuật. Nhóm ATI là dòng RX~400 của AMD (xem trên). \\
     Loại bộ nhớ (nhóm DDR/GDDR)
       & Phân loại
-      & Đại diện cho thế hệ công nghệ; có thể trùng thông tin với băng thông và tiến trình,
-        nên vai trò của nó được đánh giá ở bước sàng lọc. \\
+      & Phản ánh thế hệ công nghệ và cả phân khúc giá (bộ nhớ rẻ cho card phổ thông); có
+        thể trùng thông tin với băng thông và phân khúc, nên vai trò của nó được đánh giá ở
+        bước sàng lọc. \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -169,3 +174,8 @@ thông số. Năm tự nó không tiêu thụ điện; nó chỉ đại diện c
 Phần lớn những thay đổi đó đã có trong tiến trình chế tạo và băng thông, hai biến có cơ chế
 vật lý rõ hơn. Đưa thêm năm vào sẽ trùng thông tin với tiến trình và làm hệ số của các biến
 kỹ thuật khó diễn giải.
+
+Các thông số như số đơn vị xử lý texture (\texttt{TMUs}), \texttt{ROPs} hay độ rộng bus bộ
+nhớ cũng phản ánh quy mô chip. Phần lớn thông tin đó đã nằm trong băng thông, nên nhóm không
+đưa chúng vào danh sách ứng viên; Mục~\ref{sec:preprocessing} dùng chúng để kiểm tra và sửa
+lỗi dữ liệu.

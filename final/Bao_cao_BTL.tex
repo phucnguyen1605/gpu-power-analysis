@@ -83,6 +83,10 @@
 % ==================== 4b. NAP SO LIEU SINH TU PYTHON ===============
 \input{generated/overview_numbers.tex}
 \input{generated/preprocessing_numbers.tex}
+\input{generated/scope_numbers.tex}
+\input{generated/descriptive_numbers.tex}
+\input{generated/two_sample_numbers.tex}
+\input{generated/anova_one_numbers.tex}
 % Các mục sau sẽ nạp thêm: anova_numbers, anova_two_way_numbers, regression_numbers.
 
 % ==================== 5. DAU TRANG VA CHAN TRANG ===================
@@ -262,10 +266,26 @@
 % Mục 1: Tổng quan đề tài (bài toán, câu hỏi nghiên cứu, dữ liệu, biến ứng viên)
 \input{sections/01_overview.tex}
 
-% Mục 2: Cơ sở lý thuyết và kế hoạch phân tích
+% Mục 2: Cơ sở lý thuyết và kế hoạch phân tích (bắt đầu trang mới)
+\clearpage
 \input{sections/02_background.tex}
 
-% Các mục 3--6 sẽ được bổ sung ở các đợt chỉnh sửa tiếp theo.
+% Mục 3: Tiền xử lý dữ liệu (bắt đầu trang mới)
+\clearpage
+\input{sections/03_preprocessing.tex}
+
+% Mục 4: Phân tích dữ liệu (4.1 thống kê mô tả; 4.2--4.6 ở các đợt sau)
+\clearpage
+\input{sections/04_descriptive.tex}
+
+\input{sections/04_2_two_sample.tex}
+\input{sections/04_3_anova_one_way.tex}
+\input{sections/04_4_anova_two_way.tex}
+\input{sections/04_5_regression.tex}
+
+% Mục 5: Kết luận (bắt đầu ở trang mới)
+\clearpage
+\input{sections/05_conclusion.tex}
 
 % ==================== TAI LIEU THAM KHAO ==========================
 \clearpage
@@ -286,6 +306,9 @@
     K.~G.~M. Moons, ``Review: A gentle introduction to imputation of missing values,''
     \emph{J. Clin. Epidemiol.}, vol.~59, no.~10, pp.~1087--1091, 2006,
     doi: 10.1016/j.jclinepi.2006.01.014.
+  \bibitem{vandenbroeck2005} J.~Van den Broeck, S.~Argeseanu Cunningham, R.~Eeckels, and
+    K.~Herbst, ``Data cleaning: Detecting, diagnosing, and editing data abnormalities,''
+    \emph{PLoS Med.}, vol.~2, no.~10, p.~e267, 2005, doi: 10.1371/journal.pmed.0020267.
 \end{thebibliography}
 
 \end{document}

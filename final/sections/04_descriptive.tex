@@ -1,0 +1,168 @@
+% =====================================================================
+% Mục 4 (mở đầu) và 4.1 Thống kê mô tả
+% Cần nạp trước: generated/descriptive_numbers.tex
+% Số và hình sinh bởi final/scripts/report_descriptive.py.
+% Mục tiêu: chọn thang đo và chỉ ra điều gì cần kiểm định, không liệt kê số liệu.
+% =====================================================================
+
+\section{Phân tích dữ liệu}
+\label{sec:analysis}
+
+Mục này đi theo quy trình ở Hình~\ref{fig:pipeline}. Mục~4.1 mô tả biến đầu ra và các biến
+ứng viên để chọn thang đo, so mức công suất với mốc $75$\,W (Q1) và nêu những gì cần
+kiểm định. Mục~\ref{sec:two-sample}--\ref{sec:anova-two} sàng lọc từng biến.
+Mục~\ref{sec:regression} đưa các biến vào cùng một mô hình hồi quy, kiểm tra mô hình và trả
+lời Q5.
+
+\subsection{Thống kê mô tả}
+\label{sec:descriptive}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.2}
+  \caption{Đặc trưng mẫu của biến đầu ra và các biến ứng viên định lượng ($n = \DescN$).
+    TB: trung bình; ĐLC: độ lệch chuẩn; HSBĐX: hệ số bất đối xứng (skewness), tính trên thang
+    gốc và trên thang log.}
+  \label{tab:desc-summary}
+  \begin{tabularx}{\linewidth}{@{}X r r r r r r r r r@{}}
+    \toprule
+    \rowcolor{TableHead}
+    \textbf{Biến} & \textbf{TB} & \textbf{ĐLC} & \textbf{Min} & \textbf{$Q_1$}
+      & \textbf{Trung vị} & \textbf{$Q_3$} & \textbf{Max} & \textbf{HSBĐX}
+      & \textbf{HSBĐX (ln)} \\
+    \midrule
+    \csname @@input\endcsname generated/descriptive_summary_rows.tex
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Biến đầu ra và lựa chọn thang đo}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\linewidth]{figures/desc_power_distribution.pdf}
+  \caption{Phân phối của $P$ và $\ln P$: histogram (a, b) và đồ thị Q--Q so với phân phối
+    chuẩn (c, d). Đường nét đứt ở (a) là mốc $75$\,W.}
+  \label{fig:desc-distribution}
+\end{figure}
+
+Công suất trải từ \DescPowerMin{} đến \DescPowerMax{}\,W, trung vị \DescPowerMedian{}\,W.
+Histogram (Hình~\ref{fig:desc-distribution}a) có nhiều cột cao đột biến vì nhà sản xuất
+thường công bố công suất theo các mức tròn như $75$, $150$ hay $250$\,W. Biến đầu ra vì
+thế giống một thang bậc hơn là số đo liên tục. Mức cao nhất, $375$\,W, bằng đúng $75$\,W của
+khe cắm cộng hai đầu cấp nguồn $8$ chân ($150$\,W mỗi đầu). Với một số card ép xung, con số
+này có thể là khả năng cấp nguồn tối đa của thiết kế hơn là mức tiêu thụ thật, và các giá
+trị ở đỉnh cần được đọc thận trọng. Có \DescAboveAux{} card (\DescAboveAuxPct{}\%) vượt mốc $75$\,W, tức phần lớn GPU
+rời trong dữ liệu cần nguồn phụ.
+
+Kiểm định $t$ một mẫu với $H_0\colon \mu = 75$\,W và $H_1\colon \mu > 75$\,W cho
+$t = \DescOneSampleT$ ($\mathit{df} = \DescOneSampleDf$, $p$~\DescOneSampleP{}). Khoảng tin cậy
+$95\%$ của công suất trung bình là $[\DescOneSampleCiLow;\ \DescOneSampleCiHigh]$\,W, tức một
+card rời điển hình cần thêm khoảng \DescOneSampleExcessLow--\DescOneSampleExcessHigh{}\,W ngoài
+khe cắm. Phân phối của $P$ lệch nhưng $n$ lớn, nên trung bình mẫu xấp xỉ chuẩn; kiểm định dấu
+hạng Wilcoxon cũng bác bỏ $H_0$ ($p$~\DescOneSampleWilcoxonP{}). Khoảng tin cậy trên coi mọi
+card là độc lập. Khi tính theo cụm kiến trúc (\DescOneSampleClusters{} cụm), nó rộng gấp
+$\DescOneSampleWidthRatio$ lần, thành $[\DescOneSampleClusterCiLow;\
+\DescOneSampleClusterCiHigh]$\,W. Kết luận không đổi vì cận dưới vẫn xa mốc $75$\,W, nhưng
+chênh lệch này cho thấy bỏ qua việc nhiều card dùng chung chip sẽ làm kết quả có vẻ chắc
+chắn hơn thực tế. Mục~\ref{sec:regression} xử lý điều này theo cùng cách.
+
+Mục~\ref{sec:scale} dự kiến thang log sẽ làm phân phối đối xứng hơn. Dữ liệu không xác nhận
+điều đó: hệ số bất đối xứng đổi từ $\DescPowerSkew$ (lệch phải vừa) trên thang gốc sang
+$\DescLogPowerSkew$ (lệch trái) trên thang log. Lấy log kéo giãn phần công suất thấp, nên
+\DescBelowTwenty{} card dưới $20$\,W (\DescBelowTwentyLaptop{} trong số đó là laptop) thành
+một đuôi trái dài (Hình~\ref{fig:desc-distribution}b, d). Phân phối chung của $P$ gộp hai
+nhóm desktop và laptop có mức công suất khác xa nhau, nên không thang đo nào làm nó gần
+chuẩn.
+
+Nhóm vẫn dùng $\ln P$ cho hai bài ANOVA và mô hình hồi quy, vì hai lý do có trong dữ
+liệu. Thứ nhất, độ
+phân tán giữa các nhóm đều hơn hẳn: trên thang gốc, độ lệch chuẩn của desktop
+(\DescSdDesktop{}\,W) gấp $\DescSdRatio$ lần laptop (\DescSdLaptop{}\,W), còn trên thang log
+hai giá trị gần bằng nhau ($\DescLogSdDesktop$ và $\DescLogSdLaptop$). ANOVA và hồi quy đều
+cần điều kiện phương sai đều này. Thứ hai, quan hệ với băng thông thẳng hơn: hệ số tương
+quan giữa $\ln P$ và $\ln B$ là $\DescCorrLogPowerLogBandwidth$, so với
+$\DescCorrRawPowerBandwidth$ giữa $P$ và $B$. Điều kiện phân phối chuẩn áp lên phần dư của
+mô hình chứ không áp lên phân phối chung của $P$, nên nó được kiểm tra ở
+Mục~\ref{sec:regression}. Kiểm định một mẫu ở trên và kiểm định hai mẫu
+(Mục~\ref{sec:two-sample}) vẫn làm trên thang gốc như kế hoạch ở Mục~\ref{sec:scale}.
+
+\subsubsection{Công suất theo các biến phân loại}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/desc_power_by_group.pdf}
+  \caption{$\ln P$ theo phân khúc (a), hãng (b) và nhóm loại bộ nhớ (c). Đường nét đứt là
+    mốc $\ln 75$.}
+  \label{fig:desc-groups}
+\end{figure}
+
+Phân khúc tạo ra khác biệt lớn nhất (Hình~\ref{fig:desc-groups}a). Trung vị của desktop là
+\DescMedianDesktop{}\,W, gấp khoảng bốn lần laptop (\DescMedianLaptop{}\,W), và hai hộp gần
+như không chồng lên nhau. Điều này khớp với giới hạn pin và tản nhiệt của laptop. Vẫn có
+\DescLaptopAboveAux{} card laptop vượt $75$\,W, đều là dòng cao cấp như Radeon R9 M295X
+hay Quadro K5100M, nên phân khúc không thay được cho các thông số kỹ thuật.
+
+Giữa các hãng, khác biệt nhỏ hơn và phụ thuộc phân khúc (Hình~\ref{fig:desc-groups}b). Ở
+desktop, trung vị của Nvidia là \DescMedianDesktopNvidia{}\,W và của AMD là
+\DescMedianDesktopAMD{}\,W; ở laptop là \DescMedianLaptopNvidia{} và \DescMedianLaptopAMD{}\,W.
+Tính bằng W, khoảng cách giữa hai hãng ở desktop lớn hơn nhiều so với ở laptop. Tính theo tỉ
+lệ thì ngược lại: trung vị của Nvidia cao hơn AMD khoảng \DescNvidiaOverAmdDesktop\% ở desktop
+nhưng \DescNvidiaOverAmdLaptop\% ở laptop. Hai thang đo cho hai bức tranh khác nhau về tương tác
+hãng $\times$ phân khúc, nên Mục~\ref{sec:anova-two} kiểm định tương tác trên thang log mà mô
+hình dùng. Nhóm ATI gồm
+\DescNATI{} card desktop RX~400 của AMD, cùng một đời (\DescAtiYearMax{}), nên nó chỉ đại diện
+cho một dòng sản phẩm.
+
+Loại bộ nhớ phân tách công suất rõ, từ trung vị \DescMedianDdrTwo{}\,W của DDR2 đến
+\DescMedianGddrFiveX{}\,W của GDDR5X (Hình~\ref{fig:desc-groups}c). Tuy vậy, thứ tự này không
+hoàn toàn theo thế hệ: card DDR3 có năm phát hành trung bình \DescMeanYearDdrThree{}, mới hơn card
+GDDR3 (\DescMeanYearGddrThree{}), nhưng công suất thấp hơn. DDR3 là bộ nhớ rẻ, và dữ liệu
+khớp với điều đó: \DescLaptopPctDdrThree{}\% card DDR3 là laptop (cả mẫu chỉ có
+\DescLaptopPctAll{}\%), và băng thông trung vị của chúng chỉ \DescMedianBandwidthDdrThree{}\,GB/s,
+so với \DescMedianBandwidthAll{}\,GB/s của cả mẫu. Tức là loại bộ nhớ phản ánh cả phân khúc giá lẫn thế hệ công nghệ, và
+nhiều khả năng trùng thông tin với phân khúc và băng thông. Mục~\ref{sec:anova-one} cần trả lời liệu nó còn
+mang thông tin riêng không.
+
+\subsubsection{Công suất theo các biến định lượng}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/desc_power_vs_specs.pdf}
+  \caption{$\ln P$ theo log băng thông (a), tiến trình (b) và log dung lượng bộ nhớ (c);
+    màu theo phân khúc.}
+  \label{fig:desc-specs}
+\end{figure}
+
+Băng thông là biến có quan hệ rõ nhất với công suất: các điểm xếp gần một đường thẳng trên
+thang log--log ($r = \DescCorrLogPowerLogBandwidth$, Hình~\ref{fig:desc-specs}a). Ở cùng mức
+băng thông, card laptop (màu cam) nằm thấp hơn card desktop. Như vậy phân khúc vẫn có vai trò
+riêng sau khi đã tính đến băng thông, và mô hình cần cả hai biến.
+
+Dung lượng bộ nhớ tương quan vừa với công suất ($r = \DescCorrLogPowerLogMemory$), nhưng cũng
+tương quan với băng thông ($r = \DescCorrLogBandwidthLogMemory$), nên phần thông tin riêng của
+nó chưa rõ. Tiến trình chỉ tương quan yếu với công suất ($r = \DescCorrLogPowerProcess$) và
+gần như chỉ nhận vài giá trị ($28$ và $40$\,nm chiếm \DescTopTwoProcessPct{}\% số card), với
+chỉ \DescOverSixtyFiveNm{} card trên $65$\,nm (Hình~\ref{fig:desc-specs}b). Hệ số của tiến trình trong mô hình vì thế dựa nhiều vào
+một nhóm nhỏ card đời cũ, và cần xem các card này có phải điểm ảnh hưởng lớn không.
+
+Tiến trình tương quan chặt với năm phát hành ($r = \DescCorrProcessYear$), đúng như lý
+do không đưa năm vào mô hình ở Mục~\ref{sec:candidates}. Giữa ba biến định lượng ứng viên,
+tương quan mạnh nhất là giữa tiến trình và dung lượng ($r = \DescCorrProcessLogMemory$), và hệ số phóng đại phương
+sai tính sơ bộ từ ba biến này lớn nhất là $\DescMaxVifPreview$. Đa cộng tuyến ở mức này chưa
+đáng lo, nhưng VIF sẽ được tính lại trong mô hình đầy đủ.
+
+\subsubsection{Những điều cần kiểm định ở bước sàng lọc}
+
+Phần mô tả đặt ra ba việc cho bước sàng lọc:
+\begin{enumerate}\tightlist
+  \item Mục~\ref{sec:two-sample}: khác biệt desktop--laptop lớn đến đâu. Nhìn hình thì gần
+    như chắc chắn có khác biệt; điều cần biết là độ lớn và khoảng tin cậy.
+  \item Mục~\ref{sec:anova-one}: trên thang log, loại bộ nhớ có còn thông tin riêng ngoài
+    phân khúc và băng thông không.
+  \item Mục~\ref{sec:anova-two}: trên thang log, tương tác hãng $\times$ phân khúc có ý nghĩa
+    không. Nếu có, nó được thử thêm vào mô hình ở Mục~\ref{sec:regression}, và mô hình mới
+    quyết định có giữ hay không.
+\end{enumerate}
