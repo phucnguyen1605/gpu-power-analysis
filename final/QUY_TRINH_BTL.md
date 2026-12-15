@@ -316,11 +316,11 @@ Cập nhật trạng thái khi rà từng mục của bản cũ.
 | 4.2 Một mẫu | `sections/05_1_one_sample.tex` | | Theo D1: gộp vào 4.1 (kiểm định t + CI, 2–3 câu) | ➡️ Gộp vào 4.1 |
 | 4.2 Hai mẫu (cũ 4.3) | `sections/04_2_two_sample.tex`, `scripts/report_two_sample.py` | | Welch thang gốc: chênh 92,1 W, KTC theo cụm rộng gấp 3; ở cùng băng thông laptop thấp hơn ~40% (p cụm < 0,001) → đưa phân khúc vào mô hình | 🟨 Đã viết, chờ review |
 | 4.3 ANOVA 1 yếu tố (cũ 4.4) | `sections/04_3_anova_one_way.tex`, `scripts/report_anova_one_way.py` | TV1 | ln P; Levene vi phạm → Welch + Kruskal đối chiếu; Games–Howell 9/10 cặp (Tukey khớp 10/10); loại bộ nhớ thêm 2,3 điểm R² sau ln B + phân khúc (p cụm < 0,001) → giữ làm ứng viên, 4.5 quyết định | 🟨 Đã viết, chờ review |
-| 4.4 ANOVA 2 yếu tố (cũ 4.5) | `sections/04_4_anova_two_way.tex` | | Quyết định số hạng tương tác (D2) | ⬜ Chưa |
-| 4.5 Hồi quy (cũ 4.6) | `sections/04_5_regression.tex` | | Thử thêm loại bộ nhớ (D3) và tương tác (D2); kiểm tra điều kiện, độ phù hợp, dự báo | ⬜ Chưa |
-| 5. Kết luận | `sections/06_conclusion.tex` | | Trả lời câu hỏi chính, không tóm tắt rời rạc | ⬜ Chưa |
-| Nguồn dữ liệu & code | file chính | TV1 | Bổ sung mục đang bị comment | ⬜ Chưa |
-| Slide | `Slide_thuyettrinh/` | | Đồng bộ với báo cáo (bỏ ln F) | ⬜ Chưa |
+| 4.4 ANOVA 2 yếu tố (cũ 4.5) | `sections/04_4_anova_two_way.tex`, `scripts/report_anova_two_way.py` | TV1 | Type III SS trên $\ln P$ ($N=2067$); tương tác $p=0{,}007$ (mất ý nghĩa dưới SE cụm) → chuyển sang thử D2 ở 4.5 | ✅ Xong |
+| 4.5 Hồi quy (cũ 4.6) | `sections/04_5_regression.tex`, `scripts/report_regression.py` | TV1 | Thử D2 ($p=0{,}0075 > 0{,}005$) và D3 ($\mathrm{VIF}(\ln B)=6{,}05>5$) → loại cả hai; đủ 6a/6b, 5-fold CV, dự báo mốc $75$\,W | ✅ Xong |
+| 5. Kết luận | `sections/05_conclusion.tex` | TV1 | Trả lời thẳng câu hỏi chính, mức tin cậy, ý nghĩa thực tế, 6 hạn chế và 3 hướng mở rộng | ✅ Xong |
+| Nguồn dữ liệu, code & Phụ lục | `Bao_cao_BTL.tex`, `sections/06_appendix.tex` | TV1 | Bổ sung mục Nguồn dữ liệu/code, Phụ lục A kỹ thuật tiền xử lý, đồng bộ trang bìa & bảng đóng góp 100% | ✅ Xong |
+| Slide | `final/Slide_thuyettrinh/` | TV1 | Đồng bộ hoàn toàn theo `final/` ($n=2148$, bỏ $\ln F$, Q1--Q5, 6a/6b, D2/D3) | ✅ Xong |
 
 Ký hiệu trạng thái: ⬜ Chưa · 🟨 Đang sửa · ✅ Xong
 

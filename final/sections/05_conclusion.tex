@@ -1,11 +1,114 @@
 % =====================================================================
-% Mục 5: Kết luận. Viết sau cùng (sau 4.5).
-% Kết luận trả lời câu hỏi chính ở Mục 1.2 dựa trên mô hình ở Mục 4.5,
-% không liệt kê lại kết quả từng mục; nêu hạn chế và hướng tiếp theo
-% (vd. kiểm chứng ngoài mẫu với GPU sau 2017, quyết định D10).
+% Mục 5: Kết luận (Bước 7 trong QUY_TRINH_BTL.md).
+% Trả lời trực tiếp câu hỏi chính ở Mục 1.2 dựa trên mô hình cuối ở Mục 4.5,
+% không liệt kê lại từng bài kiểm định; kèm mức tin cậy, ý nghĩa thực tế,
+% hạn chế của dữ liệu quan sát và hướng phát triển tiếp theo.
+% Mọi số liệu dùng macro sinh tự động từ final/generated/*.tex.
 % =====================================================================
 
 \section{Kết luận}
 \label{sec:conclusion}
 
-\textit{Đang viết (đợt 3).}
+\subsection{Câu trả lời cho câu hỏi nghiên cứu và mức độ tin cậy}
+\label{sec:conclusion-answer}
+
+Trả lời trực tiếp câu hỏi chính đặt ra ở Mục~\ref{sec:research-question}: khi xét đồng thời
+trên $n = \RegN{}$ GPU rời thuộc \RegClusters{} nhãn kiến trúc (giai đoạn
+\PreReleaseYearMin{}--\PreReleaseYearMax{}), mức công suất thiết kế tối đa
+(\texttt{Max\_Power}) gắn chặt với ba yếu tố kỹ thuật và phân loại sau:
+
+\begin{itemize}\tightlist
+  \item \textbf{Băng thông bộ nhớ ($B$)} là yếu tố giải thích mạnh nhất và mang chiều dương:
+    tăng $1\%$ băng thông gắn với công suất tăng khoảng $\RegPctBw\%$
+    ($\hat{\beta}_1 = \RegBetaBw$, $p$~\RegPBw{}), phản ánh độ rộng bus, mạch truyền tải
+    dữ liệu và quy mô chip lớn hơn.
+  \item \textbf{Phân khúc (Laptop so với Desktop)} tạo chênh lệch cấu trúc lớn nhất về thiết
+    kế: ở cùng băng thông, tiến trình, dung lượng VRAM và hãng sản xuất, GPU Laptop có công
+    suất thấp hơn GPU Desktop khoảng $\RegPctLap\%$ ($\hat{\delta} = \RegBetaLap$,
+    $p$~\RegPLap{}), do ràng buộc tản nhiệt và bộ sạc của khung máy xách tay. Khác biệt
+    giữa các hãng trên laptop thấy ở bước sàng lọc thực chất bắt nguồn từ phân bổ cấu hình;
+    khi đã kiểm soát thông số kỹ thuật, số hạng tương tác hãng $\times$ phân khúc không đạt
+    ngưỡng ý nghĩa $\alpha = \RegAlpha$ ($p$~\RegIntP{}).
+  \item \textbf{Tiến trình chế tạo ($L$)} gắn với công suất theo chiều dương: cùng năng lực
+    băng thông và phân khúc, tiến trình lớn hơn $1$\,nm đi liền mức công suất cao hơn
+    khoảng $\RegPctProc\%$ ($\hat{\beta}_2 = \RegBetaProc$, $p$~\RegPProc{}), phù hợp nguyên
+    lý chip sản xuất trên tiến trình cũ kém hiệu quả năng lượng hơn. Mối liên hệ này giữ
+    vững khi kiểm tra độ nhạy bằng cách bỏ \RegOldProcCount{} card trên $65$\,nm
+    ($\hat{\beta}_L = \RegOldProcLCoef$, $p$~\RegOldProcLP{}).
+\end{itemize}
+
+Ngược lại, ba yếu tố còn lại từ danh sách ứng viên ban đầu \emph{không giữ được vai trò
+độc lập} khi đặt trong mô hình đồng thời ở ngưỡng $\alpha = \RegAlpha$:
+\begin{itemize}\tightlist
+  \item \textbf{Hãng sản xuất:} \textbf{AMD không khác biệt có ý nghĩa} so với Nvidia
+    ($\hat{\gamma}_{\mathrm{AMD}} = \RegBetaAmd$, $p$~\RegPAmd{}); riêng nhóm mang nhãn
+    \texttt{ATI} thấp hơn Nvidia $\RegPctAti\%$ ($\hat{\gamma}_{\mathrm{ATI}} = \RegBetaAti$,
+    $p$~\RegPAti{}), phản ánh đặc thù của đúng cụm \DescNATI{} card Radeon RX~400 kiến
+    trúc Polaris (\DescAtiYearMax{}) bị gắn nhãn cũ trong dữ liệu nguồn
+    (Mục~\ref{sec:data-source}), không phải chênh lệch thương hiệu tổng quát.
+  \item \textbf{Dung lượng VRAM ($\ln M$) và loại bộ nhớ:} Khi đã kiểm soát băng thông,
+    tiến trình và phân khúc, dung lượng VRAM chưa đủ bằng chứng liên hệ độc lập ở ngưỡng
+    $\RegAlpha$ ($\hat{\beta}_3 = \RegBetaMem$, $p$~\RegPMem{}). Nhóm loại bộ nhớ tuy phân
+    tách công suất ở bước sàng lọc nhưng trùng thông tin mạnh với băng thông và tiến trình:
+    khi thử đưa vào mô hình, hệ số phóng đại phương sai của $\ln B$ tăng vọt vượt ngưỡng
+    đa cộng tuyến lên $\RegMemMaxVif > 5$ trong khi $R^2$ chỉ tăng thêm \RegMemDeltaPts{}
+    điểm phần trăm, nên không được đưa vào mô hình chính.
+\end{itemize}
+
+\textbf{Mức độ tin cậy của mô hình.} Mô hình log--tuyến tính bội giải thích được phần lớn
+biến thiên của $\ln P$ ($R^2 = \RegRsq$, $R^2_{\mathrm{adj}} = \RegAdjRsq$, kiểm định Wald
+cụm đồng thời cho $p$~\RegWaldP{}) và giữ được khả năng tổng quát hóa lên kiến trúc chip
+chưa thấy qua kiểm định chéo $5$ phần tách theo cụm ($R^2_{\mathrm{CV}} = \RegCvRsqW$,
+$\mathrm{RMSE} = \RegCvRmse$\,W, $\mathrm{MAE} = \RegCvMae$\,W sau hiệu chỉnh Duan
+$\hat{\phi} = \RegSmearing$~\cite{duan1983}). Toàn bộ sáu điều kiện áp dụng ở
+Mục~\ref{sec:regression} đều được kiểm tra: dạng log--log bảo đảm tuyến tính, đồ thị Q--Q
+phần dư bám chuẩn vùng trung tâm, mọi $\mathrm{VIF} \le \RegMaxVif < 5$, sai số chuẩn cụm
+CR1 (\RegClusters{} cụm) khắc phục phương sai thay đổi và phụ thuộc nội cụm, đồng thời kết
+quả ổn định khi loại thử \RegCookCount{} điểm Cook $D > 4/n$ ($R^2 = \RegCookRsq$).
+
+\textbf{Ý nghĩa thực tế.} Khi thiết kế tản nhiệt hoặc chọn bộ nguồn (PSU) cho hệ thống dùng
+GPU rời, quyết định công suất cần đặt trọng tâm vào phân khúc khung máy (Desktop/Laptop),
+băng thông bộ nhớ và thế hệ tiến trình thay vì dựa vào tên hãng sản xuất hay dung lượng VRAM
+đơn lẻ. Phần lớn GPU rời trong dữ liệu (\DescAboveAuxPct{}\%) vượt ngưỡng $75$\,W của khe
+PCIe~x16~\cite{pcisig}; khi dùng mô hình để ước lượng sơ bộ xem một cấu hình Desktop có cần
+đầu cấp nguồn phụ hay không (như minh họa ở Bảng~\ref{tab:reg-forecast}), cần đọc kèm khoảng
+tin cậy thay vì chỉ dựa vào dự báo điểm ở các cấu hình sát ngưỡng $75$\,W vì sai số tuyệt
+đối trung bình ngoài mẫu còn khoảng $\RegCvMae$\,W.
+
+\subsection{Hạn chế và hướng phát triển tiếp theo}
+\label{sec:limitations-future}
+
+Từ bản chất dữ liệu và thiết kế phân tích ở Mục~\ref{sec:design-limits}, kết luận trên có
+sáu hạn chế chính:
+\begin{enumerate}\tightlist
+  \item \textbf{Chỉ phản ánh mối liên hệ, không phải nhân quả:} Dữ liệu ghi nhận thông số sản
+    phẩm thương mại (quan sát, không thí nghiệm can thiệp), nên các hệ số chỉ cho biết mức
+    gắn kết thống kê khi giữ biến khác cố định.
+  \item \textbf{Sai lệch do bỏ sót biến kỹ thuật:} Xung nhịp lõi (\texttt{Core\_Speed})
+    khuyết \PreCoreMissingInFinalPct{}\% và tương quan chặt với tiến trình
+    ($r = \PreCoreProcessCorr$) nên bị loại khỏi mô hình chính (Mục~\ref{sec:missing}); dữ
+    liệu cũng thiếu diện tích đế chip và số nhân xử lý, khiến một phần tác động của chúng có
+    thể dồn vào băng thông và tiến trình.
+  \item \textbf{Dữ liệu khuyết không hoàn toàn ngẫu nhiên:} Bỏ \PreRowsIncomplete{} dòng
+    thiếu biến bắt buộc làm mất nhiều hơn card đời cũ (năm TB \PreMissingMeanYear{} vs
+    \PreObservedMeanYear{}, $p$~\PreMissingYearP{}) và card AMD (\PreMissingAmdPct{}\% vs
+    \PreObservedAmdPct{}\%), nên kết luận đại diện chủ yếu cho GPU rời từ $2006$ trở đi.
+  \item \textbf{Cụm kiến trúc và mất cân bằng mẫu:} Sai số chuẩn cụm CR1 đã xử lý phụ thuộc
+    nội cụm trong mô hình chính, nhưng tại các bước sàng lọc độc lập thì $p$-value cổ điển
+    vẫn lạc quan; ngoài ra laptop chỉ chiếm \DescLaptopPctAll{}\% mẫu và nhóm ATI chỉ đại diện
+    cho dòng RX~400 (\DescAtiYearMax{}).
+  \item \textbf{Sàng lọc và ước lượng trên cùng một bộ dữ liệu:} Sàng lọc biến ứng viên và
+    ước lượng trên cùng $n = \RegN{}$ quan sát làm $p$-value mô hình cuối lạc quan hơn thực
+    tế~\cite{harrell2015}; ngưỡng $\alpha = \RegAlpha$ và kiểm định chéo theo cụm chỉ bù được
+    một phần.
+  \item \textbf{Giới hạn thời gian và thang đo quy đổi:} Dữ liệu dừng ở năm
+    \PreReleaseYearMax{}, \texttt{Max\_Power} thường làm tròn theo bậc nguồn (trần
+    $375$\,W của khe PCIe + $2 \times 8$ chân) và phép đổi về Watt dùng chung hệ số Duan,
+    nên không được ngoại suy sang GPU phát hành sau năm \PreReleaseYearMax{}.
+\end{enumerate}
+
+Để khắc phục các hạn chế trên, hướng tiếp theo gồm ba bước: (1)~thu thập dữ liệu GPU rời
+giai đoạn $2018$--$2025$ (chuẩn nhớ GDDR6/GDDR6X/HBM và đầu nguồn 12VHPWR) để kiểm chứng
+ngoài mẫu theo thời gian và độ dốc tiến trình dưới $10$\,nm; (2)~bổ sung xung nhịp lõi chuẩn
+hóa, diện tích đế và số nhân xử lý để tách riêng tác động từng thông số; và (3)~thử nghiệm mô
+hình hiệu ứng hỗn hợp theo cụm kiến trúc hoặc mô hình phi tuyến khi dự báo trên thang Watt.

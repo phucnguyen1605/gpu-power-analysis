@@ -12,4 +12,6 @@ PY="../.venv/bin/python"
 "$PY" scripts/report_descriptive.py
 "$PY" scripts/report_two_sample.py
 "$PY" scripts/report_anova_one_way.py
+"$PY" scripts/report_anova_two_way.py
+"$PY" scripts/report_regression.py
 "$PY" -m pytest -q tests

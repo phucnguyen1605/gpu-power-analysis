@@ -35,6 +35,7 @@
 \usepackage{graphicx}
 \usepackage[table]{xcolor}
 \definecolor{TableHead}{HTML}{E8EDF2}
+\definecolor{CoverBlue}{RGB}{0,72,150}
 \usepackage{array,tabularx,longtable,booktabs}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
@@ -87,7 +88,8 @@
 \input{generated/descriptive_numbers.tex}
 \input{generated/two_sample_numbers.tex}
 \input{generated/anova_one_numbers.tex}
-% Các mục sau sẽ nạp thêm: anova_numbers, anova_two_way_numbers, regression_numbers.
+\input{generated/anova_two_numbers.tex}
+\input{generated/regression_numbers.tex}
 
 % ==================== 5. DAU TRANG VA CHAN TRANG ===================
 \newcommand{\LogoTruong}[1]{%
@@ -185,42 +187,47 @@
 \begin{singlespace}
 \thispagestyle{empty}
 \begin{tikzpicture}[remember picture,overlay]
+  \draw[CoverBlue, line width=1.6pt]
+    ([xshift=16mm,yshift=-16mm]current page.north west)
+    rectangle
+    ([xshift=-16mm,yshift=16mm]current page.south east);
   \node[anchor=north,inner sep=0,align=center]
-    at ([yshift=-46.7mm]current page.north) {%
-      \begin{minipage}{16cm}\centering
-        \fontsize{10}{14}\selectfont
-        \TenDaiHoc\\\TenTruong\\\TenKhoa
+    at ([yshift=-26mm]current page.north) {%
+      \begin{minipage}{172mm}\centering
+        \fontsize{13.5}{18.5}\selectfont\bfseries
+        \TenDaiHoc\\\TenTruong\\[1mm]\TenKhoa
       \end{minipage}};
   \node[anchor=north,inner sep=0]
-    at ([yshift=-77.7mm]current page.north) {\LogoTruong{40mm}};
-  \node[anchor=north west,inner sep=0]
-    at ([xshift=48.2mm,yshift=-141.8mm]current page.north west) {%
-      \begin{minipage}{114mm}
-        {\fontsize{14.4}{17.3}\selectfont\bfseries BÀI TẬP LỚN MÔN \TenMonHoc\par}
-        \vspace{5mm}\hrule height .4pt\vspace{4mm}
-        {\fontsize{14.4}{17.3}\selectfont\bfseries
+    at ([yshift=-56mm]current page.north) {\LogoTruong{40mm}};
+  \node[anchor=north,inner sep=0]
+    at ([yshift=-108mm]current page.north) {%
+      \begin{minipage}{136mm}\centering
+        {\fontsize{14.4}{17.5}\selectfont\bfseries BÀI TẬP LỚN MÔN \TenMonHoc\par}
+        \vspace{5mm}\hrule height .6pt\vspace{4mm}
+        {\fontsize{14.4}{17.5}\selectfont\bfseries
           Đề tài dữ liệu\par}
-        \vspace{4mm}
-        {\fontsize{17.2}{19.3}\selectfont\bfseries Phân tích các yếu tố ảnh hưởng đến công suất tiêu thụ của GPU rời\par}
-        \vspace{1mm}\hrule height .4pt
+        \vspace{3.5mm}
+        {\fontsize{17.2}{21}\selectfont\bfseries \TenDeTai\par}
+        \vspace{5mm}\hrule height .6pt
       \end{minipage}};
-  \node[anchor=north west,inner sep=0]
-    at ([xshift=56mm,yshift=-197.8mm]current page.north west) {%
-      \begin{minipage}{139mm}
-        \fontsize{10}{12.4}\selectfont
+  \node[anchor=north,inner sep=0]
+    at ([yshift=-178mm]current page.north) {%
+      \begin{minipage}{156mm}\centering
+        \fontsize{11}{15}\selectfont
         \begin{tabular}{@{}r@{\hspace{4mm}}l@{}}
-          Giảng viên hướng dẫn: & ThS. Huỳnh Thái Duy Phương\\[4mm]
-          Sinh viên thực hiện:
-	 & Nguyễn Hoàng	Phúc -- 2633036 (Lớp L11, Nhóm 19)\\
-          & Nguyễn Quốc Đạt -- 2510287 (Lớp L11, Nhóm 19)\\
-          & Nguyễn Thái Sơn -- 2510216 (Lớp L11, Nhóm 19)\\
-          & Nguyễn Thanh Lộc -- 2311958 (Lớp L11, Nhóm 19)\\
-          & Văn Đức Hàng -- 2510303 (Lớp L11, Nhóm 19)\\
+          \textbf{Giảng viên hướng dẫn:} & \GiangVien\\[3.5mm]
+          \textbf{Sinh viên thực hiện:}
+            & Nguyễn Hoàng Phúc -- 2633036\\
+            & Nguyễn Quốc Đạt -- 2510287\\
+            & Nguyễn Thái Sơn -- 2510216\\
+            & Nguyễn Thanh Lộc -- 2311958\\
+            & Văn Đức Hàng -- 2510303\\[3.5mm]
+          \multicolumn{2}{c}{\textbf{Lớp L11 -- Nhóm 19}}\\
         \end{tabular}
       \end{minipage}};
-  \node[anchor=north,inner sep=0]
-    at ([yshift=-236.2mm]current page.north) {%
-      \selectfont Thành phố Hồ Chí Minh, tháng 12 năm 2026};
+  \node[anchor=south,inner sep=0]
+    at ([yshift=22mm]current page.south) {%
+      \fontsize{11}{14}\selectfont \DiaDiemNgayThang};
 \end{tikzpicture}
 \null
 \end{singlespace}
@@ -234,16 +241,17 @@
 \end{center}
 \vspace{3mm}
 \begingroup
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.15}
-\noindent\begin{tabularx}{\textwidth}{|c|>{\centering\arraybackslash}p{3.4cm}|c|>{\centering\arraybackslash}X|c|}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\noindent\begin{tabularx}{\textwidth}{|c|>{\centering\arraybackslash}p{3.8cm}|c|>{\raggedright\arraybackslash}X|c|}
   \hline
-  \textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Nhiệm vụ} & \textbf{Mức độ đóng góp}\\\hline
-  1 & Nguyễn Hoàng Phúc & 2633036 & Thực hiện làm sạch dữ liệu \& ANOVA 1 chiều &  \%\\\hline
-  2 & Nguyễn Quốc Đạt & 2510287 & Tìm hiểu cơ sở lý thuyết, kiểm định 2 mẫu \& Tổng hợp báo cáo & [\ldots]\,\%\\\hline
-  3 & Nguyễn Thái Sơn & 2510216 & Thực hiện thống kê mô tả \& Kiểm định 1 mẫu & [\ldots]\,\%\\\hline
-  4 & Nguyễn Thanh Lộc & 2311958 & Tổng quan dữ liệu và ANOVA 2 chiều & [\ldots]\,\%\\\hline
-  5 & Văn Đức Hàng & 2510303 & Tìm hiểu cơ sở lý thuyết, Thực hiện Hồi quy tuyến tính đa biến \& Tổng hợp báo cáo & [\ldots]\,\%\\\hline
+  \rowcolor{TableHead}
+  \textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \centering\arraybackslash\textbf{Nhiệm vụ} & \textbf{Đóng góp}\\\hline
+  1 & Nguyễn Hoàng Phúc & 2633036 & Thực hiện làm sạch dữ liệu \& ANOVA 1 chiều & 100\%\\\hline
+  2 & Nguyễn Quốc Đạt & 2510287 & Tìm hiểu cơ sở lý thuyết, thực hiện Hồi quy tuyến tính đa biến \& Tổng hợp báo cáo & 100\%\\\hline
+  3 & Nguyễn Thái Sơn & 2510216 & Thực hiện thống kê mô tả \& Kiểm định 1 mẫu & 100\%\\\hline
+  4 & Nguyễn Thanh Lộc & 2311958 & Tổng quan dữ liệu \& thực hiện ANOVA 2 chiều & 100\%\\\hline
+  5 & Văn Đức Hàng & 2510303 & Tìm hiểu cơ sở lý thuyết, thực hiện Kiểm định 2 mẫu \& Tổng hợp báo cáo & 100\%\\\hline
 \end{tabularx}
 \endgroup
 
@@ -287,8 +295,39 @@
 \clearpage
 \input{sections/05_conclusion.tex}
 
-% ==================== TAI LIEU THAM KHAO ==========================
+% ==================== NGUON DU LIEU VA NGUON CODE ===================
 \clearpage
+\section{Nguồn dữ liệu và nguồn code}
+\label{sec:sources}
+
+\begin{itemize}\tightlist
+  \item \textbf{Nguồn dữ liệu:} Tệp gốc \texttt{All\_GPUs.csv} (\OvwRowsRaw{} dòng,
+    \OvwColsRaw{} biến, Kaggle \textit{Computer Parts}:
+    \url{https://www.kaggle.com/datasets/iliassekkaf/computerparts}) và bản sạch
+    \texttt{final/data/processed/gpus\_analysis.parquet} (\PreRowsFinal{} GPU,
+    \PreColsFinal{} biến) kèm từ điển \texttt{gpus\_analysis\_dictionary.csv}.
+  \item \textbf{Kho mã nguồn (Python / \LaTeX):}
+    \url{https://github.com/phucnguyen1605/gpu-power-analysis} (thư mục tự chứa
+    \texttt{final/}).
+  \item \textbf{Tổ chức mã nguồn chính trong} \texttt{final/}\textbf{:}
+    {\small
+    \begin{itemize}\tightlist
+      \item \textbf{Tiền xử lý \& kiểm thử:} \texttt{src/gpu\_power\_final/}
+        (\texttt{parsers.py}, \texttt{preprocess.py}, \texttt{paths.py}),
+        \texttt{scripts/01\_preprocess.py}, cùng 65 ca test (\texttt{test\_parsers.py},
+        \texttt{test\_preprocess.py}).
+      \item \textbf{Báo cáo tự động \& tái lập:} 8 script sinh số liệu/hình
+        (\texttt{report\_overview.py}, \texttt{report\_preprocessing.py},
+        \texttt{report\_scope\_check.py}, \texttt{report\_descriptive.py},
+        \texttt{report\_two\_sample.py}, \texttt{report\_anova\_one\_way.py},
+        \texttt{report\_anova\_two\_way.py}, \texttt{report\_regression.py}); chạy lại qua
+        \texttt{./final/run\_all.sh} rồi biên dịch \texttt{Bao\_cao\_BTL.tex} bằng
+        \texttt{xelatex} (2~lượt).
+    \end{itemize}}
+\end{itemize}
+
+% ==================== TAI LIEU THAM KHAO ==========================
+\vspace{2mm}
 \begin{thebibliography}{99}
   \bibitem{pcisig} PCI-SIG, \emph{PCI Express Card Electromechanical Specification},
     phần quy định công suất cấp qua khe x16 (75\,W).
@@ -309,6 +348,14 @@
   \bibitem{vandenbroeck2005} J.~Van den Broeck, S.~Argeseanu Cunningham, R.~Eeckels, and
     K.~Herbst, ``Data cleaning: Detecting, diagnosing, and editing data abnormalities,''
     \emph{PLoS Med.}, vol.~2, no.~10, p.~e267, 2005, doi: 10.1371/journal.pmed.0020267.
+  \bibitem{duan1983} N.~Duan, ``Smearing estimate: A nonparametric retransformation
+    method,'' \emph{J. Amer. Statist. Assoc.}, vol.~78, no.~383, pp.~605--610, 1983,
+    doi: 10.1080/01621459.1983.10478017.
 \end{thebibliography}
+
+% ==================== PHU LUC =====================================
+\clearpage
+\appendix
+\input{sections/06_appendix.tex}
 
 \end{document}

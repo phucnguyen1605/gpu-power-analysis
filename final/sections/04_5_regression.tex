@@ -1,5 +1,215 @@
-% Mục 4.5: hồi quy bội (Q5): kiểm tra điều kiện, độ phù hợp, dự báo. Đang viết.
-\subsection{Mô hình hồi quy bội}
+% =====================================================================
+% Mục 4.5: Mô hình hồi quy bội (Q5): xây dựng, kiểm tra 6a (giả định &
+% thử nghiệm D2/D3/độ nhạy), 6b (độ phù hợp, 5-fold CV, dự báo so 75 W).
+% Số liệu sinh bởi final/scripts/report_regression.py trên 2148 dòng.
+% =====================================================================
+
+\subsection{Mô hình hồi quy tuyến tính bội}
 \label{sec:regression}
 
-\textit{Đang viết (đợt 3).}
+Từ bộ dữ liệu sạch chung gồm $n = \RegN{}$ GPU rời (\RegClusters{} nhãn kiến trúc), các mục
+sàng lọc cho thấy công suất nên mô hình hóa trên thang $\ln P$ (Mục~\ref{sec:descriptive});
+băng thông ($\ln B$), tiến trình ($L$) và dung lượng VRAM ($\ln M$) là các ứng viên định
+lượng có quan hệ tuyến tính phù hợp; phân khúc làm giảm công suất rõ rệt ngay cả khi cố định
+băng thông (Mục~\ref{sec:two-sample}); còn loại bộ nhớ (Mục~\ref{sec:anova-one}) và tương tác
+hãng $\times$ phân khúc (Mục~\ref{sec:anova-two}) là hai hạng tử mở rộng cần kiểm chứng
+trong mô hình đồng thời. Mục này trả lời câu hỏi chính Q5 ở mức ý nghĩa $\alpha = \RegAlpha$
+(khoảng tin cậy $\RegConf\%$).
+
+\subsubsection{Xây dựng mô hình và vòng lặp kiểm chứng ứng viên}
+
+Mô hình chính áp dụng theo kế hoạch ở Mục~\ref{sec:method-plan}:
+\begin{equation}
+  \ln P_i = \beta_0 + \beta_1 \ln B_i + \beta_2 L_i + \beta_3 \ln M_i
+    + \gamma_{\mathrm{AMD}} D_{i,\mathrm{AMD}} + \gamma_{\mathrm{ATI}} D_{i,\mathrm{ATI}}
+    + \delta N_i + \varepsilon_i,
+  \label{eq:final-reg}
+\end{equation}
+với Nvidia là hãng tham chiếu ($D_{i,\mathrm{ATI}} = 1$ tương ứng dòng RX~400 của AMD),
+$N_i = 1$ cho Laptop ($0$ cho Desktop), ước lượng OLS kết hợp sai số chuẩn vững theo cụm
+kiến trúc CR1 ($\mathit{df} = \RegDfTwo$)~\cite{cameron2015}. Theo sơ đồ vòng lặp ở
+Hình~\ref{fig:pipeline}, nhóm chạy thử thêm hai hạng tử được đề xuất từ bước sàng lọc trước
+khi chốt mô hình cuối (Bảng~\ref{tab:reg-checks}):
+\begin{itemize}\tightlist
+  \item \textbf{Thử thêm tương tác hãng $\times$ phân khúc (quyết định D2):} Thêm
+    $D_{i,\mathrm{AMD}} \cdot N_i$ (nhóm ATI không có laptop) cho hệ số $\hat{\theta} =
+    \RegIntCoef$ ($p$~\RegIntP{} $> \RegAlpha$) và $R^2$ chỉ tăng thêm \RegIntDeltaPts{}
+    điểm phần trăm (từ $\RegRsq$ lên $\RegIntRsq$). Khác biệt theo hãng trên laptop thấy ở
+    Mục~\ref{sec:anova-two} chủ yếu do sự chênh lệch cấu hình phần cứng; khi đã kiểm soát
+    băng thông, tiến trình và dung lượng, tương tác không còn ý nghĩa nên bị loại khỏi mô
+    hình chính.
+  \item \textbf{Thử thêm nhóm loại bộ nhớ (quyết định D3):} Thêm các biến giả của
+    \texttt{memory\_type\_group} (tham chiếu GDDR5) làm $R^2$ tăng thêm \RegMemDeltaPts{}
+    điểm phần trăm (lên $\RegMemRsq$; kiểm định Wald cụm cho $p$~\RegMemP{}). Tuy nhiên,
+    nhóm không đưa biến này vào mô hình chính vì ba lý do: (1)~nó làm hệ số phóng đại phương
+    sai của biến chủ lực $\ln B$ tăng vọt vượt ngưỡng đa cộng tuyến lên $\RegMemMaxVif > 5$
+    do trùng thông tin mạnh với băng thông và tiến trình; (2)~mức tăng $R^2$ thực tế nhỏ; và
+    (3)~riêng nhóm GDDR5X chỉ tập trung trên $3$ chip Pascal 2016--2017 nên dễ phản ánh đặc
+    thù của một thế hệ hơn là quy luật chung.
+\end{itemize}
+
+\subsubsection{Điều kiện tồn tại của mô hình}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{figures/regression_diagnostics.pdf}
+  \caption{Bốn đồ thị chẩn đoán phần dư mô hình hồi quy bội: phần dư theo giá trị khớp (trên
+    trái), Q--Q chuẩn (trên phải), Scale-Location (dưới trái) và phần dư theo đòn bẩy kèm
+    ngưỡng Cook $D = 4/n$ (dưới phải).}
+  \label{fig:reg-diag}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \caption{Kiểm chứng mở rộng (D2, D3) và phân tích độ nhạy cho mô hình hồi quy bội.}
+  \label{tab:reg-checks}
+  \begin{tabular}{l r r r r l}
+    \toprule
+    \rowcolor{TableHead}
+    Biến thể / Kiểm tra & $n$ & $R^2$ & $\hat{\beta}_{\ln B}$ & $\hat{\beta}_L$ & Ghi chú \\
+    \midrule
+    \csname @@input\endcsname generated/regression_checks_table.tex
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Hệ số phóng đại phương sai ($\mathrm{VIF}_j$) của mô hình chính.}
+  \label{tab:reg-vif}
+  \begin{tabular}{l r}
+    \toprule
+    \rowcolor{TableHead}
+    Biến giải thích & $\mathrm{VIF}_j$ \\
+    \midrule
+    \csname @@input\endcsname generated/regression_vif_table.tex
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Cả sáu điều kiện áp dụng ở Mục~\ref{sec:assumptions} được kiểm tra trước khi diễn giải kết
+quả:
+\begin{enumerate}\tightlist
+  \item \textbf{Tuyến tính:} Đường làm trơn LOWESS trên đồ thị phần dư theo giá trị khớp
+    (Hình~\ref{fig:reg-diag}, trên trái) bám sát quanh trục $0$, không lộ dạng cong phi
+    tuyến hệ thống. Dạng log--tuyến tính đáp ứng tốt điều kiện tuyến tính.
+  \item \textbf{Phân phối chuẩn của phần dư:} Đồ thị Q--Q (Hình~\ref{fig:reg-diag}, trên
+    phải) cho thấy phần lớn quan sát bám thẳng đường tham chiếu, chỉ lệch nhẹ ở hai đuôi
+    (độ lệch $\RegResidSkew$, độ nhọn thừa $\RegResidKurt$; Shapiro--Wilk tham khảo cho
+    $p$~\RegShapiroP{} vì $n$ lớn). Với $n = \RegN{}$ và \RegClusters{} cụm, suy diễn dựa
+    trên tiệm cận của ước lượng cụm vẫn hợp lệ~\cite{cameron2015}.
+  \item \textbf{Phương sai đồng nhất:} Kiểm định Breusch--Pagan bác bỏ phương sai đều
+    ($\mathit{LM} = \RegBpStat$, $p$~\RegBpP{}), khớp với độ mở nhẹ trên biểu đồ
+    Scale-Location; do đó toàn bộ sai số chuẩn OLS truyền thống bị loại bỏ và thay bằng sai
+    số chuẩn vững.
+  \item \textbf{Độc lập:} Các card dùng chung kiến trúc được gộp thành \RegClusters{} cụm và
+    tính sai số chuẩn cụm CR1, giải quyết phụ thuộc nội cụm khi suy diễn hệ số.
+  \item \textbf{Không đa cộng tuyến:} Mọi biến giải thích trong mô hình chính đều có
+    $\mathrm{VIF} < 5$ (cao nhất ở dung lượng VRAM là $\RegMaxVif$, Bảng~\ref{tab:reg-vif}),
+    nên các hệ số riêng tách biệt ổn định.
+  \item \textbf{Điểm ảnh hưởng và kiểm tra độ nhạy:} Có \RegCookCount{} card
+    (\RegCookPct{}\%) vượt ngưỡng chẩn đoán $D = 4/n$ (Hình~\ref{fig:reg-diag}, dưới phải),
+    nhưng chúng đều là sản phẩm có thật (card cực tiểu hoặc ép xung) nên không bị tự động
+    xóa. Chạy lại mô hình khi tạm bỏ \RegCookCount{} điểm này tăng $R^2$ lên $\RegCookRsq$,
+    còn khi bỏ \RegOldProcCount{} card có tiến trình trên $65$\,nm (câu hỏi đặt từ
+    Mục~\ref{sec:descriptive}) thì hệ số tiến trình vẫn dương và rất mạnh
+    ($\hat{\beta}_L = \RegOldProcLCoef$, $p$~\RegOldProcLP{}; Bảng~\ref{tab:reg-checks}).
+    \emph{Kết luận bước 6a:} mô hình đạt đủ điều kiện để ước lượng và suy diễn đáng tin cậy
+    nhờ dùng sai số chuẩn cụm, kèm lưu ý mức biến động lớn hơn ở các cấu hình cực trị.
+\end{enumerate}
+
+\subsubsection{Độ phù hợp, diễn giải hệ số và dự báo}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \caption{Kết quả ước lượng mô hình hồi quy bội cho $\ln P$ ($n = \RegN{}$, \RegClusters{}
+    cụm kiến trúc, mức ý nghĩa $\alpha = \RegAlpha$). Cột cuối quy đổi tác động phần trăm chính
+    xác lên trung bình hình học có điều kiện của công suất.}
+  \label{tab:reg-coef}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{l r r c r l}
+    \toprule
+    \rowcolor{TableHead}
+    Biến giải thích & Ước lượng $\hat{\beta}$ & SE (Cụm) & KTC $\RegConf\%$ (Cụm) & $p$ (Cụm) & Tác động (\%) \\
+    \midrule
+    \csname @@input\endcsname generated/regression_coef_table.tex
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+Mô hình giải thích được $R^2 = \RegRsq$ biến thiên của $\ln P$ ($R^2_{\mathrm{adj}} =
+\RegAdjRsq$), với kiểm định Wald đồng thời theo cụm kiến trúc cho $F(\RegWaldDfOne;\
+\RegDfTwo) = \RegWaldF$ ($p$~\RegWaldP{} $\le \RegAlpha$). Từ Bảng~\ref{tab:reg-coef}, vai
+trò riêng của từng yếu tố khi giữ cố định các biến còn lại như sau:
+\begin{itemize}\tightlist
+  \item \textbf{Băng thông ($\ln B$):} yếu tố giải thích mạnh nhất ($\hat{\beta}_1 =
+    \RegBetaBw$, $p$~\RegPBw{}); tăng $1\%$ băng thông gắn với công suất tăng khoảng
+    $\RegPctBw\%$. Về vật lý, băng thông cao đi liền bus rộng, nhiều đường truyền dữ liệu và
+    diện tích chip lớn.
+  \item \textbf{Phân khúc (Laptop vs Desktop):} ở cùng thông số kỹ thuật, GPU Laptop có công
+    suất thấp hơn GPU Desktop tới $\RegPctLap\%$ ($\hat{\delta} = \RegBetaLap$,
+    $p$~\RegPLap{}), phản ánh giới hạn tản nhiệt và bộ sạc của khung máy xách tay.
+  \item \textbf{Tiến trình chế tạo ($L$):} cùng mức băng thông và phân khúc, tiến trình
+    lớn hơn $1$\,nm gắn với mức công suất cao hơn $\RegPctProc\%$ ($\hat{\beta}_2 =
+    \RegBetaProc$, $p$~\RegPProc{}), phù hợp nguyên lý chip tiến trình cũ tiêu thụ điện cao
+    hơn cho cùng năng lực truyền tải dữ liệu (lưu ý một phần tác động của xung nhịp bị loại
+    có thể dồn vào hai biến kỹ thuật này, Mục~\ref{sec:missing}).
+  \item \textbf{Dung lượng VRAM ($\ln M$):} hệ số dương ($\hat{\beta}_3 = \RegBetaMem$,
+    $+\RegPctMem\%$ mỗi $+1\%$ VRAM) nhưng cho $p$~\RegPMem{} $> \RegAlpha = 0{,}005$. Khi đã
+    kiểm soát băng thông và phân khúc, dung lượng bộ nhớ \emph{chưa đủ bằng chứng có liên hệ
+    độc lập} ở ngưỡng nghiêm ngặt của mô hình.
+  \item \textbf{Hãng sản xuất:} \textbf{AMD không khác biệt có ý nghĩa} so với Nvidia
+    ($\hat{\gamma}_{\mathrm{AMD}} = \RegBetaAmd$, $p$~\RegPAmd{}). Riêng nhóm mang nhãn
+    \textbf{ATI} thấp hơn Nvidia $\RegPctAti\%$ ($\hat{\gamma}_{\mathrm{ATI}} = \RegBetaAti$,
+    $p$~\RegPAti{}); như đã phân tích ở Mục~\ref{sec:data-source}, đây là đặc thù của đúng
+    dòng Radeon RX~400 kiến trúc Polaris ($2016$) bị gán nhãn cũ trong dữ liệu gốc chứ không
+    phải chênh lệch thương hiệu tổng quát.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.56\linewidth]{figures/regression_cv.pdf}
+  \caption{Đối chiếu công suất công bố và công suất dự báo ngoài mẫu (W) trên $5$ phần kiểm
+    định chéo tách theo cụm kiến trúc (sau hiệu chỉnh Duan). Đường nét đứng chấm chỉ ngưỡng
+    $75$\,W của khe PCIe~x16.}
+  \label{fig:reg-cv}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{2.2pt}
+  \caption{Ước lượng công suất minh họa cho bốn cấu hình trong mẫu và đối chiếu ngưỡng
+    $75$\,W (áp dụng cho GPU Desktop). Ký hiệu $\hat{P}_{\mathrm{GM}}$ là trung bình hình
+    học có điều kiện và $\hat{P}_{\mathrm{Duan}} = \hat{P}_{\mathrm{GM}} \times \hat{\phi}$
+    ($\hat{\phi} = \RegSmearing$).}
+  \label{tab:reg-forecast}
+  \begin{tabularx}{\linewidth}{>{\hsize=1.18\hsize\raggedright\arraybackslash}X l r r c r >{\hsize=0.82\hsize\raggedright\arraybackslash}X}
+    \toprule
+    \rowcolor{TableHead}
+    Mẫu GPU (\texttt{gpu\_id}) & Phân khúc & Thực (W) & $\hat{P}_{\mathrm{GM}}$ (W) & KTC $\RegConf\%$ (W) & $\hat{P}_{\mathrm{Duan}}$ (W) & Ngưỡng PCIe \\
+    \midrule
+    \csname @@input\endcsname generated/regression_forecast_table.tex
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Khi kiểm định chéo $5$ phần tách theo cụm kiến trúc (nhằm kiểm tra khả năng tổng quát hóa lên
+kiến trúc chip chưa thấy) và quy đổi về thang Watt bằng hệ số Duan smearing $\hat{\phi} =
+\RegSmearing$~\cite{duan1983}, mô hình đạt $R^2_{\mathrm{CV}} = \RegCvRsqW$ với
+$\mathrm{RMSE} = \RegCvRmse$\,W và $\mathrm{MAE} = \RegCvMae$\,W
+(Hình~\ref{fig:reg-cv}). Bảng~\ref{tab:reg-forecast} minh họa cách đọc mô hình gắn với mốc
+$75$\,W từ Q1: mẫu Desktop phổ thông \texttt{\RegFcLowDeskId} dự báo
+$\RegFcLowDeskDuan$\,W ($\le 75$\,W, không đòi hỏi nguồn phụ, khớp mức thực tế
+\RegFcLowDeskActual{}\,W); hai mẫu Desktop trung--cao \texttt{\RegFcMidDeskId} và
+\texttt{\RegFcHighDeskId} dự báo $\RegFcMidDeskDuan$\,W và $\RegFcHighDeskDuan$\,W (vượt
+xa $75$\,W, cần đầu cấp nguồn phụ PSU); còn mẫu Laptop \texttt{\RegFcMidLapId} dự báo sát
+thực tế ($\RegFcMidLapDuan$ vs \RegFcMidLapActual{}\,W, không áp dụng khe PCIe desktop). Vì
+sai số ngoài mẫu còn khoảng $\RegCvMae$\,W (trung bình tuyệt đối) và $\hat{\phi}$ dùng
+chung, các cấu hình Desktop dự báo sát quanh $75$\,W cần kết hợp thêm khoảng tin cậy thay
+vì kết luận cứng nhắc, đồng thời không ngoại suy cho các GPU sau năm 2017.
