@@ -1,98 +1,60 @@
 % =====================================================================
-% Mục 3. Tiền xử lý dữ liệu (bản viết lại, rút gọn)
-% Cần nạp trước: generated/preprocessing_numbers.tex, generated/scope_numbers.tex
-% Chỉ nêu quyết định và lý do; chi tiết kỹ thuật (regex, đẳng thức kiểm chứng)
-% để ở phụ lục. Mọi mục sau dùng đúng bộ dữ liệu của mục này.
+% Mục 3. Tiền xử lý dữ liệu
 % =====================================================================
 
 \section{Tiền xử lý dữ liệu}
 \label{sec:preprocessing}
 
-Mục này đưa tệp gốc về bộ dữ liệu chứa đúng các GPU và các biến mà câu hỏi chính cần.
-Nhóm không sửa tệp gốc, không điền giá trị nhân tạo và không làm sạch thêm ở các mục sau,
-nên mọi phân tích ở Mục~4 chạy trên cùng \PreRowsFinal{} card. Chi tiết kỹ thuật nằm ở phụ
-lục.
+Từ danh sách biến đã phân vai trò, mục này đưa tệp gốc về bộ dữ
+liệu sạch gồm đúng các GPU rời hợp lệ. Nhóm không sửa tệp gốc, không điền giá trị nhân
+tạo và không làm sạch thêm ở các mục sau, nên mọi phân tích ở Mục~4 chạy trên cùng
+\PreRowsFinal{} card (mã xử lý cốt lõi tóm tắt ở Phụ lục cuối báo cáo).
 
-\subsection{Vai trò của các biến được giữ lại}
-\label{sec:variable-roles}
-
-Nhóm giữ \PreColsSelected{} trong \PreColsRaw{} biến gốc, chia theo vai trò ở
-Bảng~\ref{tab:variable-roles}. Chỉ nhóm biến ứng viên (khớp Bảng~\ref{tab:candidates}) đi
-vào mô hình.
-
-\begin{table}[H]
-  \centering
-  \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \renewcommand{\arraystretch}{1.2}
-  \caption{Vai trò của các biến được giữ lại}
-  \label{tab:variable-roles}
-  \begin{tabularx}{\linewidth}{@{}L{0.20\linewidth} L{0.34\linewidth} X@{}}
-    \toprule
-    \rowcolor{TableHead}
-    \textbf{Nhóm} & \textbf{Biến} & \textbf{Dùng để} \\
-    \midrule
-    Biến đầu ra & \texttt{Max\_Power} & Trả lời Q1--Q5. \\
-    Biến giải thích ứng viên
-      & \texttt{Memory\_Bandwidth}, \texttt{Process}, \texttt{Memory},
-        \texttt{Notebook\_GPU} (phân khúc), \texttt{Manufacturer}, \texttt{Memory\_Type}
-      & Sàng lọc ở Mục~\ref{sec:two-sample}--\ref{sec:anova-two} và mô hình ở
-        Mục~\ref{sec:regression}. \\
-    Biến kiểm tra dữ liệu
-      & \texttt{TMUs}, \texttt{ROPs}, \texttt{Texture\_Rate}, \texttt{Boost\_Clock},
-        \texttt{Memory\_Bus}, \texttt{Memory\_Speed}
-      & Phát hiện và sửa lỗi nhập liệu bằng các quan hệ vật lý giữa thông số. Phần lớn thông
-        tin về quy mô chip trong các biến này đã có trong băng thông. \\
-    Biến xác định phạm vi và nhận diện
-      & \texttt{Dedicated}, \texttt{Release\_Date}, \texttt{Name}, \texttt{Architecture}
-      & Lọc GPU rời đã phát hành; năm phát hành chỉ để mô tả phạm vi (được phép thiếu);
-        \texttt{Architecture} dùng làm cụm khi tính sai số chuẩn ở Mục~\ref{sec:regression}. \\
-    Biến tùy chọn & \texttt{Core\_Speed} & Không vào mô hình chính (Mục~\ref{sec:missing}). \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
-\texttt{PSU} và \texttt{Power\_Connector} bị bỏ vì chúng được chọn theo công suất, tức là
-hệ quả của biến đầu ra. \texttt{Pixel\_Rate} và \texttt{Shader} bị bỏ vì trùng thông tin.
-
-\subsection{Chuẩn hóa và sửa lỗi}
+\subsection{Chuẩn hóa và sửa lỗi nhập liệu}
 \label{sec:cleaning}
 
 Phần lớn biến số được lưu dưới dạng chuỗi kèm đơn vị, nên nhóm tách đơn vị và ép kiểu, đổi
 \PreBandwidthInMb{} giá trị băng thông ghi bằng MB/s về GB/s, và đánh dấu \PreCellsMarkedMissing{}
-ô khuyết ẩn (chuỗi rỗng, ``\texttt{-}'', ``\texttt{Unknown Release Date}'').
+ô khuyết ẩn (chuỗi rỗng, ``\texttt{-}'', ``\texttt{Unknown Release Date}''). Các cột
+\texttt{PSU} và \texttt{Power\_Connector} bị loại vì phụ thuộc hậu công suất; \texttt{Pixel\_Rate}
+và \texttt{Shader} bị loại vì trùng thông tin.
 
-Hai loại lỗi được sửa vì có bằng chứng chắc chắn là nhập sai~\cite{vandenbroeck2005}:
+Hai loại lỗi nhập liệu được sửa vì có bằng chứng chắc chắn từ quan hệ vật lý~\cite{vandenbroeck2005}:
 \begin{itemize}\tightlist
   \item \PreRopsMultiplier{} dòng ghi \texttt{ROPs} dạng ``$a$~(x$N$)'' có \texttt{TMUs} và
-    \texttt{Memory\_Bus} bị chia cho $N$. Sau khi nhân lại, số dòng vi phạm quan hệ giữa tốc độ
-    texture, số TMU và xung nhịp giảm từ \PreTextureMismatchBefore{} xuống
-    \PreTextureMismatchAfter{}.
-  \item Một card ghi công suất $1$\,W, trong khi \PreInvalidPowerSiblings{} card khác dùng cùng chip
-    đều ghi \PreInvalidPowerSiblingWatts{}\,W. Giá trị này được đổi thành khuyết thay vì gán
-    \PreInvalidPowerSiblingWatts{}\,W, để không tự tạo dữ liệu.
+    \texttt{Memory\_Bus} bị chia cho $N$. Trong \PreRopsMultiplier{} dòng đó, $274$ dòng có
+    đủ giá trị xung nhịp để kiểm chứng đẳng thức tốc độ texture ($31$ dòng còn lại khuyết
+    xung nhịp); sau khi nhân lại $N$, toàn bộ \PreTextureMismatchBefore{} xung đột vật lý
+    đều giảm về \PreTextureMismatchAfter{}.
+  \item Một card ghi công suất $1$\,W, trong khi \PreInvalidPowerSiblings{} card khác dùng cùng
+    chip đều ghi \PreInvalidPowerSiblingWatts{}\,W. Giá trị này được gán thành khuyết thay
+    vì tự điền \PreInvalidPowerSiblingWatts{}\,W để giữ nguyên tắc không tạo dữ liệu.
 \end{itemize}
 
 Giá trị cực trị không có bằng chứng sai thì được giữ, như \PreLowPowerLaptopCards{} card
-laptop dưới $10$\,W hay các card ép xung ghi $375$\,W; Mục~\ref{sec:regression} kiểm tra xem chúng có chi phối
-mô hình không (khoảng cách Cook).
+laptop dưới $10$\,W hay các card ép xung ghi $375$\,W; phần hồi quy bội sẽ kiểm tra
+độ nhạy của mô hình trước các điểm cực trị này qua khoảng cách Cook.
 
-\subsection{Phạm vi phân tích}
+\subsection{Phạm vi lọc quan sát và xử lý dữ liệu khuyết}
 \label{sec:scope}
+\label{sec:missing}
+
+Bảng~\ref{tab:rows} tóm tắt quá trình lọc từ \PreRowsRaw{} dòng ban đầu xuống còn
+\PreRowsFinal{} quan sát hợp lệ.
 
 \begin{table}[H]
   \centering
   \footnotesize
   \setlength{\tabcolsep}{4pt}
   \renewcommand{\arraystretch}{1.2}
-  \caption{Số dòng sau từng bước lọc}
+  \caption{Số lượng quan sát sau từng bước lọc}
   \label{tab:rows}
   \begin{tabularx}{\linewidth}{@{}L{0.30\linewidth} r r X@{}}
     \toprule
     \rowcolor{TableHead}
-    \textbf{Bước} & \textbf{Loại} & \textbf{Còn lại} & \textbf{Lý do} \\
+    \textbf{Bước lọc} & \textbf{Loại} & \textbf{Còn lại} & \textbf{Lý do} \\
     \midrule
-    Tệp gốc & & \PreRowsRaw{} & \\
+    Tệp dữ liệu gốc ban đầu & $0$ & \PreRowsRaw{} & Toàn bộ quan sát đọc từ \texttt{All\_GPUs.csv}. \\
     Bỏ GPU tích hợp hoặc không rõ loại
       & \the\numexpr\PreIntegrated+\PreUnknownDedicated\relax{} & \PreRowsDedicated{}
       & GPU tích hợp dùng chung nguồn và tản nhiệt với CPU, công suất mang nghĩa khác. \\
@@ -102,46 +64,47 @@ mô hình không (khoảng cách Cook).
     Bỏ card chưa phát hành & \PreUnreleasedRemoved{} & \PreRowsReleased{}
       & Thông số chưa phải bản thương mại cuối cùng. \\
     Bỏ dòng thiếu biến bắt buộc & \PreRowsIncomplete{} & \PreRowsFinal{}
-      & Không điền giá trị nhân tạo (Mục~\ref{sec:missing}). \\
+      & Giữ đúng quan sát đầy đủ, không điền giá trị nhân tạo. \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-Bộ cuối gồm \PreRowsFinal{} GPU rời một chip (\PreDesktop{} desktop, \PreLaptop{} laptop)
-mang nhãn Nvidia, AMD và ATI (nhãn ATI giữ như dữ liệu gốc, thật ra là dòng RX~400 của
-AMD, Mục~\ref{sec:data-source}), phát hành \PreReleaseYearMin{}--\PreReleaseYearMax{}. Nhiều card dùng
-chung chip nên không hoàn toàn độc lập; Mục~\ref{sec:regression} dùng sai số chuẩn theo cụm kiến trúc.
+Bộ dữ liệu cuối gồm \PreRowsFinal{} GPU rời một chip (\PreDesktop{} desktop, \PreLaptop{}
+laptop), phát hành \PreReleaseYearMin{}--\PreReleaseYearMax{}, còn lại ba nhãn hãng
+Nvidia, AMD và ATI (vì \PreIntelCards{} card Intel rời còn lại đều thiếu biến bắt buộc).
+Riêng nhãn \texttt{ATI} cần đọc thận trọng: toàn bộ \DescNATI{} card mang nhãn này đều là
+dòng Radeon RX~400 (RX~460/470/480) đời Polaris của AMD (\DescAtiChips{} chip, phát hành năm
+\DescAtiYearMax{}) bị nguồn dữ liệu ghi theo tên cũ; nhóm giữ nguyên nhãn gốc và hiểu
+``ATI'' trong báo cáo là dòng RX~400 này. Do nhiều card dùng chung chip nên không hoàn toàn
+độc lập; mô hình hồi quy xử lý bằng sai số chuẩn theo cụm kiến trúc.
 
-\subsection{Dữ liệu khuyết và phạm vi đại diện}
-\label{sec:missing}
+\textbf{Phân tích dữ liệu khuyết và kiểm tra độ nhạy:} Quy trình lọc loại
+\PreRowsIncomplete{} dòng (\PreRowsIncompletePct{}\%) thiếu biến bắt buộc, gồm
+\PrePowerMissing{} dòng thiếu \texttt{Max\_Power}. Nhóm không điền trung vị vì thử nghiệm
+cho thấy điền trung vị làm \PrePowerAtMedianImputed{}\% card trùng một giá trị và kéo độ
+lệch chuẩn giảm giả tạo từ \PrePowerSdDropped{} xuống \PrePowerSdImputed{}\,W~\cite{donders2006}.
+Ngược lại, các biến kiểm tra vật lý và năm phát hành không bị bắt buộc nên giữ lại được
+\ScopeKept{} card (gồm \ScopeNoTmus{} card thiếu \texttt{TMUs} phần lớn là laptop đời cũ và
+\ScopeNoYear{} card khuyết năm).
 
-Một dòng được giữ khi có đủ các biến mà phân tích dùng. Cách này loại
-\PreRowsIncomplete{} dòng (\PreRowsIncompletePct{}\%), trong đó \PrePowerMissing{} dòng thiếu
-\texttt{Max\_Power} (con số \OvwPowerMissing{} ở Mục~\ref{sec:data-source} tính trên cả tệp gốc). Nhóm không điền trung vị: thử điền thì \PrePowerAtMedianImputed{}\% card
-có cùng một giá trị và độ lệch chuẩn giảm giả tạo từ \PrePowerSdDropped{} xuống
-\PrePowerSdImputed{}\,W~\cite{donders2006}. Biến kiểm tra và năm phát hành không bị bắt
-buộc, nên \ScopeKept{} card thiếu chúng vẫn được giữ: \ScopeNoTmus{} card thiếu
-\texttt{TMUs}, toàn bộ là Nvidia và \ScopeNoTmusLaptop{} trong số đó là laptop đời cũ, cùng
-\ScopeNoYear{} card không ghi năm. Nếu bắt buộc cả các biến này, mẫu sẽ mất đúng nhóm laptop
-đời cũ vốn đã ít.
-
-Bỏ dòng khuyết chỉ không gây sai lệch nếu chỗ khuyết ngẫu nhiên, mà ở đây thì không hẳn.
-Card thiếu công suất cũ hơn rõ rệt (năm trung bình \PreMissingMeanYear{}
-so với \PreObservedMeanYear{}, $z = \PreMissingYearZ$, $p$~\PreMissingYearP{}) và có tỉ lệ
-AMD cao hơn (\PreMissingAmdPct{}\% so với \PreObservedAmdPct{}\%). Hệ quả cụ thể:
+Kiểm tra nhạy cảm cho thấy dữ liệu khuyết không hoàn toàn ngẫu nhiên: card thiếu công suất
+cũ hơn rõ rệt (năm trung bình \PreMissingMeanYear{} so với \PreObservedMeanYear{},
+$z = \PreMissingYearZ$, $p$~\PreMissingYearP{}) và có tỉ lệ AMD cao hơn
+(\PreMissingAmdPct{}\% so với \PreObservedAmdPct{}\%). Hệ quả cụ thể:
 \begin{itemize}\tightlist
   \item Công suất trung bình của bộ cuối (\PreFinalPowerMean{}\,W) cao hơn một chút so với
     \PreRowsWithPower{} card có ghi công suất (\PreAllPowerMean{}\,W).
   \item Chênh lệch Nvidia trừ AMD và tỉ lệ desktop cần nguồn phụ gần như giữ nguyên
-    ($\PreNvidiaMinusAmdAll$ so với $\PreNvidiaMinusAmdFinal$\,W; \PreAllDesktopAuxPct{}\% so
-    với \PreFinalDesktopAuxPct{}\%), nên so sánh theo hãng và phân khúc ít bị ảnh hưởng.
-  \item Chỉ còn \PreRowsBeforeTwoThousandSix{} card trước 2006, nên kết luận thực chất đại
-    diện cho giai đoạn 2006--\PreReleaseYearMax{}.
+    (trước lọc $\PreNvidiaMinusAmdAll$\,W so với sau lọc $\PreNvidiaMinusAmdFinal$\,W; tỉ lệ
+    cần nguồn phụ $\PreAllDesktopAuxPct{}\%$ so với $\PreFinalDesktopAuxPct{}\%$), nên so sánh
+    theo hãng và phân khúc ít bị ảnh hưởng.
+  \item Chỉ còn \PreRowsBeforeTwoThousandSix{} card trước 2006, nên kết luận đại diện chủ yếu
+    cho giai đoạn 2006--\PreReleaseYearMax{}.
 \end{itemize}
 
-\texttt{Core\_Speed} khuyết \PreCoreMissingInFinalPct{}\%. Bắt buộc biến này sẽ còn
-\PreRowsIfCoreRequired{} dòng và mẫu lệch về card mạnh (card bị mất trung bình
-\PreCoreMissingPowerMean{}\,W so với \PreCoreKnownPowerMean{}\,W); nó lại tương quan mạnh với
-tiến trình ($r = \PreCoreProcessCorr$) và năm ($r = \PreCoreYearCorr$). Vì vậy nhóm để nó
-ngoài mô hình chính, chấp nhận rằng một phần tác động của xung nhịp sẽ dồn vào tiến trình và
-băng thông khi diễn giải ở Mục~\ref{sec:regression}.
+Biến tùy chọn \texttt{Core\_Speed} khuyết \PreCoreMissingInFinalPct{}\%. Nếu ép đủ biến này,
+cỡ mẫu tụt xuống \PreRowsIfCoreRequired{} dòng và mất thiên lệch nhóm công suất thấp (nhóm
+bị mất trung bình \PreCoreMissingPowerMean{}\,W so với \PreCoreKnownPowerMean{}\,W);
+đồng thời kiểm tra trên bộ hiện tại cho thấy biến này tương quan mạnh với tiến trình
+($r = \PreCoreProcessCorr$) và năm phát hành ($r = \PreCoreYearCorr$). Do đó, nhóm loại
+\texttt{Core\_Speed} khỏi mô hình chính và ghi nhận đây là một hạn chế bỏ sót biến ở phần kết luận.

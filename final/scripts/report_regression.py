@@ -98,16 +98,14 @@ def latex_escape(text: str) -> str:
 def p_bound(value: float) -> str:
     """Format a p-value with relation sign for inline prose."""
     if value < 0.001:
-        mant, exp = f"{value:.2e}".split("e")
-        return rf"$= {mant.replace('.', '{,}')} \cdot 10^{{{int(exp)}}}$"
+        return "$< 0{,}001$"
     return f"$= {decimal(value, 4)}$"
 
 
 def p_cell(value: float) -> str:
     """Format a p-value concisely inside a LaTeX table cell."""
     if value < 0.001:
-        mant, exp = f"{value:.2e}".split("e")
-        return rf"${mant.replace('.', '{,}')} \cdot 10^{{{int(exp)}}}$"
+        return "$< 0{,}001$"
     return table_decimal(value, 4)
 
 
@@ -190,7 +188,7 @@ def build_coef_table(fit: ModelFit) -> tuple[str, dict[str, str]]:
         numbers[f"P{k}"] = p_bound(pval)
         if not np.isnan(pct_val):
             digits = 3 if term in {"ln_bw", "ln_memory_gb"} else 1
-            numbers[f"Pct{k}"] = plain_decimal(abs(pct_val), digits)
+            numbers[f"Pct{k}"] = decimal(abs(pct_val), digits)
         rows.append(
             " & ".join(
                 [
@@ -261,10 +259,11 @@ def run_extension_and_sensitivity_checks(
     df_p65 = df.loc[proc_mask].reset_index(drop=True)
     fit_p65 = fit_clustered(df_p65, primary_design(df_p65))
 
+    p_d3_note = "$p < 0{,}001$" if p_d3 < 0.001 else f"$p = {decimal(p_d3, 4)}$"
     rows = [
         " & ".join(
             [
-                r"+ Tương tác AMD $\times$ Laptop (D2)",
+                r"+ Tương tác AMD $\times$ Laptop",
                 str(len(df)),
                 table_decimal(float(fit_d2.ols.rsquared), 4),
                 table_decimal(float(fit_d2.clustered.params[1]), 3),
@@ -275,12 +274,12 @@ def run_extension_and_sensitivity_checks(
         + r" \\",
         " & ".join(
             [
-                r"+ Nhóm loại bộ nhớ (D3)",
+                r"+ Nhóm loại bộ nhớ",
                 str(len(df)),
                 table_decimal(float(fit_d3.ols.rsquared), 4),
                 table_decimal(float(fit_d3.clustered.params[1]), 3),
                 table_decimal(float(fit_d3.clustered.params[2]), 3),
-                rf"{p_cell(p_d3)}; $\mathrm{{VIF}}(\ln B) = {decimal(vif_d3_bw, 2)}$",
+                rf"{p_d3_note}; $\mathrm{{VIF}}(\ln B) = {decimal(vif_d3_bw, 2)}$",
             ]
         )
         + r" \\",
@@ -309,19 +308,19 @@ def run_extension_and_sensitivity_checks(
     ]
     return "\n".join(rows) + "\n", {
         "IntRsq": decimal(float(fit_d2.ols.rsquared), 4),
-        "IntDeltaPts": plain_decimal(
+        "IntDeltaPts": decimal(
             100.0 * (float(fit_d2.ols.rsquared) - float(base.ols.rsquared)), 2
         ),
         "IntCoef": decimal(float(fit_d2.clustered.params[-1]), 3),
         "IntP": p_bound(p_d2),
         "MemRsq": decimal(float(fit_d3.ols.rsquared), 4),
-        "MemDeltaPts": plain_decimal(
+        "MemDeltaPts": decimal(
             100.0 * (float(fit_d3.ols.rsquared) - float(base.ols.rsquared)), 1
         ),
         "MemP": p_bound(p_d3),
         "MemMaxVif": decimal(max_vif_d3, 2),
         "CookCount": str(n_cook),
-        "CookPct": plain_decimal(100.0 * n_cook / len(df), 1),
+        "CookPct": decimal(100.0 * n_cook / len(df), 1),
         "CookRsq": decimal(float(fit_nc.ols.rsquared), 4),
         "OldProcCount": str(n_old_proc),
         "OldProcLCoef": decimal(float(fit_p65.clustered.params[2]), 3),
@@ -358,8 +357,8 @@ def cross_validate_grouped(
         - np.sum((actual - predictions) ** 2) / np.sum((actual - actual.mean()) ** 2)
     )
     return predictions, {
-        "CvRmse": plain_decimal(rmse, 1),
-        "CvMae": plain_decimal(mae, 1),
+        "CvRmse": decimal(rmse, 1),
+        "CvMae": decimal(mae, 1),
         "CvRsqW": decimal(r2_w, 4),
     }
 
@@ -421,7 +420,7 @@ def build_forecast_table(df: pd.DataFrame, fit: ModelFit) -> tuple[str, dict[str
         )
         numbers[f"Fc{lbl}Id"] = str(int(r["gpu_id"]))
         numbers[f"Fc{lbl}Actual"] = plain_decimal(actual, 0)
-        numbers[f"Fc{lbl}Duan"] = plain_decimal(duan, 1)
+        numbers[f"Fc{lbl}Duan"] = decimal(duan, 1)
     return "\n".join(rows) + "\n", numbers
 
 
@@ -534,7 +533,7 @@ def main() -> None:
         "Clusters": str(fit.clusters),
         "DfTwo": str(fit.clusters - 1),
         "Alpha": decimal(ALPHA, 3),
-        "Conf": plain_decimal(100.0 * (1.0 - ALPHA), 1),
+        "Conf": decimal(100.0 * (1.0 - ALPHA), 1),
         "Rsq": decimal(float(fit.ols.rsquared), 4),
         "AdjRsq": decimal(float(fit.ols.rsquared_adj), 4),
         "WaldF": decimal(float(np.asarray(wald_all.fvalue).item()), 1),

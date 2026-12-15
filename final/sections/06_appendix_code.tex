@@ -1,0 +1,57 @@
+% =====================================================================
+% Phụ lục: Mã nguồn xử lý và phân tích cốt lõi (trích từ final/scripts/)
+% =====================================================================
+
+\section*{Phụ lục: Mã nguồn xử lý và phân tích cốt lõi}
+\addcontentsline{toc}{section}{Phụ lục: Mã nguồn xử lý và phân tích cốt lõi}
+\label{sec:appendix-code}
+
+Các đoạn mã dưới đây tóm tắt các bước tính toán cốt lõi bằng Python trong thư mục \texttt{final/scripts/} theo đúng quy trình năm bước của báo cáo (mã nguồn đầy đủ được lưu tại kho lưu trữ GitHub của nhóm).
+
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize, aboveskip=3pt, belowskip=3pt,
+  caption={Tiền xử lý dữ liệu: làm sạch, tách đơn vị, sửa lỗi \texttt{(xN)} và lọc phạm vi (\texttt{01\_preprocess.py})}]
+raw = preprocess.read_raw(RAW_PATH)
+selected = preprocess.select_columns(raw)
+cleaned = preprocess.clean_text(selected)
+parsed = preprocess.parse_columns(cleaned)       # parse units, convert MB/s -> GB/s, fix (xN)
+in_scope = preprocess.filter_rows(parsed)        # keep single-chip released discrete GPUs
+analysis_df = preprocess.derive_variables(in_scope)
+analysis_df.to_parquet(ANALYSIS_PARQUET_PATH, index=False)
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize, aboveskip=3pt, belowskip=3pt,
+  caption={Kiểm định ngưỡng $75$\,W (Q1) và so sánh hai phân khúc Desktop--Laptop (Q2)}]
+power = df["max_power_w"].astype(float)
+stats.ttest_1samp(power, popmean=75.0, alternative="greater")
+stats.wilcoxon(power - 75.0, alternative="greater")
+desktop = df.loc[df["segment"] == "Desktop", "max_power_w"]
+laptop  = df.loc[df["segment"] == "Laptop",  "max_power_w"]
+stats.ttest_ind(desktop, laptop, equal_var=False)             # Welch t-test
+stats.mannwhitneyu(desktop, laptop, alternative="two-sided")  # nonparametric check
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize, aboveskip=3pt, belowskip=3pt,
+  caption={Sàng lọc biến phân loại bằng ANOVA một yếu tố (Q3) và hai yếu tố (Q4) trên $\ln P$}]
+groups = [df.loc[df["memory_type_group"] == g, "ln_power"] for g in MEMORY_GROUPS]
+stats.levene(*groups, center="median")                        # homogeneity of variance
+stats.f_oneway(*groups)                                       # classical one-way ANOVA
+anova_oneway(groups, use_var="unequal")                       # Welch ANOVA check
+stats.kruskal(*groups)                                        # Kruskal-Wallis check
+model_2w = smf.ols("ln_power ~ C(manufacturer, Sum) * C(segment, Sum)", data=df_2w).fit()
+sm.stats.anova_lm(model_2w, typ=3)                            # Type III SS with Sum coding
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize, aboveskip=3pt, belowskip=3pt,
+  caption={Hồi quy bội, kiểm tra điều kiện áp dụng và kiểm định chéo $5$ phần theo cụm (Q5)}]
+ols = sm.OLS(response, design).fit()
+clustered = ols.get_robustcov_results(
+    cov_type="cluster", groups=arch_groups, use_correction=True, df_correction=True, use_t=True
+)
+vif = [variance_inflation_factor(design.to_numpy(), i) for i in range(1, design.shape[1])]
+bp_stat, bp_p, _, _ = het_breuschpagan(ols.resid, design)     # heteroskedasticity test
+shapiro_stat, shapiro_p = stats.shapiro(ols.resid)            # residual normality reference
+for tr, te in GroupKFold(n_splits=5).split(design, response, groups=arch_groups):
+    m = sm.OLS(response.iloc[tr], design.iloc[tr]).fit()
+    smear = float(np.exp(m.resid).mean())                     # Duan smearing factor
+    pred_w = np.exp(m.predict(design.iloc[te])) * smear
+\end{lstlisting}

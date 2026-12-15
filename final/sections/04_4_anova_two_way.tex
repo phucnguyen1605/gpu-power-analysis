@@ -7,8 +7,8 @@
 \subsection{ANOVA hai yếu tố: hãng và phân khúc}
 \label{sec:anova-two}
 
-Mục~\ref{sec:descriptive} cho thấy chênh lệch công suất giữa Nvidia và AMD trông khác nhau khi
-đặt trên thang W hay thang tỉ lệ, còn Mục~\ref{sec:two-sample} xác nhận phân khúc tạo khác
+Phần mô tả cho thấy chênh lệch công suất giữa Nvidia và AMD trông khác nhau khi
+đặt trên thang W hay thang tỉ lệ, còn kiểm định hai mẫu xác nhận phân khúc tạo khác
 biệt rất lớn. Câu hỏi Q4 kiểm tra hai điều: khi xét đồng thời với phân khúc, biến \emph{hãng}
 có gắn với công suất trên thang $\ln P$ không, và khác biệt giữa các hãng có thay đổi giữa
 desktop và laptop không. Câu trả lời quyết định việc giữ biến hãng và có cần thêm số hạng
@@ -16,13 +16,13 @@ tương tác hãng $\times$ phân khúc vào mô hình hồi quy hay không.
 
 \subsubsection{Bài toán và dữ liệu}
 
-Theo kế hoạch ở Mục~\ref{sec:scale}--\ref{sec:method-plan}, phép kiểm định thực hiện trên
+Theo kế hoạch đã đề ra, phép kiểm định thực hiện trên
 thang $\ln P$ để đồng nhất phương sai và khớp thang đo của mô hình hồi quy. Từ
 \AnovaTwoTotalN{} GPU sạch, nhóm \texttt{ATI} có \AnovaTwoAtiN{} card desktop (dòng RX~400
 năm 2016) và không có card laptop nào, nên không tạo đủ $2 \times 2$ ô có lặp. Do đó
 ANOVA hai yếu tố giữ hai hãng Nvidia và AMD ($N = \AnovaTwoN{}$, ô nhỏ nhất AMD--Laptop có
 \AnovaTwoNAMDLaptop{} card; Bảng~\ref{tab:anova-two-cells}), nhưng nhãn ATI vẫn được giữ
-trong mô hình hồi quy ở Mục~\ref{sec:regression}. Do cỡ bốn ô rất lệch nhau, nhóm dùng mô
+trong mô hình hồi quy bội tiếp theo. Do cỡ bốn ô rất lệch nhau, nhóm dùng mô
 hình hai yếu tố có tương tác với tổng bình phương loại~III:
 \[
   \begin{aligned}
@@ -36,9 +36,7 @@ hình hai yếu tố có tương tác với tổng bình phương loại~III:
 \begin{table}[H]
   \centering
   \small
-  \caption{Công suất theo từng tổ hợp hãng và phân khúc trên thang $\ln P$ ($N = \AnovaTwoN{}$).
-    ``Nhãn KT'' là số nhãn kiến trúc; $e^{\text{TB}}$ là trung bình nhân tính bằng W; cột
-    cuối là giá trị $p$ của Shapiro--Wilk trên $\ln P$.}
+  \caption{Công suất trên thang $\ln P$ theo tổ hợp hãng và phân khúc}
   \label{tab:anova-two-cells}
   \begin{tabular}{l r r r r r r}
     \toprule
@@ -48,30 +46,33 @@ hình hai yếu tố có tương tác với tổng bình phương loại~III:
     \csname @@input\endcsname generated/anova_two_cells.tex
     \bottomrule
   \end{tabular}
+  \par\vspace{2pt}
+  {\footnotesize\textit{Ghi chú:} $N = \AnovaTwoN{}$; ``Nhãn KT'' là số nhãn kiến trúc; $e^{\text{TB}}$ là trung bình nhân tính bằng W; cột cuối là $p$-value Shapiro--Wilk trên $\ln P$.}
 \end{table}
 
 \subsubsection{Kiểm tra điều kiện}
 
-\textbf{Độc lập.} \AnovaTwoN{} card thuộc \AnovaTwoChips{} nhãn kiến trúc, nên các card dùng
+\textbf{(i)~Tính độc lập.} \AnovaTwoN{} card thuộc \AnovaTwoChips{} nhãn kiến trúc, nên các card dùng
 chung chip không hoàn toàn độc lập và $p$-value cổ điển bị lạc quan. Ở bước sàng lọc, nhóm
 nêu rõ hạn chế này và đối chiếu thêm bằng sai số chuẩn theo cụm kiến trúc.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.42\linewidth]{figures/anova_two_residual_qq.pdf}
-  \caption{Đồ thị Q--Q phần dư của mô hình ANOVA hai yếu tố trên thang $\ln P$; đường đỏ là
-    đường tham chiếu phân phối chuẩn.}
+  \caption{Đồ thị Q--Q phần dư của mô hình ANOVA hai yếu tố trên thang $\ln P$}
   \label{fig:anova-two-qq}
+  \par\vspace{2pt}
+  {\footnotesize\textit{Ghi chú:} Đường đỏ biểu diễn đường tham chiếu của phân phối chuẩn.}
 \end{figure}
 
-\textbf{Phân phối chuẩn.} Trên đồ thị Q--Q (Hình~\ref{fig:anova-two-qq}), phần dư bám sát
+\textbf{(ii)~Phân phối chuẩn.} Trên đồ thị Q--Q (Hình~\ref{fig:anova-two-qq}), phần dư bám sát
 đường chuẩn ở vùng trung tâm và lệch nhẹ về đuôi trái do nhóm laptop công suất thấp (hệ số
 bất đối xứng $\AnovaTwoResidSkew$, độ nhọn thừa $\AnovaTwoResidKurt$; Shapiro--Wilk
 $p$~\AnovaTwoShapiroP{} chỉ tham khảo vì $N$ lớn). Ô nhỏ nhất vẫn có \AnovaTwoNAMDLaptop{}
 card ($\gg 30$), nên thống kê $F$ bền với độ lệch vừa phải theo định lý giới hạn trung
 tâm~\cite{lumley2002}.
 
-\textbf{Phương sai đều.} Biến đổi logarit thu hẹp tỉ số độ lệch chuẩn giữa bốn ô từ
+\textbf{(iii)~Tính đồng nhất phương sai.} Biến đổi logarit thu hẹp tỉ số độ lệch chuẩn giữa bốn ô từ
 $\AnovaTwoRawSdRatio$ trên thang W xuống còn $\AnovaTwoSdRatio < 2$ (Levene trên $\ln P$
 cho $W = \AnovaTwoLeveneW$, $p$~\AnovaTwoLeveneP{}, vẫn nhạy do cỡ mẫu lớn;
 Bảng~\ref{tab:anova-two-cells}). Dù chênh lệch ĐLC đã nhỏ, nhóm vẫn đối chiếu hậu kiểm bằng
@@ -82,17 +83,16 @@ kiểm định $t$ Welch cho các hiệu ứng đơn để không phụ thuộc 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{figures/anova_two_interaction.pdf}
-  \caption{Phân bố và đường trung bình $\pm 95\%$ KTC theo hãng và phân khúc trên thang
-    $\ln P$ (trái) và thang gốc W đối chiếu (phải).}
+  \caption{Phân bố và đường trung bình công suất theo hãng và phân khúc}
   \label{fig:anova-two-interaction}
+  \par\vspace{2pt}
+  {\footnotesize\textit{Ghi chú:} Các đường nối kèm khoảng tin cậy $95\%$ trên thang $\ln P$ (trái) và thang gốc W đối chiếu (phải).}
 \end{figure}
 
 \begin{table}[H]
   \centering
   \small
-  \caption{Kết quả ANOVA hai yếu tố (tổng bình phương loại~III) trên thang $\ln P$
-    ($f_{0{,}05;\,1;\,\AnovaTwoDfErr} = \AnovaTwoFCrit$). Do cỡ ô không cân bằng, tổng các
-    thành phần $SSG + SSB + SSI + SSE$ khác $SST$.}
+  \caption{Kết quả ANOVA hai yếu tố (Type~III SS) trên thang $\ln P$}
   \label{tab:anova-two-table}
   \begin{tabular}{l r r r r r r}
     \toprule
@@ -102,6 +102,8 @@ kiểm định $t$ Welch cho các hiệu ứng đơn để không phụ thuộc 
     \csname @@input\endcsname generated/anova_two_table.tex
     \bottomrule
   \end{tabular}
+  \par\vspace{2pt}
+  {\footnotesize\textit{Ghi chú:} Giá trị tới hạn $f_{0{,}05;\,1;\,\AnovaTwoDfErr} = \AnovaTwoFCrit$. Do cỡ ô không cân bằng, tổng các thành phần $SSG + SSB + SSI + SSE$ khác $SST$.}
 \end{table}
 
 Trên thang $\ln P$ (Bảng~\ref{tab:anova-two-table}), cả ba thành phần đều bác bỏ giả thuyết
@@ -119,8 +121,7 @@ tương tác ($p$~\AnovaTwoRawPInter{}) bị che khuất bởi độ phân tán 
   \centering
   \small
   \setlength{\tabcolsep}{3.5pt}
-  \caption{Hậu kiểm Tukey HSD cho 6 cặp tổ hợp trên thang $\ln P$ ($\alpha = 0{,}05$). Cột
-    ``\%'' đổi hiệu trung bình $d$ thành phần trăm chênh lệch, $100(e^{d} - 1)$.}
+  \caption{Kết quả hậu kiểm Tukey HSD trên thang $\ln P$}
   \label{tab:anova-two-tukey}
   \begin{tabular}{l r c r r}
     \toprule
@@ -130,6 +131,8 @@ tương tác ($p$~\AnovaTwoRawPInter{}) bị che khuất bởi độ phân tán 
     \csname @@input\endcsname generated/anova_two_tukey.tex
     \bottomrule
   \end{tabular}
+  \par\vspace{2pt}
+  {\footnotesize\textit{Ghi chú:} Kiểm định thực hiện tại $\alpha = 0{,}05$; cột ``\%'' đổi hiệu trung bình $d$ thành phần trăm chênh lệch $100(e^{d} - 1)$.}
 \end{table}
 
 Hậu kiểm Tukey HSD (Bảng~\ref{tab:anova-two-tukey}) cho thấy sự khác biệt về hãng chỉ nằm
@@ -139,17 +142,17 @@ $p_{\text{Tukey}}$~\AnovaTwoTukeyDeskP{}, Welch $p$~\AnovaTwoWelchDeskP{}); ngư
 nhóm laptop, Nvidia cao hơn AMD rõ rệt (\AnovaTwoGmNvidiaLaptop{} vs
 \AnovaTwoGmAMDLaptop{}\,W; $p_{\text{Tukey}}$~\AnovaTwoTukeyLapP{}, Welch
 $p$~\AnovaTwoWelchLapP{}), đúng như hai đoạn nối không song song ở
-Hình~\ref{fig:anova-two-interaction} (trái). Điều này phản ánh thực tế rằng trong giai đoạn
-khảo sát, Nvidia hiện diện nhiều hơn ở phân khúc laptop hiệu năng cao và gaming trong khi
-laptop của AMD nghiêng về dòng tầm trung--phổ thông. Tuy nhiên, khi ước lượng lại mô hình
+Hình~\ref{fig:anova-two-interaction} (trái). Một giả thuyết có thể giải thích điều này là
+trong giai đoạn khảo sát, Nvidia có tỉ trọng dòng laptop hiệu năng cao và gaming lớn hơn trong
+khi laptop của AMD nghiêng về dòng tầm trung--phổ thông. Tuy nhiên, khi ước lượng lại mô hình
 $2 \times 2$ trên $\ln P$ với sai số chuẩn theo cụm kiến trúc, cả hiệu ứng chính của hãng
 ($p$~\AnovaTwoClusterMakerP{}) lẫn tương tác ($p$~\AnovaTwoClusterInterP{}) đều mất ý
 nghĩa thống kê, gợi ý tín hiệu tương tác vừa thấy có thể bắt nguồn từ sự phụ thuộc cụm giữa
 các card laptop dùng chung chip.
 
-\textbf{Quyết định cho mô hình.} Biến \emph{hãng} (AMD, ATI so với Nvidia) được giữ trong
+\textbf{Quyết định cho mô hình:} Biến \emph{hãng} (AMD, ATI so với Nvidia) được giữ trong
 mô hình chính như biến phân loại kiểm soát; đồng thời, vì tương tác hãng $\times$ phân khúc
 vượt ngưỡng sàng lọc $0{,}05$ trên mô hình độc lập ($p$~\AnovaTwoPInter{}), nhóm đưa thêm
-số hạng tương tác vào thử ở Mục~\ref{sec:regression} để kiểm tra xem nó có còn ý nghĩa dưới
+số hạng tương tác vào kiểm chứng trong mô hình hồi quy bội để kiểm tra xem nó có còn ý nghĩa dưới
 ngưỡng $0{,}005$ và sai số chuẩn cụm khi đã kiểm soát băng thông, tiến trình và dung lượng
 VRAM hay không.

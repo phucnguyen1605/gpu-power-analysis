@@ -1,7 +1,5 @@
 % =====================================================================
 % Mục 1. Tổng quan đề tài
-% Cần nạp trước: generated/overview_numbers.tex, generated/preprocessing_numbers.tex
-% Mục này đặt MỘT câu hỏi chính; mọi mục sau phải phục vụ câu hỏi này.
 % =====================================================================
 
 \section{Tổng quan đề tài}
@@ -13,41 +11,39 @@
 Khi chọn hoặc thiết kế một card đồ họa (GPU) rời, người ta cần biết card tiêu thụ bao
 nhiêu điện và tỏa bao nhiêu nhiệt. Thông số cho biết điều này là công suất thiết kế tối đa
 (\texttt{Max\_Power}, đơn vị W). Con số này quyết định bộ nguồn (PSU) cần mua, cỡ tản nhiệt
-cần thiết kế, và với laptop là card có lắp vừa khung máy hay không. Khe cắm PCIe~x16 chỉ cấp tối đa $75$\,W~\cite{pcisig}, nên card vượt
-mức này phải có đầu cấp nguồn phụ và thường cần tản nhiệt lớn hơn.
+cần thiết kế, và với laptop là card có lắp vừa khung máy hay không. Khe cắm PCIe~x16 chỉ
+cấp tối đa $75$\,W~\cite{pcisig}, nên card vượt mức này phải có đầu cấp nguồn phụ và thường
+cần tản nhiệt lớn hơn.
 
 Nhóm chọn \texttt{Max\_Power} làm biến đầu ra (biến phụ thuộc). Ngoài ý nghĩa thực tế vừa
 nêu, đây là biến định lượng liên tục đo trên cùng một thang, nên dùng được cho các phương
-pháp so sánh trung bình và hồi quy tuyến tính. Các ứng viên khác thì thiếu dữ liệu: giá phát
-hành (\texttt{Release\_Price}) khuyết \OvwPriceMissingPct{}\%, còn bộ dữ liệu không có điểm
-hiệu năng thực tế (benchmark).
+pháp so sánh trung bình và hồi quy tuyến tính. Tập dữ liệu chỉ ghi nhận thông số cấu hình
+phần cứng, không có chỉ số đo hiệu năng thực tế (benchmark), còn trường giá phát hành
+(\texttt{Release\_Price}) bị khuyết phần lớn giá trị, nên không phù hợp làm biến đầu ra.
 
 \subsection{Câu hỏi nghiên cứu}
 \label{sec:research-question}
 
 Toàn bộ báo cáo trả lời một câu hỏi chính:
 
-\begin{center}
-\fbox{\begin{minipage}{0.9\linewidth}\centering\itshape
+\begin{quote}\centering\bfseries\itshape
   Những đặc điểm kỹ thuật và phân loại nào của GPU rời gắn với mức công suất thiết kế tối
   đa, theo chiều nào và mạnh đến đâu, khi xét đồng thời với nhau?
-\end{minipage}}
-\end{center}
+\end{quote}
 
 Dữ liệu là thông số của các sản phẩm đã bán trên thị trường. Nhóm không thể thay đổi từng
 thông số rồi đo lại công suất, nên báo cáo chỉ kết luận được về mối liên hệ: biến nào giải
-thích được sự khác biệt về công suất. Chữ ``ảnh hưởng'' trong tên đề tài được hiểu theo
+thích được sự khác biệt về công suất. Thuật ngữ ``ảnh hưởng'' trong tên đề tài được hiểu theo
 nghĩa thống kê này.
 
-Câu hỏi chính được tách thành năm câu hỏi con, xếp theo trình tự phân tích
-(Bảng~\ref{tab:sub-questions}).
+Câu hỏi chính trên được nhóm chia thành năm câu hỏi con như Bảng~\ref{tab:sub-questions}:
 
 \begin{table}[H]
   \centering
   \footnotesize
   \setlength{\tabcolsep}{4pt}
   \renewcommand{\arraystretch}{1.2}
-  \caption{Các câu hỏi con và vai trò của chúng đối với câu hỏi chính}
+  \caption{Các câu hỏi con và vai trò đối với câu hỏi chính}
   \label{tab:sub-questions}
   \begin{tabularx}{\linewidth}{@{}c L{0.40\linewidth} X@{}}
     \toprule
@@ -55,127 +51,45 @@ Câu hỏi chính được tách thành năm câu hỏi con, xếp theo trình t
     \textbf{Câu hỏi} & \textbf{Nội dung} & \textbf{Vai trò trong bài toán chính} \\
     \midrule
     Q1 & Công suất GPU rời phân bố ra sao, mức nền so với ngưỡng $75$\,W thế nào?
-       & Hiểu biến đầu ra và chọn thang đo (gốc hay logarit) cho các phân tích sau; trả lời
-         ở Mục~\ref{sec:descriptive}. Mốc $75$\,W được dùng lại khi đọc dự báo ở Q5. \\
-    Q2 & Phân khúc Desktop và Laptop có khác nhau về công suất không?
-       & Sàng lọc biến \emph{phân khúc}. \\
-    Q3 & Các nhóm loại bộ nhớ có khác nhau về công suất không?
-       & Sàng lọc biến \emph{loại bộ nhớ}; xem nó có mang thông tin riêng ngoài phân khúc và
-         các biến kỹ thuật liên tục không. \\
-    Q4 & Hãng sản xuất có gắn với công suất không, và khác biệt giữa các hãng có phụ thuộc
-         phân khúc không? (Chỉ xét Nvidia và AMD, vì nhóm ATI không có GPU laptop.)
-       & Sàng lọc biến \emph{hãng}; quyết định có cần số hạng tương tác hãng $\times$ phân
-         khúc. \\
+       & Hiểu phân bố đầu ra để chọn thang đo phù hợp cho các phân tích sau; dùng mốc $75$\,W
+         làm tham chiếu khi đọc kết quả dự báo ở Q5. \\
+    Q2 & Phân khúc Desktop và Laptop (\texttt{Notebook\_GPU}) có khác nhau về công suất không?
+       & Sàng lọc biến \emph{phân khúc} và định lượng chênh lệch thực tế để quyết định đưa
+         vào mô hình hồi quy ở Q5. \\
+    Q3 & Các nhóm loại bộ nhớ (\texttt{Memory\_Type}) có khác nhau về công suất không?
+       & Sàng lọc biến \emph{loại bộ nhớ}, kiểm tra xem nó có mang thông tin độc lập ngoài
+         phân khúc và các biến kỹ thuật liên tục để quyết định đưa vào mô hình hay không. \\
+    Q4 & Hãng sản xuất (\texttt{Manufacturer}) có gắn với công suất không, và khác biệt giữa
+         các hãng có phụ thuộc phân khúc không?
+       & Sàng lọc biến \emph{hãng} và kiểm tra sự cần thiết của số hạng tương tác hãng $\times$
+         phân khúc (do chiến lược sản phẩm mỗi hãng trên desktop và laptop có thể khác nhau). \\
     Q5 & Khi xét đồng thời băng thông, tiến trình, dung lượng bộ nhớ, hãng và phân khúc,
          biến nào còn giải thích được công suất?
-       & \textbf{Trả lời câu hỏi chính} bằng mô hình hồi quy bội; kiểm tra điều kiện và độ
-         phù hợp của mô hình. \\
+       & Xây dựng mô hình hồi quy bội, kiểm tra điều kiện và độ phù hợp; kết hợp cùng kết quả
+         Q1--Q4 để trả lời đầy đủ câu hỏi chính. \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-Q1 mô tả biến đầu ra. Q2--Q4 là các bước sàng lọc, giúp quyết định biến nào, ở dạng nào,
-được đưa vào mô hình ở Q5, và phần kết luận trả lời câu hỏi chính dựa trên mô hình đó. Q1
-còn cho một mốc để đọc mô hình: với một cấu hình cho trước, công suất dự báo nằm trên hay
-dưới $75$\,W cho biết card có cần nguồn phụ không.
-
-\subsection{Nguồn dữ liệu và đặc điểm sơ bộ}
+\subsection{Các đặc điểm sơ bộ của tập dữ liệu}
 \label{sec:data-source}
 
-Dữ liệu là tệp \texttt{All\_GPUs.csv} trong bộ \textit{Computer Parts (CPUs and GPUs)} công
-bố trên Kaggle ({\small\url{https://www.kaggle.com/datasets/iliassekkaf/computerparts}}),
-tổng hợp từ cơ sở dữ liệu phần cứng Game-Debate và tài liệu kỹ thuật của các hãng. Tệp gốc
-có \OvwRowsRaw{} dòng (mỗi dòng là một mẫu GPU) và \OvwColsRaw{} biến, phát hành trong giai
-đoạn \OvwDateMin{}--\OvwDateMax{}. Sau khi làm sạch, dữ liệu phân tích gồm các card phát hành
-từ \PreReleaseYearMin{} đến \PreReleaseYearMax{}, phần lớn từ 2006 trở đi
-(Mục~\ref{sec:missing}), nên kết luận của báo cáo chỉ áp dụng cho giai đoạn này.
+Dữ liệu là tệp \texttt{All\_GPUs.csv} thuộc bộ \textit{Computer Parts (CPUs and GPUs)} công bố trên
+Kaggle, tổng hợp từ cơ sở dữ liệu phần cứng Game-Debate và tài liệu kỹ thuật của các hãng. Tệp gốc có \OvwRowsRaw{} dòng (mỗi dòng là
+một mẫu GPU) và \OvwColsRaw{} biến, ghi nhận thời gian phát hành từ \OvwDateMin{} đến
+\OvwDateMax{}.
 
-Tệp gồm cả GPU rời (\OvwDedicatedYes{} mẫu) và GPU tích hợp (\OvwDedicatedNo{} mẫu). GPU
-tích hợp dùng chung nguồn và tản nhiệt với CPU, nên \texttt{Max\_Power} của chúng có ý nghĩa
-khác. Đề tài chỉ xét GPU rời, và bước làm sạch phải lọc đúng phạm vi này.
-
-Biến đầu ra khuyết \OvwPowerMissing{} dòng (\OvwPowerMissingPct{}\%). Nếu chỗ khuyết tập trung
-ở một nhóm nào đó, chẳng hạn card đời cũ, thì kết luận chỉ đại diện cho phần dữ liệu còn
-lại. Mục~3 kiểm tra xem chỗ khuyết có phân bố ngẫu nhiên không.
+Về cơ cấu ban đầu, tệp gồm \OvwDedicatedYes{} mẫu GPU rời, \OvwDedicatedNo{} mẫu GPU tích hợp
+(và \OvwDedicatedMissing{} dòng khuyết phân loại). Tỉ lệ mẫu giữa các nhãn hãng chênh lệch
+nhiều: Nvidia chiếm \OvwNvidiaPct{}\%, AMD \OvwAmdPct{}\%, Intel \OvwIntelPct{}\% và ATI
+\OvwAtiPct{}\%.
 
 Dữ liệu số phần lớn được lưu dưới dạng chuỗi: \texttt{pandas} chỉ nhận
 \OvwDefaultNumericCols{} trong \OvwColsRaw{} biến là kiểu số. Các biến còn lại gắn đơn vị
 (``\texttt{141 Watts}'', ``\texttt{55nm}''), lẫn \texttt{MB/sec} với \texttt{GB/sec}, hoặc
 dùng chuỗi ``\texttt{-}'' thay cho ô trống (\texttt{Core\_Speed} khuyết ẩn
-\OvwCoreSpeedMissingPct{}\%). Vì vậy bước làm sạch phải tách đơn vị và nhận diện khuyết ẩn
-trước khi phân tích.
+\OvwCoreSpeedMissingPct{}\%, \texttt{Release\_Price} khuyết \OvwPriceMissingPct{}\%).
 
-Số mẫu giữa các hãng chênh lệch nhiều: Nvidia chiếm \OvwNvidiaPct{}\%, AMD
-\OvwAmdPct{}\%, còn ATI chỉ \OvwAtiPct{}\% và Intel \OvwIntelPct{}\%. Gần như toàn bộ GPU
-Intel là GPU tích hợp nên bị loại khi lọc GPU rời; \PreIntelCards{} card Intel rời còn lại
-đều thiếu biến cần cho phân tích, nên dữ liệu cuối chỉ còn ba nhãn Nvidia, AMD và ATI.
-
-Nhãn ATI cần đọc thận trọng. AMD mua lại ATI năm 2006 và về sau thôi dùng thương hiệu này,
-nhưng toàn bộ \DescNATI{} card mang nhãn ATI trong dữ liệu cuối đều là Radeon RX~460/470/480
-(các card có ghi năm đều phát hành năm \DescAtiYearMax{}), tức một dòng card AMD đời Polaris gồm \DescAtiChips{} chip. Có
-lẽ nguồn dữ liệu gán nhãn theo tên cũ. Nhóm giữ nguyên nhãn như dữ liệu gốc ghi, không tự
-gộp vào AMD, và hiểu ``ATI'' trong báo cáo là dòng RX~400 này. Mọi kết luận về nhóm ATI vì
-thế chỉ nói về dòng sản phẩm đó.
-
-\subsection{Biến giải thích ứng viên}
-\label{sec:candidates}
-
-Nhóm lập danh sách biến giải thích (Bảng~\ref{tab:candidates}) từ hiểu biết về cách GPU
-tiêu thụ điện, trước khi chạy bất kỳ kiểm định nào. Các phân tích ở Mục~4 củng cố hoặc đặt
-nghi vấn cho từng biến, và kết luận về mỗi biến dựa trên mô hình xét đồng thời các biến.
-
-\begin{table}[H]
-  \centering
-  \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \renewcommand{\arraystretch}{1.2}
-  \caption{Biến giải thích ứng viên và lý do chuyên môn}
-  \label{tab:candidates}
-  \begin{tabularx}{\linewidth}{@{}L{0.22\linewidth} L{0.12\linewidth} X@{}}
-    \toprule
-    \rowcolor{TableHead}
-    \textbf{Biến} & \textbf{Loại} & \textbf{Vì sao có thể liên quan đến công suất} \\
-    \midrule
-    Băng thông bộ nhớ (\texttt{Memory\_Bandwidth}, GB/s)
-      & Định lượng
-      & Phản ánh độ rộng bus và tốc độ bộ nhớ, tức quy mô chip và lượng dữ liệu phải di
-        chuyển; card băng thông cao thường là card lớn, tiêu thụ nhiều điện. \\
-    Tiến trình chế tạo (\texttt{Process}, nm)
-      & Định lượng
-      & Tiến trình nhỏ hơn cho phép điện áp thấp hơn trên mỗi transistor; nhưng card đời
-        mới cũng chứa nhiều transistor hơn, nên chiều tác động cần được kiểm tra khi giữ
-        các biến khác cố định. \\
-    Dung lượng bộ nhớ (\texttt{Memory}, GB)
-      & Định lượng
-      & Nhiều chip nhớ hơn thì tiêu thụ thêm; đồng thời là dấu hiệu của phân khúc cao. \\
-    Phân khúc (Desktop / Laptop)
-      & Phân loại
-      & Laptop bị giới hạn bởi pin và khả năng tản nhiệt của khung máy, nên được thiết kế ở
-        mức công suất thấp hơn. \\
-    Hãng (Nvidia, AMD, ATI)
-      & Phân loại
-      & Mỗi hãng có kiến trúc và chiến lược sản phẩm riêng; cần kiểm tra khác biệt còn lại
-        sau khi đã tính đến thông số kỹ thuật. Nhóm ATI là dòng RX~400 của AMD (xem trên). \\
-    Loại bộ nhớ (nhóm DDR/GDDR)
-      & Phân loại
-      & Phản ánh thế hệ công nghệ và cả phân khúc giá (bộ nhớ rẻ cho card phổ thông); có
-        thể trùng thông tin với băng thông và phân khúc, nên vai trò của nó được đánh giá ở
-        bước sàng lọc. \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
-Xung nhịp lõi (\texttt{Core\_Speed}) cũng liên quan đến công suất về mặt kỹ thuật. Tuy
-vậy, biến này khuyết nhiều và trùng thông tin mạnh với tiến trình và năm phát hành. Mục~3
-trình bày lý do loại nó khỏi mô hình chính và hệ quả của việc loại.
-
-Năm phát hành cũng không có trong danh sách, dù card đời mới khác card đời cũ ở gần như mọi
-thông số. Năm tự nó không tiêu thụ điện; nó chỉ đại diện cho các thay đổi công nghệ đi kèm.
-Phần lớn những thay đổi đó đã có trong tiến trình chế tạo và băng thông, hai biến có cơ chế
-vật lý rõ hơn. Đưa thêm năm vào sẽ trùng thông tin với tiến trình và làm hệ số của các biến
-kỹ thuật khó diễn giải.
-
-Các thông số như số đơn vị xử lý texture (\texttt{TMUs}), \texttt{ROPs} hay độ rộng bus bộ
-nhớ cũng phản ánh quy mô chip. Phần lớn thông tin đó đã nằm trong băng thông, nên nhóm không
-đưa chúng vào danh sách ứng viên; Mục~\ref{sec:preprocessing} dùng chúng để kiểm tra và sửa
-lỗi dữ liệu.
+Biến đầu ra \texttt{Max\_Power} bị khuyết \OvwPowerMissing{} dòng (\OvwPowerMissingPct{}\%).
+Do tồn tại các giá trị khuyết và sự pha trộn giữa GPU tích hợp với GPU rời, cơ sở lựa chọn
+biến giải thích và quy trình làm sạch, chuẩn hóa dữ liệu được trình bày lần lượt ở các phần tiếp theo.

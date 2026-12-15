@@ -5,7 +5,7 @@
 % Mục tiêu: chọn thang đo và chỉ ra điều gì cần kiểm định, không liệt kê số liệu.
 % =====================================================================
 
-\section{Phân tích dữ liệu}
+\section{Kết quả và thảo luận}
 \label{sec:analysis}
 
 Mục này đi theo quy trình ở Hình~\ref{fig:pipeline}. Mục~4.1 mô tả biến đầu ra và các biến
@@ -14,28 +14,28 @@ kiểm định. Mục~\ref{sec:two-sample}--\ref{sec:anova-two} sàng lọc từ
 Mục~\ref{sec:regression} đưa các biến vào cùng một mô hình hồi quy, kiểm tra mô hình và trả
 lời Q5.
 
-\subsection{Thống kê mô tả}
+\subsection{Thống kê mô tả và kiểm định một mẫu}
 \label{sec:descriptive}
 
 \begin{table}[H]
   \centering
   \footnotesize
-  \setlength{\tabcolsep}{3.5pt}
+  \setlength{\tabcolsep}{3pt}
   \renewcommand{\arraystretch}{1.2}
-  \caption{Đặc trưng mẫu của biến đầu ra và các biến ứng viên định lượng ($n = \DescN$).
-    TB: trung bình; ĐLC: độ lệch chuẩn; HSBĐX: hệ số bất đối xứng (skewness), tính trên thang
-    gốc và trên thang log.}
+  \caption{Đặc trưng mẫu của biến đầu ra và các biến ứng viên định lượng}
   \label{tab:desc-summary}
-  \begin{tabularx}{\linewidth}{@{}X r r r r r r r r r@{}}
+  \begin{tabularx}{\linewidth}{@{}L{0.31\linewidth} r r r r r r r r r@{}}
     \toprule
     \rowcolor{TableHead}
-    \textbf{Biến} & \textbf{TB} & \textbf{ĐLC} & \textbf{Min} & \textbf{$Q_1$}
-      & \textbf{Trung vị} & \textbf{$Q_3$} & \textbf{Max} & \textbf{HSBĐX}
-      & \textbf{HSBĐX (ln)} \\
+    \textbf{Variable} & \textbf{Mean} & \textbf{SD} & \textbf{Min} & \textbf{$Q_1$}
+      & \textbf{Median} & \textbf{$Q_3$} & \textbf{Max} & \textbf{Skew}
+      & \textbf{Skew (ln)} \\
     \midrule
     \csname @@input\endcsname generated/descriptive_summary_rows.tex
     \bottomrule
   \end{tabularx}
+  \par\vspace{2pt}
+  {\footnotesize\textit{Ghi chú:} Thống kê tính trên $n = \DescN$ quan sát hợp lệ; Skew và Skew (ln) là hệ số bất đối xứng trên thang gốc và thang logarit tự nhiên.}
 \end{table}
 
 \subsubsection{Biến đầu ra và lựa chọn thang đo}
@@ -43,9 +43,10 @@ lời Q5.
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.82\linewidth]{figures/desc_power_distribution.pdf}
-  \caption{Phân phối của $P$ và $\ln P$: histogram (a, b) và đồ thị Q--Q so với phân phối
-    chuẩn (c, d). Đường nét đứt ở (a) là mốc $75$\,W.}
+  \caption{Phân phối của $P$ và $\ln P$ kèm đồ thị Q--Q}
   \label{fig:desc-distribution}
+  \par\vspace{2pt}
+  {\footnotesize\textit{Ghi chú:} Histogram của $P$ (a), $\ln P$ (b) và đồ thị Q--Q so với phân phối chuẩn (c, d); đường nét đứt ở (a) là ngưỡng $75$\,W.}
 \end{figure}
 
 Công suất trải từ \DescPowerMin{} đến \DescPowerMax{}\,W, trung vị \DescPowerMedian{}\,W.
@@ -67,15 +68,18 @@ card là độc lập. Khi tính theo cụm kiến trúc (\DescOneSampleClusters
 $\DescOneSampleWidthRatio$ lần, thành $[\DescOneSampleClusterCiLow;\
 \DescOneSampleClusterCiHigh]$\,W. Kết luận không đổi vì cận dưới vẫn xa mốc $75$\,W, nhưng
 chênh lệch này cho thấy bỏ qua việc nhiều card dùng chung chip sẽ làm kết quả có vẻ chắc
-chắn hơn thực tế. Mục~\ref{sec:regression} xử lý điều này theo cùng cách.
+chắn hơn thực tế. Lưu ý thêm rằng mẫu gộp trên gồm cả GPU laptop vốn không dùng khe PCIe rời
+nên kéo trung bình chung xuống; phần kiểm định hai mẫu tiếp theo sẽ tách riêng tỉ lệ vượt $75$\,W của
+Desktop và Laptop, còn mô hình hồi quy sẽ xử lý cấu trúc cụm theo cùng cách.
 
-Mục~\ref{sec:scale} dự kiến thang log sẽ làm phân phối đối xứng hơn. Dữ liệu không xác nhận
-điều đó: hệ số bất đối xứng đổi từ $\DescPowerSkew$ (lệch phải vừa) trên thang gốc sang
-$\DescLogPowerSkew$ (lệch trái) trên thang log. Lấy log kéo giãn phần công suất thấp, nên
+Theo kế hoạch, nhóm kỳ vọng thang log sẽ giúp phân phối
+đối xứng hơn, tuy nhiên dữ liệu tổng hợp lại chưa thể hiện điều này: hệ số bất đối xứng
+đổi từ $\DescPowerSkew$ (lệch phải vừa) trên thang gốc sang $\DescLogPowerSkew$ (lệch trái)
+trên thang log. Nguyên nhân là phép lấy log kéo giãn phần công suất thấp, biến
 \DescBelowTwenty{} card dưới $20$\,W (\DescBelowTwentyLaptop{} trong số đó là laptop) thành
-một đuôi trái dài (Hình~\ref{fig:desc-distribution}b, d). Phân phối chung của $P$ gộp hai
-nhóm desktop và laptop có mức công suất khác xa nhau, nên không thang đo nào làm nó gần
-chuẩn.
+một đuôi trái dài (Hình~\ref{fig:desc-distribution}b, d). Phân phối chung của $P$ vốn gộp
+hai nhóm desktop và laptop ở hai dải công suất khác nhau nên không thang đo đơn lẻ nào làm
+nó gần chuẩn.
 
 Nhóm vẫn dùng $\ln P$ cho hai bài ANOVA và mô hình hồi quy, vì hai lý do có trong dữ
 liệu. Thứ nhất, độ
@@ -85,18 +89,19 @@ hai giá trị gần bằng nhau ($\DescLogSdDesktop$ và $\DescLogSdLaptop$). A
 cần điều kiện phương sai đều này. Thứ hai, quan hệ với băng thông thẳng hơn: hệ số tương
 quan giữa $\ln P$ và $\ln B$ là $\DescCorrLogPowerLogBandwidth$, so với
 $\DescCorrRawPowerBandwidth$ giữa $P$ và $B$. Điều kiện phân phối chuẩn áp lên phần dư của
-mô hình chứ không áp lên phân phối chung của $P$, nên nó được kiểm tra ở
-Mục~\ref{sec:regression}. Kiểm định một mẫu ở trên và kiểm định hai mẫu
-(Mục~\ref{sec:two-sample}) vẫn làm trên thang gốc như kế hoạch ở Mục~\ref{sec:scale}.
+mô hình chứ không áp lên phân phối chung của $P$, nên giả định này được kiểm tra trực tiếp
+khi xây dựng mô hình hồi quy. Kiểm định một mẫu ở trên và kiểm định hai mẫu tiếp theo vẫn giữ
+thang gốc để đọc thẳng chênh lệch tính bằng W.
 
 \subsubsection{Công suất theo các biến phân loại}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{figures/desc_power_by_group.pdf}
-  \caption{$\ln P$ theo phân khúc (a), hãng (b) và nhóm loại bộ nhớ (c). Đường nét đứt là
-    mốc $\ln 75$.}
+  \caption{Phân bố $\ln P$ theo phân khúc, hãng sản xuất và nhóm loại bộ nhớ}
   \label{fig:desc-groups}
+  \par\vspace{2pt}
+  {\footnotesize\textit{Ghi chú:} So sánh $\ln P$ theo phân khúc (a), hãng (b) và nhóm loại bộ nhớ (c); đường nét đứt biểu diễn mốc $\ln 75$.}
 \end{figure}
 
 Phân khúc tạo ra khác biệt lớn nhất (Hình~\ref{fig:desc-groups}a). Trung vị của desktop là
@@ -111,7 +116,7 @@ desktop, trung vị của Nvidia là \DescMedianDesktopNvidia{}\,W và của AMD
 Tính bằng W, khoảng cách giữa hai hãng ở desktop lớn hơn nhiều so với ở laptop. Tính theo tỉ
 lệ thì ngược lại: trung vị của Nvidia cao hơn AMD khoảng \DescNvidiaOverAmdDesktop\% ở desktop
 nhưng \DescNvidiaOverAmdLaptop\% ở laptop. Hai thang đo cho hai bức tranh khác nhau về tương tác
-hãng $\times$ phân khúc, nên Mục~\ref{sec:anova-two} kiểm định tương tác trên thang log mà mô
+hãng $\times$ phân khúc, nên bài toán ANOVA hai yếu tố sẽ kiểm định tương tác trên thang log mà mô
 hình dùng. Nhóm ATI gồm
 \DescNATI{} card desktop RX~400 của AMD, cùng một đời (\DescAtiYearMax{}), nên nó chỉ đại diện
 cho một dòng sản phẩm.
@@ -123,7 +128,7 @@ GDDR3 (\DescMeanYearGddrThree{}), nhưng công suất thấp hơn. DDR3 là bộ
 khớp với điều đó: \DescLaptopPctDdrThree{}\% card DDR3 là laptop (cả mẫu chỉ có
 \DescLaptopPctAll{}\%), và băng thông trung vị của chúng chỉ \DescMedianBandwidthDdrThree{}\,GB/s,
 so với \DescMedianBandwidthAll{}\,GB/s của cả mẫu. Tức là loại bộ nhớ phản ánh cả phân khúc giá lẫn thế hệ công nghệ, và
-nhiều khả năng trùng thông tin với phân khúc và băng thông. Mục~\ref{sec:anova-one} cần trả lời liệu nó còn
+nhiều khả năng trùng thông tin với phân khúc và băng thông; kiểm định ANOVA một yếu tố sẽ trả lời liệu nó còn
 mang thông tin riêng không.
 
 \subsubsection{Công suất theo các biến định lượng}
@@ -131,9 +136,10 @@ mang thông tin riêng không.
 \begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{figures/desc_power_vs_specs.pdf}
-  \caption{$\ln P$ theo log băng thông (a), tiến trình (b) và log dung lượng bộ nhớ (c);
-    màu theo phân khúc.}
+  \caption{Mối quan hệ giữa $\ln P$ và các biến kỹ thuật định lượng}
   \label{fig:desc-specs}
+  \par\vspace{2pt}
+  {\footnotesize\textit{Ghi chú:} Biểu đồ tán xạ giữa $\ln P$ với log băng thông (a), tiến trình (b) và log dung lượng VRAM (c), phân màu theo phân khúc.}
 \end{figure}
 
 Băng thông là biến có quan hệ rõ nhất với công suất: các điểm xếp gần một đường thẳng trên
@@ -148,8 +154,8 @@ gần như chỉ nhận vài giá trị ($28$ và $40$\,nm chiếm \DescTopTwoPr
 chỉ \DescOverSixtyFiveNm{} card trên $65$\,nm (Hình~\ref{fig:desc-specs}b). Hệ số của tiến trình trong mô hình vì thế dựa nhiều vào
 một nhóm nhỏ card đời cũ, và cần xem các card này có phải điểm ảnh hưởng lớn không.
 
-Tiến trình tương quan chặt với năm phát hành ($r = \DescCorrProcessYear$), đúng như lý
-do không đưa năm vào mô hình ở Mục~\ref{sec:candidates}. Giữa ba biến định lượng ứng viên,
+Tiến trình tương quan chặt với năm phát hành ($r = \DescCorrProcessYear$), khẳng định lý
+do loại biến năm khỏi mô hình. Giữa ba biến định lượng ứng viên,
 tương quan mạnh nhất là giữa tiến trình và dung lượng ($r = \DescCorrProcessLogMemory$), và hệ số phóng đại phương
 sai tính sơ bộ từ ba biến này lớn nhất là $\DescMaxVifPreview$. Đa cộng tuyến ở mức này chưa
 đáng lo, nhưng VIF sẽ được tính lại trong mô hình đầy đủ.
@@ -158,11 +164,12 @@ sai tính sơ bộ từ ba biến này lớn nhất là $\DescMaxVifPreview$. Đ
 
 Phần mô tả đặt ra ba việc cho bước sàng lọc:
 \begin{enumerate}\tightlist
-  \item Mục~\ref{sec:two-sample}: khác biệt desktop--laptop lớn đến đâu. Nhìn hình thì gần
-    như chắc chắn có khác biệt; điều cần biết là độ lớn và khoảng tin cậy.
-  \item Mục~\ref{sec:anova-one}: trên thang log, loại bộ nhớ có còn thông tin riêng ngoài
-    phân khúc và băng thông không.
-  \item Mục~\ref{sec:anova-two}: trên thang log, tương tác hãng $\times$ phân khúc có ý nghĩa
-    không. Nếu có, nó được thử thêm vào mô hình ở Mục~\ref{sec:regression}, và mô hình mới
-    quyết định có giữ hay không.
+  \item \textbf{Mục~\ref{sec:two-sample} (Phân khúc):} Quan sát biểu đồ cho thấy hai phân
+    khúc khác biệt rõ rệt; câu hỏi đặt ra là khoảng cách giữa Desktop và Laptop lớn đến đâu
+    tính bằng W và phân khúc còn đóng góp riêng ngoài băng thông hay không?
+  \item \textbf{Mục~\ref{sec:anova-one} (Loại bộ nhớ):} Trên thang log, loại bộ nhớ có còn
+    mang thông tin riêng ngoài phân khúc và băng thông không?
+  \item \textbf{Mục~\ref{sec:anova-two} (Hãng $\times$ phân khúc):} Trên thang log, tương
+    tác giữa hãng sản xuất và phân khúc có ý nghĩa thống kê không? Nếu có, số hạng tương
+    tác này sẽ được kiểm chứng tiếp trong mô hình hồi quy ở Mục~\ref{sec:regression}.
 \end{enumerate}

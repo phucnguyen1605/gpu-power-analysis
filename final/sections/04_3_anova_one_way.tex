@@ -7,14 +7,14 @@
 \subsection{ANOVA một yếu tố: loại bộ nhớ}
 \label{sec:anova-one}
 
-Mục~\ref{sec:descriptive} cho thấy công suất tăng dần từ DDR2 đến GDDR5X, nhưng cũng cho thấy
+Phần mô tả trước đó cho thấy công suất tăng dần từ DDR2 đến GDDR5X, nhưng cũng cho thấy
 card DDR3 phần lớn là card rẻ và card laptop. Câu hỏi Q3 có hai phần: các nhóm loại bộ
 nhớ có khác nhau về công suất không, và nếu có thì khác biệt đó còn lại bao nhiêu khi đã biết
 băng thông và phân khúc. Chỉ phần thứ hai quyết định loại bộ nhớ có đáng đưa vào mô hình.
 
 \subsubsection{Bài toán và dữ liệu}
 
-Biến đầu ra là $\ln P$, theo kế hoạch ở Mục~\ref{sec:method-plan}. Phân tích dùng
+Biến đầu ra là $\ln P$ như đã xác định trong kế hoạch phương pháp. Phân tích dùng
 \AnovaOneN{} card thuộc \AnovaOneGroups{} nhóm DDR2, DDR3, GDDR3, GDDR5 và GDDR5X. Nhóm
 ``Other'' (\AnovaOneOtherN{} card) gộp nhiều công nghệ khác nhau như GDDR4 hay HBM, nên trung
 bình của nó không đại diện cho loại bộ nhớ nào và được bỏ ra. Gọi $\mu_k$ là trung bình $\ln P$
@@ -28,18 +28,19 @@ của nhóm $k$:
 \begin{table}[H]
   \centering
   \small
-  \caption{Công suất theo nhóm loại bộ nhớ. TB và ĐLC tính trên $\ln P$; cột ``$e^{\text{TB}}$''
-    đổi trung bình $\ln P$ về W (trung bình nhân); ``Nhãn KT'' là số nhãn kiến trúc khác nhau
-    (một chip đôi khi được ghi bằng hai nhãn, nên số chip thật có thể ít hơn).}
+  \caption{Công suất trên thang $\ln P$ theo nhóm loại bộ nhớ}
   \label{tab:anova-one-groups}
   \begin{tabular}{l r r r r r r}
     \toprule
+    \rowcolor{TableHead}
     Nhóm & Số card & Nhãn KT & TB $\ln P$ & ĐLC $\ln P$ & $e^{\text{TB}}$ (W)
       & Laptop (\%) \\
     \midrule
     \csname @@input\endcsname generated/anova_one_groups.tex
     \bottomrule
   \end{tabular}
+  \par\vspace{2pt}
+  {\footnotesize\textit{Ghi chú:} TB và ĐLC tính trên $\ln P$; cột $e^{\text{TB}}$ đổi trung bình $\ln P$ về W (trung bình nhân); ``Nhãn KT'' là số nhãn kiến trúc khác nhau.}
 \end{table}
 
 Cỡ nhóm chênh nhau nhiều: GDDR5 có \AnovaOneNGddrFive{} card, DDR2 chỉ có \AnovaOneNDdrTwo{}.
@@ -50,30 +51,31 @@ nhóm chỉ có vài sản phẩm, nên không nói lên điều gì về bản 
 
 \subsubsection{Kiểm tra điều kiện}
 
-\textbf{Độc lập.} Các card cùng chip có công suất gần nhau, và \AnovaOneN{} card chỉ thuộc
+\textbf{(i)~Tính độc lập.} Các card cùng chip có công suất gần nhau, và \AnovaOneN{} card chỉ thuộc
 \AnovaOneChips{} nhãn kiến trúc. Điều kiện này không thỏa hoàn toàn, nên $p$-value dưới đây nhỏ hơn
-thực tế. Ở bước sàng lọc, nhóm chấp nhận hạn chế này (Mục~\ref{sec:assumptions}); phép kiểm
+thực tế. Ở bước sàng lọc, nhóm chấp nhận hạn chế này; phép kiểm
 tra cuối của mục dùng sai số chuẩn theo cụm kiến trúc.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.42\linewidth]{figures/anova_one_residual_qq.pdf}
-  \caption{Đồ thị Q--Q của phần dư ANOVA một yếu tố ($\ln P$ trừ trung bình nhóm); đường đỏ là
-    đường tham chiếu của phân phối chuẩn.}
+  \caption{Đồ thị Q--Q phần dư của mô hình ANOVA một yếu tố}
   \label{fig:anova-one-qq}
+  \par\vspace{2pt}
+  {\footnotesize\textit{Ghi chú:} Phần dư là $\ln P$ trừ trung bình nhóm; đường đỏ là đường tham chiếu phân phối chuẩn.}
 \end{figure}
 
-\textbf{Phân phối chuẩn.} Phần dư bám đường tham chiếu ở khoảng giữa và lệch ở đuôi trái
+\textbf{(ii)~Phân phối chuẩn.} Phần dư bám đường tham chiếu ở khoảng giữa và lệch ở đuôi trái
 (Hình~\ref{fig:anova-one-qq}; hệ số bất đối xứng $\AnovaOneResidSkew$, độ nhọn thừa
 $\AnovaOneResidKurt$). Đuôi trái là các card laptop công suất rất thấp đã thấy ở
-Mục~\ref{sec:descriptive}. Mức lệch vừa phải và nhóm nhỏ nhất vẫn có \AnovaOneNDdrTwo{}
-card, nên thống kê $F$ vẫn dùng được~\cite{lumley2002}; Shapiro--Wilk chỉ để tham khảo
-(Mục~\ref{sec:assumptions}), $p$~\AnovaOneShapiroP{}.
+phần trước. Nhóm nhỏ nhất vẫn có \AnovaOneNDdrTwo{} card ($\ge 30$) nên theo
+định lý giới hạn trung tâm~\cite{lumley2002}, thống kê $F$ vẫn bền với mức lệch vừa phải
+này; Shapiro--Wilk ($p$~\AnovaOneShapiroP{}) chỉ để tham khảo.
 
-\textbf{Phương sai đều.} Điều kiện này bị vi phạm rõ: kiểm định Levene cho
+\textbf{(iii)~Tính đồng nhất phương sai.} Điều kiện này bị vi phạm rõ: kiểm định Levene cho
 $W = \AnovaOneLeveneW$ ($p$~\AnovaOneLeveneP{}), và độ lệch chuẩn của $\ln P$ đi từ
 $\AnovaOneSdMin$ (GDDR5X) đến $\AnovaOneSdMax$ (GDDR3), gấp $\AnovaOneSdRatio$ lần. Thang log
-đã làm phương sai giữa desktop và laptop đều hơn (Mục~\ref{sec:descriptive}), nhưng không đủ
+đã làm phương sai giữa desktop và laptop đều hơn, nhưng không đủ
 cho các nhóm bộ nhớ. GDDR3 phân tán nhất vì nó gồm cả card laptop và card desktop của nhiều
 đời, với công suất từ vài W đến hơn 200\,W. Theo kế hoạch, nhóm đối chiếu kết quả bằng Welch
 ANOVA (không cần phương sai đều) và Kruskal--Wallis (không cần phân phối chuẩn). Vì cùng lý do,
@@ -91,23 +93,24 @@ $\ln P$. Ngoài ý nghĩa thống kê, đây là một hiệu ứng lớn.
 \begin{table}[H]
   \centering
   \small
-  \caption{So sánh từng cặp bằng Games--Howell trên $\ln P$. ``Chênh lệch'' là hiệu trung bình
-    $\ln P$ (nhóm trước trừ nhóm sau); cột ``\%'' đổi hiệu đó thành phần trăm chênh lệch công
-    suất, $100(e^{d} - 1)$.}
+  \caption{Kết quả hậu kiểm Games--Howell từng cặp trên $\ln P$}
   \label{tab:anova-one-tukey}
   \begin{tabular}{l r c r r}
     \toprule
+    \rowcolor{TableHead}
     Cặp & Chênh lệch & KTC 95\% & \% & $p$ hiệu chỉnh \\
     \midrule
     \csname @@input\endcsname generated/anova_one_tukey.tex
     \bottomrule
   \end{tabular}
+  \par\vspace{2pt}
+  {\footnotesize\textit{Ghi chú:} ``Chênh lệch'' là hiệu trung bình $\ln P$ (nhóm trước trừ nhóm sau); cột ``\%'' quy đổi thành phần trăm chênh lệch công suất $100(e^{d} - 1)$.}
 \end{table}
 
 Games--Howell tách được \AnovaOnePostSignificant{}/\AnovaOnePostPairs{} cặp
-(Bảng~\ref{tab:anova-one-tukey}); Tukey HSD cho cùng kết luận ở
-\AnovaOneTukeyAgree{}/\AnovaOnePostPairs{} cặp, nên vi phạm phương sai đều không làm đổi kết quả
-so sánh. Cặp duy nhất không khác nhau là \AnovaOnePostNonSigList{}:
+(Bảng~\ref{tab:anova-one-tukey}); Tukey HSD cho cùng kết quả phân biệt ở $9/10$ cặp (đồng
+thuận hoàn toàn trên cả \AnovaOneTukeyAgree{}/\AnovaOnePostPairs{} cặp với Games--Howell),
+nên vi phạm phương sai đều không làm đổi kết quả so sánh. Cặp duy nhất không khác nhau là \AnovaOnePostNonSigList{}:
 trung bình nhân của hai nhóm gần như bằng nhau (\AnovaOneGmeanDdrTwo{} và
 \AnovaOneGmeanDdrThree{}\,W), dù DDR3 ra đời sau. Nếu loại bộ nhớ chỉ đại diện cho thế hệ công
 nghệ thì DDR3 phải nằm giữa DDR2 và GDDR3. Thực tế DDR3 đứng ngang DDR2 vì nó là bộ nhớ của
@@ -115,22 +118,24 @@ card phổ thông: \AnovaOneGmeanDdrThree{}\,W so với \AnovaOneGmeanGddrThree{
 Phần lớn khác biệt giữa các nhóm bộ nhớ có lẽ là khác biệt về phân khúc và quy mô card;
 mục sau kiểm tra điều này.
 
-\subsubsection{Loại bộ nhớ còn thông tin riêng không}
+\subsubsection{Đánh giá đóng góp riêng của loại bộ nhớ}
 
 Để trả lời phần thứ hai của Q3, nhóm thêm loại bộ nhớ vào một mô hình chỉ gồm $\ln B$ và
-phân khúc. $R^2$ tăng từ $\AnovaOneBaseRsq$ lên $\AnovaOneFullRsq$, tức loại bộ nhớ giải thích
+phân khúc (trên $n = \AnovaOneN{}$ card sau khi bỏ $18$ card nhóm ``Other'', nên giá trị
+$R^2$ nền chênh nhẹ so với $\TwoSampleFullRsq$ trên $2\,148$ card ở mục trên). $R^2$ tăng từ
+$\AnovaOneBaseRsq$ lên $\AnovaOneFullRsq$, tức loại bộ nhớ giải thích
 thêm \AnovaOnePartialEtaPct\% phần biến thiên mà băng thông và phân khúc chưa giải thích được
 ($F = \AnovaOneAddedF$, $p$~\AnovaOneAddedP{}). Khi tính sai số chuẩn theo cụm kiến trúc, kiểm định
 đồng thời các hệ số của loại bộ nhớ vẫn cho $p$~\AnovaOneAddedClusterP{}.
 
-Dự đoán ở Mục~\ref{sec:descriptive} chỉ đúng một phần. Một mình loại bộ nhớ giải thích
+Nhận định sơ bộ trước đó chỉ đúng một phần. Một mình loại bộ nhớ giải thích
 \AnovaOneEtaPct\% biến thiên của $\ln P$, nhưng khi đã có băng thông và phân khúc thì nó chỉ làm
 $R^2$ tăng thêm \AnovaOneAddedRsqPoints{} điểm phần trăm. Phần lớn thông tin của nó đúng là trùng
 với hai biến kia; phần còn lại nhỏ nhưng khác 0. Một cách giải thích có thể là cùng một
 mức băng thông, bộ nhớ thế hệ mới đạt được bằng bus hẹp hơn và ít chip nhớ hơn, nên tốn ít điện hơn. Mô hình ở bước này chưa có tiến
 trình và dung lượng bộ nhớ, nên chưa thể tách cách giải thích đó khỏi ảnh hưởng của thế hệ.
 
-Theo nguyên tắc ở Mục~\ref{sec:pipeline}, bước sàng lọc chỉ đề xuất. Loại bộ nhớ được giữ
-làm biến ứng viên và thử thêm vào mô hình đầy đủ ở Mục~\ref{sec:regression}. Mô hình đó mới
-quyết định nó có ở lại hay không, dựa trên mức ý nghĩa $0{,}005$ và phần biến thiên giải thích
-thêm.
+Theo nguyên tắc đã nêu, bước sàng lọc chỉ đề xuất. Loại bộ nhớ được giữ
+làm biến ứng viên để kiểm chứng trong mô hình đầy đủ tiếp theo. Mô hình đó mới
+quyết định nó có ở lại hay không, dựa trên mức ý nghĩa $0{,}005$, phần biến thiên giải thích
+thêm và kiểm tra đa cộng tuyến ($\mathrm{VIF}$).

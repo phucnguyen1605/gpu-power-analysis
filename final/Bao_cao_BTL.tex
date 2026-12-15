@@ -36,7 +36,7 @@
 \usepackage[table]{xcolor}
 \definecolor{TableHead}{HTML}{E8EDF2}
 \definecolor{CoverBlue}{RGB}{0,72,150}
-\usepackage{array,tabularx,longtable,booktabs}
+\usepackage{array,tabularx,longtable,booktabs,hhline}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
@@ -244,9 +244,10 @@
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.25}
 \noindent\begin{tabularx}{\textwidth}{|c|>{\centering\arraybackslash}p{3.8cm}|c|>{\raggedright\arraybackslash}X|c|}
-  \hline
+  \hhline{|-----|}
   \rowcolor{TableHead}
-  \textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \centering\arraybackslash\textbf{Nhiệm vụ} & \textbf{Đóng góp}\\\hline
+  \textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \centering\arraybackslash\textbf{Nhiệm vụ} & \textbf{Đóng góp}\\
+  \hhline{|-----|}
   1 & Nguyễn Hoàng Phúc & 2633036 & Thực hiện làm sạch dữ liệu \& ANOVA 1 chiều & 100\%\\\hline
   2 & Nguyễn Quốc Đạt & 2510287 & Tìm hiểu cơ sở lý thuyết, thực hiện Hồi quy tuyến tính đa biến \& Tổng hợp báo cáo & 100\%\\\hline
   3 & Nguyễn Thái Sơn & 2510216 & Thực hiện thống kê mô tả \& Kiểm định 1 mẫu & 100\%\\\hline
@@ -291,27 +292,26 @@
 \input{sections/04_4_anova_two_way.tex}
 \input{sections/04_5_regression.tex}
 
-% Mục 5: Kết luận (bắt đầu ở trang mới)
-\clearpage
+% Mục 5: Kết luận
+\vspace{4mm}
 \input{sections/05_conclusion.tex}
 
 % ==================== NGUON DU LIEU VA NGUON CODE ===================
-\clearpage
+\vspace{4mm}
 \section{Nguồn dữ liệu và nguồn code}
 \label{sec:sources}
 
 \begin{itemize}\tightlist
-  \item \textbf{Nguồn dữ liệu:} Tệp gốc \texttt{All\_GPUs.csv} (\OvwRowsRaw{} dòng,
-    \OvwColsRaw{} biến, Kaggle \textit{Computer Parts}:
-    \url{https://www.kaggle.com/datasets/iliassekkaf/computerparts}) và bản sạch
-    \texttt{final/data/processed/gpus\_analysis.parquet} (\PreRowsFinal{} GPU,
-    \PreColsFinal{} biến) kèm từ điển \texttt{gpus\_analysis\_dictionary.csv}.
+  \item \textbf{Nguồn dữ liệu:} Tệp \texttt{All\_GPUs.csv} (\OvwRowsRaw{} dòng,
+    \OvwColsRaw{} biến) thuộc bộ dữ liệu \textit{Computer Parts (CPUs and GPUs)} trên Kaggle:
+    \url{https://www.kaggle.com/datasets/iliassekkaf/computerparts}.
   \item \textbf{Kho mã nguồn (Python / \LaTeX):}
     \url{https://github.com/phucnguyen1605/gpu-power-analysis}
 \end{itemize}
 
 % ==================== TAI LIEU THAM KHAO ==========================
 \vspace{2mm}
+{\small\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
 \begin{thebibliography}{99}
   \bibitem{pcisig} PCI-SIG, \emph{PCI Express Card Electromechanical Specification},
     phần quy định công suất cấp qua khe x16 (75\,W).
@@ -336,5 +336,10 @@
     method,'' \emph{J. Amer. Statist. Assoc.}, vol.~78, no.~383, pp.~605--610, 1983,
     doi: 10.1080/01621459.1983.10478017.
 \end{thebibliography}
+}
+
+% ==================== PHU LUC MA NGUON =============================
+\clearpage
+\input{sections/06_appendix_code.tex}
 
 \end{document}

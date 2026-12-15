@@ -1,22 +1,20 @@
 % =====================================================================
-% Mục 2. Cơ sở lý thuyết và kế hoạch phân tích
-% Không chép lại định nghĩa/công thức trong giáo trình. Mục này trả lời:
-% dùng phương pháp gì, cho biến nào, vì sao, cần giả định gì, vi phạm thì làm gì.
+% Mục 2. Cơ sở lý thuyết
 % =====================================================================
 
-\section{Cơ sở lý thuyết và kế hoạch phân tích}
+\section{Cơ sở lý thuyết}
 \label{sec:method}
 
-Với từng câu hỏi con, mục này nêu phương pháp được chọn, lý do chọn cho dữ liệu GPU, điều
-kiện cần kiểm tra và cách xử lý khi điều kiện không thỏa. Định nghĩa và công thức đã có trong
-giáo trình nên không nhắc lại.
+Với từng câu hỏi con, mục này trình bày đối tượng, lý do chọn biến, phương pháp thống kê
+áp dụng cho dữ liệu GPU, điều kiện cần kiểm tra và cách xử lý khi điều kiện không thỏa.
+Định nghĩa và công thức giáo trình không nhắc lại.
 
 \subsection{Quy trình phân tích tổng thể}
 \label{sec:pipeline}
 
-Nhóm giải bài toán theo quy trình ở Hình~\ref{fig:pipeline}: mô tả và làm sạch dữ liệu,
-sàng lọc biến giải thích, xây dựng mô hình hồi quy, kiểm tra mô hình (điều kiện áp dụng và độ
-phù hợp), rồi kết luận.
+Nhóm giải bài toán theo quy trình năm bước nối tiếp ở Hình~\ref{fig:pipeline}: mô tả và
+làm sạch dữ liệu, sàng lọc biến giải thích, xây dựng mô hình hồi quy, kiểm tra mô hình
+(điều kiện áp dụng và độ phù hợp), rồi kết luận.
 
 \begin{figure}[H]
   \centering
@@ -27,7 +25,7 @@ phù hợp), rồi kết luận.
       fill=TableHead!60, text width=2.55cm, minimum height=1.55cm},
     arr/.style={-{Stealth[length=2.2mm]}, semithick}
   ]
-    \node[box] (clean) at (0,0) {\textbf{Mô tả \& làm sạch}\\Mục \ref{sec:preprocessing}, \ref{sec:descriptive}\\(Q1)};
+    \node[box] (clean) at (0,0) {\textbf{Mô tả \& làm sạch}\\Mục \ref{sec:preprocessing}, \ref{sec:descriptive}\\trả lời Q1};
     \node[box] (screen) at (3.25,0) {\textbf{Sàng lọc biến}\\Mục \ref{sec:two-sample}--\ref{sec:anova-two}\\(Q2--Q4)};
     \node[box] (model) at (6.5,0) {\textbf{Xây dựng mô hình}\\Mục \ref{sec:regression}\\(Q5)};
     \node[box] (check) at (9.75,0) {\textbf{Kiểm tra mô hình}\\điều kiện áp dụng\\độ phù hợp};
@@ -37,166 +35,197 @@ phù hợp), rồi kết luận.
     \draw[arr] (model) -- (check);
     \draw[arr] (check) -- (concl);
     \draw[arr, dashed] (check.south) -- ++(0,-0.55) -| node[pos=0.25, below]
-      {\scriptsize vi phạm điều kiện $\Rightarrow$ quay lại sửa mô hình} (model.south);
+      {\scriptsize vi phạm điều kiện $\Rightarrow$ điều chỉnh mô hình} (model.south);
   \end{tikzpicture}%
   }
-  \caption{Quy trình phân tích của đề tài; số mục ghi theo bố cục báo cáo.}
+  \caption{Quy trình phân tích của đề tài.}
   \label{fig:pipeline}
 \end{figure}
 
-Bước sàng lọc chỉ củng cố hoặc đặt nghi vấn cho các biến đã chọn ở
-Mục~\ref{sec:candidates}. Các biến kỹ thuật liên quan lẫn nhau, nên một biến khác biệt rõ
-khi xét riêng vẫn có thể mất ý nghĩa khi xét cùng các biến khác, và ngược lại. Vì vậy nhóm
-không loại hay giữ biến chỉ vì một $p$-value đơn lẻ; kết luận về từng biến dựa trên mô hình
-bội~\cite{harrell2015}.
+\noindent\textit{Ghi chú:} Số mục trên sơ đồ ghi theo bố cục báo cáo; mũi tên nét đứt thể hiện
+vòng lặp quay lại hiệu chỉnh mô hình khi kiểm tra phát hiện vi phạm điều kiện áp dụng.
 
-Mũi tên nét đứt trong sơ đồ cho biết quy trình có thể lặp lại. Nếu bước kiểm tra phát hiện
-điều kiện bị vi phạm (phần dư lệch, phương sai không đều, có điểm ảnh hưởng lớn), nhóm quay
-lại điều chỉnh mô hình và ghi rõ đã điều chỉnh gì.
+Bước sàng lọc chỉ củng cố hoặc đặt nghi vấn cho các biến ứng viên. Do các biến kỹ thuật
+liên quan lẫn nhau, một biến khác biệt rõ khi xét riêng vẫn có thể mất ý nghĩa khi xét đồng
+thời các biến khác, và ngược lại. Vì vậy, nhóm không loại hay giữ biến chỉ vì một
+$p$-value đơn lẻ; kết luận cuối cùng dựa trên mô hình bội~\cite{harrell2015}.
 
-\subsection{Thang đo của biến đầu ra}
+\subsection{Phân tích biến giải thích ứng viên và vai trò biến}
+\label{sec:candidates}
+
+Đề tài chỉ xét GPU rời vì GPU tích hợp dùng chung nguồn và tản nhiệt với CPU nên thông số
+\texttt{Max\_Power} mang bản chất vật lý khác. Trên tập GPU rời, các biến được chọn giữ
+và phân vai trò từ hiểu biết phần cứng trước khi kiểm định (Bảng~\ref{tab:candidates}).
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.18}
+  \caption{Danh sách biến giải thích ứng viên và vai trò kỹ thuật}
+  \label{tab:candidates}
+  \begin{tabularx}{\linewidth}{@{}L{0.26\linewidth} L{0.11\linewidth} X@{}}
+    \toprule
+    \rowcolor{TableHead}
+    \textbf{Biến trong dữ liệu} & \textbf{Loại} & \textbf{Cơ sở kỹ thuật và vai trò dự kiến} \\
+    \midrule
+    \texttt{Max\_Power} (W)
+      & Đầu ra
+      & Công suất thiết kế tối đa; biến phụ thuộc chung cho toàn bộ Q1--Q5. \\
+    \texttt{Memory\_Bandwidth} (GB/s)
+      & Định lượng
+      & Phản ánh độ rộng bus và tốc độ truyền tải dữ liệu; card băng thông lớn thường có
+        quy mô chip lớn và tiêu thụ nhiều điện hơn. \\
+    \texttt{Process} (nm)
+      & Định lượng
+      & Tiến trình nhỏ hơn giảm điện áp trên mỗi transistor, nhưng chip đời mới lại tích hợp
+        nhiều transistor hơn nên cần kiểm tra chiều tác động khi giữ các biến khác cố định. \\
+    \texttt{Memory} (GB)
+      & Định lượng
+      & Dung lượng VRAM càng lớn càng cần nhiều chip nhớ và thường gắn với phân khúc cao. \\
+    \texttt{Notebook\_GPU} (Phân khúc)
+      & Phân loại
+      & Laptop bị giới hạn bởi pin và khả năng tản nhiệt khung máy nên được thiết kế ở mức
+        công suất thấp hơn Desktop; sàng lọc ở Q2 và kiểm soát trong Q5. \\
+    \texttt{Memory\_Type} (Loại bộ nhớ)
+      & Phân loại
+      & Phản ánh thế hệ công nghệ lẫn phân khúc sản phẩm (dễ trùng thông tin với băng thông
+        và phân khúc); sàng lọc ở Q3 để quyết định có mang thông tin riêng hay không. \\
+    \texttt{Manufacturer} (Hãng)
+      & Phân loại
+      & Kiểm tra khác biệt theo kiến trúc và chiến lược sản phẩm giữa các hãng (và tương tác
+        hãng $\times$ phân khúc ở Q4) sau khi đã tính đến thông số kỹ thuật. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Bên cạnh 7 biến trên, bộ dữ liệu giữ thêm ba nhóm cột phục vụ tiền xử lý và kiểm chứng:
+\begin{itemize}\tightlist
+  \item \textbf{Biến kiểm tra vật lý:} \texttt{TMUs}, \texttt{ROPs}, \texttt{Texture\_Rate},
+    \texttt{Boost\_Clock}, \texttt{Memory\_Bus}, \texttt{Memory\_Speed} dùng để phát hiện và
+    sửa lỗi nhập liệu qua các đẳng thức phần cứng trong bước tiền xử lý; phần lớn thông
+    tin quy mô chip đã phản ánh qua băng thông.
+  \item \textbf{Biến phạm vi và cụm:} \texttt{Dedicated}, \texttt{Release\_Date}, \texttt{Name},
+    \texttt{Architecture} dùng để lọc GPU rời đã phát hành, mô tả giai đoạn thời gian và gom
+    cụm kiến trúc khi ước lượng sai số chuẩn.
+  \item \textbf{Biến không đưa vào mô hình chính:} \texttt{PSU} và \texttt{Power\_Connector}
+    là hệ quả được chọn theo công suất (rò rỉ đầu ra); \texttt{Pixel\_Rate}, \texttt{Shader}
+    trùng lặp thông tin; \texttt{Release\_Date} chỉ là biến đại diện cho tiến bộ công nghệ đã
+    nằm trong tiến trình và băng thông; còn \texttt{Core\_Speed} giữ ở mức tùy chọn để đánh
+    giá tác động của dữ liệu khuyết khi tiền xử lý.
+\end{itemize}
+
+\subsection{Thang đo của biến đầu ra và kế hoạch phương pháp}
 \label{sec:scale}
-
-Công suất là đại lượng dương, và các thông số phần cứng thường tác động theo tỉ lệ: tăng
-gấp đôi băng thông làm công suất tăng theo một tỉ lệ gần như cố định, dù card đang ở mức
-$30$ hay $200$\,W. Nhóm công suất cao thường cũng dao động rộng hơn tính bằng W. Nếu dữ liệu đúng như vậy
-thì nên phân tích trên thang logarit $\ln P$ (với $P$ là \texttt{Max\_Power}): phương sai
-giữa các nhóm đều hơn, quan hệ với các thông số thẳng hơn, và hệ số đọc được thành phần trăm
-thay đổi. Mục~\ref{sec:descriptive} kiểm tra các điều này trên dữ liệu.
-
-Thang log cần nhất cho các phương pháp giả định phương sai đều, tức hai bài ANOVA (Q3, Q4)
-và mô hình hồi quy (Q5). Q1 và Q2 giữ thang gốc: mốc $75$\,W và chênh lệch tính bằng W dễ
-đọc hơn, còn kiểm định $t$ Welch ở Q2 không cần phương sai đều.
-
-\subsection{Kế hoạch phương pháp}
 \label{sec:method-plan}
+
+Công suất là đại lượng dương và các thông số phần cứng thường tác động theo tỉ lệ: tăng gấp
+đôi băng thông làm công suất tăng theo một tỉ lệ gần như cố định dù card ở mức $30$ hay
+$200$\,W. Nhóm công suất cao thường cũng dao động rộng hơn tính bằng W. Do đó, nhóm dự kiến
+phân tích trên thang logarit $\ln P$ (với $P$ là \texttt{Max\_Power}) cho hai bài toán
+thống kê ANOVA (Q3, Q4) và mô hình hồi quy (Q5) để ổn định phương sai, tuyến tính hóa quan
+hệ và đọc hệ số theo phần trăm thay đổi; kiểm định ở Q1 và Q2 giữ thang gốc W để đối chiếu
+trực tiếp ngưỡng $75$\,W (Bảng~\ref{tab:method-plan}).
 
 \begin{table}[H]
   \centering
   \scriptsize
   \setlength{\tabcolsep}{3pt}
-  \renewcommand{\arraystretch}{1.25}
+  \renewcommand{\arraystretch}{1.2}
   \caption{Kế hoạch phương pháp theo từng câu hỏi con}
   \label{tab:method-plan}
   \begin{tabularx}{\linewidth}{@{}c L{0.15\linewidth} L{0.15\linewidth} X L{0.17\linewidth}
       L{0.16\linewidth}@{}}
     \toprule
     \rowcolor{TableHead}
-    & \textbf{Biến} & \textbf{Phương pháp} & \textbf{Vì sao chọn}
+    \textbf{Câu hỏi} & \textbf{Biến} & \textbf{Phương pháp} & \textbf{Vì sao chọn}
       & \textbf{Điều kiện cần kiểm tra} & \textbf{Nếu vi phạm} \\
     \midrule
     Q1 & $P$
-       & Thống kê mô tả, histogram, boxplot; kiểm định $t$ một mẫu với $\mu_0 = 75$\,W
-       & Hiểu hình dạng phân phối để chọn thang đo; mốc $75$\,W có ý nghĩa kỹ thuật (giới
-         hạn cấp nguồn của khe PCIe) nên là ngưỡng so sánh hợp lý
-       & Quan sát độc lập; trung bình mẫu xấp xỉ chuẩn
-       & Đối chiếu bằng kiểm định Wilcoxon; khoảng tin cậy theo cụm kiến trúc \\
+       & Thống kê mô tả, biểu đồ; kiểm định $t$ một mẫu ($\mu_0 = 75$\,W)
+       & Hiểu phân phối để chọn thang đo; $75$\,W là giới hạn cấp nguồn khe PCIe~x16
+       & Độc lập; trung bình mẫu xấp xỉ chuẩn
+       & Đối chiếu Wilcoxon; KTC theo cụm kiến trúc \\
     Q2 & $P$ theo phân khúc
        & Kiểm định $t$ Welch hai mẫu độc lập
-       & So sánh đúng hai nhóm; hai nhóm khác nhau rõ về cỡ mẫu và độ phân tán nên không
-         giả định phương sai bằng nhau
+       & So sánh 2 nhóm có cỡ mẫu và độ phân tán chênh lệch lớn
        & Hai nhóm độc lập; trung bình mẫu xấp xỉ chuẩn
-       & Đối chiếu bằng Mann--Whitney $U$ \\
-    Q3 & $\ln P$ theo nhóm loại bộ nhớ
-       & ANOVA một yếu tố, hậu kiểm Tukey (Games--Howell nếu phương sai không đều)
-       & So sánh nhiều hơn hai nhóm cùng lúc mà không làm tăng sai lầm loại I như khi chạy
-         nhiều kiểm định $t$
+       & Đối chiếu Mann--Whitney $U$ \\
+    Q3 & $\ln P$ theo loại bộ nhớ
+       & ANOVA một yếu tố, hậu kiểm Tukey / Games--Howell
+       & So sánh đồng thời nhiều nhóm mà không làm tăng sai lầm loại~I
        & Phần dư xấp xỉ chuẩn; phương sai đều (Levene); độc lập
-       & Đối chiếu bằng Welch ANOVA hoặc Kruskal--Wallis \\
-    Q4 & $\ln P$ theo hãng $\times$ phân khúc (Nvidia, AMD; nhóm ATI không có laptop)
-       & ANOVA hai yếu tố có tương tác, tổng bình phương loại III
-       & Cần biết khác biệt giữa các hãng có thay đổi theo phân khúc không; số mẫu các ô
-         không bằng nhau nên dùng loại III
+       & Đối chiếu Welch ANOVA hoặc Kruskal--Wallis \\
+    Q4 & $\ln P$ theo hãng $\times$ phân khúc
+       & ANOVA hai yếu tố có tương tác (Type~III SS)
+       & Kiểm tra khác biệt giữa các hãng có thay đổi theo phân khúc hay không (ô không cân bằng)
        & Như ANOVA một yếu tố; mỗi ô có đủ quan sát
-       & So sánh đơn trong từng phân khúc; đối chiếu trên thang gốc \\
-    Q5 & $\ln P$ theo băng thông, tiến trình, dung lượng, hãng, phân khúc
-       & Hồi quy tuyến tính bội (mô hình log), ước lượng OLS
-       & Là phương pháp duy nhất trong kế hoạch xét \emph{đồng thời} mọi biến, tách được
-         phần đóng góp riêng của từng biến
-       & Tuyến tính; phần dư xấp xỉ chuẩn, phương sai đều, độc lập; không đa cộng tuyến
-         nặng; không có điểm ảnh hưởng quá lớn
-       & Sai số chuẩn vững theo cụm; biến đổi biến; báo cáo độ nhạy \\
+       & So sánh hiệu ứng đơn từng phân khúc; đối chiếu thang W \\
+    Q5 & $\ln P$ theo các biến qua sàng lọc
+       & Hồi quy tuyến tính bội (OLS trên mô hình log)
+       & Xét \emph{đồng thời} mọi biến để tách đóng góp riêng của từng yếu tố
+       & Tuyến tính; chuẩn phần dư, phương sai đều, độc lập; VIF; điểm ảnh hưởng
+       & Sai số chuẩn vững cụm CR1; biến đổi biến; kiểm tra độ nhạy \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-Ở Q5, mô hình dự kiến có dạng
+Ở Q5, mô hình cơ sở dự kiến theo dạng tổng quát:
 \[
   \ln P_i = \beta_0 + \beta_1 \ln B_i + \beta_2 L_i + \beta_3 \ln M_i
     + \sum_{h} \gamma_h D_{ih} + \delta N_i + \varepsilon_i,
 \]
 trong đó $B$ là băng thông (GB/s), $L$ là tiến trình (nm), $M$ là dung lượng bộ nhớ (GB),
-$D_{ih}$ là biến giả cho AMD và ATI (so với Nvidia; hệ số của ATI là chênh lệch của dòng
-RX~400) và $N_i = 1$ nếu là GPU laptop. Với cách viết
-này, $\beta_1$ và $\beta_3$ đọc là ``tăng 1\% biến giải thích thì công suất tăng khoảng
-$\beta\%$'', còn $\beta_2$, $\gamma_h$, $\delta$ đọc là chênh lệch phần trăm
-$100(e^{\beta} - 1)\%$. Loại bộ nhớ (có thể trùng thông tin
-với băng thông và phân khúc) và tương tác hãng $\times$ phân khúc chưa có trong mô hình; cả hai
-được thử thêm ở Mục~\ref{sec:regression} và chỉ được giữ nếu đạt mức ý nghĩa của mô hình cuối.
+$D_{ih}$ là các biến giả hãng sản xuất và $N_i = 1$ nếu là GPU laptop. Với biến lấy log
+($\ln B, \ln M$), hệ số $\beta_j$ cho biết khi biến tăng $1\%$ thì công suất thay đổi xấp xỉ
+$\beta_j\%$ (chính xác là $100[(1{,}01)^{\beta_j}-1]\%$); với tiến trình $L$ và biến giả,
+tác động phần trăm chính xác là $100(e^{\beta}-1)\%$. Loại bộ nhớ và tương tác hãng
+$\times$ phân khúc chỉ được kiểm chứng mở rộng trong mô hình hồi quy bội nếu bước sàng lọc
+gợi ý có đóng góp riêng.
 
-\subsection{Cách đánh giá các điều kiện áp dụng}
+\subsection{Cách đánh giá điều kiện áp dụng và mức ý nghĩa}
 \label{sec:assumptions}
-
-Các điều kiện ở Bảng~\ref{tab:method-plan} được kiểm tra như nhau trong toàn báo cáo:
-\begin{itemize}\tightlist
-  \item \textbf{Phân phối chuẩn.} Căn cứ chính là đồ thị Q--Q. Kiểm định Shapiro--Wilk chỉ để
-    tham khảo, vì với cỡ mẫu hàng nghìn quan sát nó bác bỏ cả những sai lệch rất nhỏ không
-    ảnh hưởng đến kết luận. Với cỡ mẫu lớn, các kiểm định về trung bình vẫn dùng được nhờ
-    định lý giới hạn trung tâm~\cite{lumley2002}, miễn là không có đuôi quá nặng.
-  \item \textbf{Phương sai đều.} Dùng kiểm định Levene (theo trung vị) cho ANOVA và
-    Breusch--Pagan cho hồi quy. Nếu vi phạm, dùng phương pháp không cần giả định này (Welch,
-    sai số chuẩn vững) để đối chiếu.
-  \item \textbf{Độc lập.} Với dữ liệu GPU, điều kiện này dễ bị vi phạm nhất: nhiều card
-    thương mại khác nhau dùng chung một chip (cùng kiến trúc), nên chúng giống nhau có hệ
-    thống. Nếu bỏ qua, $p$-value sẽ nhỏ hơn thực tế. Ở mô hình hồi quy, nhóm dùng
-    sai số chuẩn vững theo cụm kiến trúc~\cite{cameron2015}; ở các kiểm định sàng lọc, điều
-    này được nêu như một hạn chế.
-  \item \textbf{Đa cộng tuyến.} Các thông số kỹ thuật thường tăng cùng nhau theo thế hệ, nên
-    hệ số phóng đại phương sai (VIF) được kiểm tra trước khi diễn giải từng hệ số.
-  \item \textbf{Điểm ảnh hưởng.} Dùng đòn bẩy (leverage) và khoảng cách Cook để tìm các card
-    chi phối kết quả. Lỗi dữ liệu đã được sửa ở Mục~\ref{sec:cleaning}; card có giá trị
-    thật nhưng cực trị được giữ lại và kiểm tra độ nhạy bằng cách ước lượng lại khi bỏ
-    chúng.
-\end{itemize}
-
-\subsection{Mức ý nghĩa và cách báo cáo kết quả}
 \label{sec:alpha}
 
-Báo cáo dùng hai mức ý nghĩa, tùy vai trò của từng bước:
+Các điều kiện ở Bảng~\ref{tab:method-plan} được kiểm tra thống nhất trong toàn bài:
 \begin{itemize}\tightlist
-  \item \textbf{Kiểm định ở Q1 và bước sàng lọc (Q2--Q4): $\alpha = 0{,}05$.} Ở bước này, bỏ sót một biến
-    có tiềm năng tệ hơn giữ nhầm một biến, nên nhóm dùng ngưỡng thông thường. Chạy nhiều
-    kiểm định ở mức $0{,}05$ làm khả năng có ít nhất một dương tính giả vượt $5\%$. Rủi ro
-    này chấp nhận được vì không biến nào được giữ chỉ nhờ bước sàng lọc: mọi biến đều phải
-    qua mô hình cuối với ngưỡng chặt hơn.
-  \item \textbf{Mô hình cuối (Q5): $\alpha = 0{,}005$.} Với khoảng hai nghìn quan sát, những
-    khác biệt rất nhỏ cũng dễ đạt $p < 0{,}05$; mô hình lại kiểm định nhiều hệ số cùng lúc.
-    Ngưỡng chặt hơn giảm nguy cơ kết luận sai rằng một biến có liên hệ~\cite{benjamin2018}.
+  \item \textbf{Phân phối chuẩn:} Căn cứ chính là đồ thị Q--Q; kiểm định Shapiro--Wilk chỉ
+    tham khảo vì với $n$ lớn nó nhạy với cả sai lệch nhỏ. Khi cỡ mẫu lớn, các kiểm định trung
+    bình vẫn hợp lệ nhờ định lý giới hạn trung tâm~\cite{lumley2002}.
+  \item \textbf{Phương sai đều và độc lập:} Kiểm tra phương sai đều bằng Levene (ANOVA) và
+    Breusch--Pagan (hồi quy). Do nhiều phiên bản card dùng chung kiến trúc chip, giả định độc
+    lập bị vi phạm nhẹ; mô hình cuối xử lý bằng sai số chuẩn vững theo cụm
+    CR1~\cite{cameron2015}, còn các kiểm định sàng lọc nêu rõ hạn chế và đối chiếu bằng ước
+    lượng cụm.
+  \item \textbf{Đa cộng tuyến và điểm ảnh hưởng:} Kiểm tra VIF trước khi diễn giải hệ số;
+    dùng leverage và khoảng cách Cook để phát hiện các cấu hình cực trị thật và kiểm tra độ
+    nhạy.
+  \item \textbf{Mức ý nghĩa hai tầng:} Bước sàng lọc (Q1--Q4) dùng $\alpha = 0{,}05$ để tránh
+    bỏ sót biến tiềm năng; mô hình hồi quy cuối (Q5) siết về $\alpha = 0{,}005$~\cite{benjamin2018}
+    kèm độ lớn hiệu ứng vì cỡ mẫu hàng nghìn quan sát khiến các khác biệt rất nhỏ cũng dễ đạt
+    $p < 0{,}05$.
 \end{itemize}
 
-Mỗi kết quả kèm theo độ lớn hiệu ứng bên cạnh $p$-value: chênh lệch trung bình và khoảng tin
-cậy, tỉ lệ biến thiên được giải thích, hoặc phần trăm thay đổi công suất. Với cỡ mẫu lớn,
-hầu như khác biệt nào cũng có ý nghĩa thống kê, nên người đọc cần biết khác biệt lớn đến
-đâu để đánh giá ý nghĩa thực tế.
-
-\subsection{Phạm vi kết luận và hạn chế của thiết kế}
+\subsection{Phạm vi nghiên cứu và nguyên tắc thiết kế}
 \label{sec:design-limits}
 
-Bản chất của dữ liệu đặt ra các giới hạn sau cho kết luận:
-\begin{itemize}\tightlist
-  \item \textbf{Chỉ kết luận về mối liên hệ} (Mục~\ref{sec:research-question}): dữ liệu là
-    thông số của sản phẩm có sẵn, không phải thí nghiệm.
-  \item \textbf{Dữ liệu khuyết.} Các dòng thiếu biến cần thiết bị loại (không điền giá trị
-    nhân tạo, vì điền làm méo phương sai và hệ số~\cite{donders2006}). Cách làm này chỉ không
-    gây sai lệch nếu chỗ khuyết không liên quan có hệ thống đến công suất.
-    Mục~\ref{sec:missing} cho thấy chỗ khuyết tập trung ở card cũ và card AMD, nên kết luận
-    chủ yếu đại diện cho GPU rời từ 2006 trở đi.
-  \item \textbf{Dùng cùng dữ liệu để sàng lọc và ước lượng.} Điều này làm $p$-value của mô
-    hình cuối có phần lạc quan. Nhóm bù một phần bằng kiểm định chéo theo kiến trúc, tức là
-    đánh giá mô hình trên các kiến trúc không dùng khi ước lượng.
-  \item \textbf{Phạm vi thời gian.} Dữ liệu dừng ở năm \PreReleaseYearMax{}; kết luận không
-    tự động áp dụng cho các thế hệ GPU sau này.
-\end{itemize}
+Báo cáo tuân thủ ba nguyên tắc diễn giải dựa trên bản chất dữ liệu quan sát: (1)~chỉ kết
+luận về mối liên hệ thống kê chứ không khẳng định quan hệ nhân quả; (2)~loại dòng khuyết bắt
+buộc thay vì điền nhân tạo để không làm méo phương sai và hệ số~\cite{donders2006}, kèm kiểm
+tra tính đại diện khi xử lý dữ liệu khuyết; và (3)~giảm thiểu lạc quan do sàng lọc--ước lượng
+trên cùng dữ liệu bằng ngưỡng $\alpha = 0{,}005$ kết hợp kiểm định chéo $5$ phần tách theo
+cụm kiến trúc.
 
-Phân tích dùng Python (\texttt{pandas}, \texttt{SciPy}, \texttt{statsmodels}); mã nguồn ở
-phần Nguồn dữ liệu và mã nguồn.
+\textbf{Cấu trúc dữ liệu và các hàm chính trong Python:}
+\begin{itemize}\tightlist
+  \item \textbf{Cấu trúc dữ liệu:} Bảng dữ liệu lưu dạng \texttt{pandas.DataFrame} (từng biến
+    là \texttt{pandas.Series}, tệp trung gian \texttt{.parquet}); ma trận thiết kế hồi quy
+    dạng \texttt{numpy.ndarray}.
+  \item \textbf{Tiền xử lý và sàng lọc:} Các hàm chuẩn hóa và lọc \texttt{preprocess.*}; kiểm
+    định \texttt{ttest\_1samp}, \texttt{wilcoxon}, \texttt{ttest\_ind}, \texttt{mannwhitneyu},
+    \texttt{anova\_oneway}, \texttt{kruskal} (\texttt{SciPy}) và \texttt{anova\_lm}
+    (\texttt{statsmodels}).
+  \item \textbf{Hồi quy và kiểm chứng:} \texttt{sm.OLS}, \texttt{get\_robustcov\_results}
+    (cụm CR1), \texttt{variance\_inflation\_factor}, \texttt{het\_breuschpagan} và
+    \texttt{GroupKFold} (trích dẫn chi tiết ở Phụ lục cuối báo cáo).
+\end{itemize}

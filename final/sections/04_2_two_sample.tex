@@ -15,7 +15,7 @@ quyết định phân khúc có cần một biến riêng trong mô hình.
 \subsubsection{Bài toán và điều kiện}
 
 Gọi $\mu_D$ và $\mu_L$ là công suất trung bình (W) của GPU desktop và laptop. Kiểm định được
-làm trên thang gốc như kế hoạch ở Mục~\ref{sec:scale}, để khoảng cách đọc thẳng ra W:
+làm trên thang gốc như đã nêu trong kế hoạch phương pháp để khoảng cách đọc thẳng ra W:
 \[
   H_0\colon \mu_D = \mu_L
   \qquad\text{và}\qquad
@@ -25,25 +25,27 @@ làm trên thang gốc như kế hoạch ở Mục~\ref{sec:scale}, để khoả
 \begin{table}[H]
   \centering
   \small
-  \caption{Công suất (W) theo phân khúc. ``Nhãn KT'' là số nhãn kiến trúc khác nhau; cột cuối
-    là tỉ lệ card vượt mốc $75$\,W.}
+  \caption{Đặc trưng công suất (W) theo phân khúc thiết bị}
   \label{tab:two-sample-groups}
   \begin{tabular}{l r r r r r r}
     \toprule
+    \rowcolor{TableHead}
     Phân khúc & Số card & Nhãn KT & Trung bình & ĐLC & Trung vị & $> 75$\,W (\%) \\
     \midrule
     \csname @@input\endcsname generated/two_sample_groups.tex
     \bottomrule
   \end{tabular}
+  \par\vspace{2pt}
+  {\footnotesize\textit{Ghi chú:} ``Nhãn KT'' là số nhãn kiến trúc khác nhau; cột cuối biểu thị tỉ lệ card vượt mốc $75$\,W.}
 \end{table}
 
 Hai nhóm độc lập với nhau vì mỗi card chỉ thuộc một phân khúc. Bên trong mỗi nhóm thì không
 hoàn toàn độc lập, do nhiều card dùng chung chip; nhóm xử lý điều này bằng một khoảng tin cậy
 theo cụm ở dưới. Độ lệch chuẩn của desktop gấp \TwoSampleSdRatio{} lần laptop
 (Bảng~\ref{tab:two-sample-groups}), nên giả định phương sai bằng nhau không hợp lý và nhóm dùng
-kiểm định $t$ Welch. Cả hai nhóm đều lệch phải, nhưng laptop có \TwoSampleNLaptop{} card và
-desktop có \TwoSampleNDesktop{} card, đủ để trung bình mẫu xấp xỉ chuẩn~\cite{lumley2002}.
-Mann--Whitney $U$ được dùng để đối chiếu.
+kiểm định $t$ Welch. Mặc dù cả hai nhóm đều lệch phải, cỡ mẫu laptop (\TwoSampleNLaptop{} card)
+và desktop (\TwoSampleNDesktop{} card) đủ lớn để trung bình mẫu xấp xỉ chuẩn~\cite{lumley2002},
+kết hợp đối chứng phi tham số bằng kiểm định Mann--Whitney $U$.
 
 \subsubsection{Kết quả}
 
@@ -55,7 +57,7 @@ khoảng \TwoSampleSuperiorityPct\% trường hợp.
 
 Khi coi các card cùng kiến trúc là một cụm (\TwoSampleClusters{} cụm), khoảng tin cậy của
 chênh lệch thành $[\TwoSampleClusterCiLow;\ \TwoSampleClusterCiHigh]$\,W, rộng gấp
-$\TwoSampleClusterWidthRatio$ lần. Giống kiểm định một mẫu ở Mục~\ref{sec:descriptive}, kết luận
+$\TwoSampleClusterWidthRatio$ lần. Tương tự kiểm định một mẫu, kết luận
 không đổi nhưng độ chính xác thật thấp hơn nhiều so với con số tính theo giả định độc lập.
 
 Con số \TwoSampleDiff{}\,W có ý nghĩa thực tế rõ: \TwoSampleAbovePctDesktop\% card desktop cần
@@ -64,7 +66,7 @@ bởi pin và tản nhiệt của khung máy, nên nhà sản xuất phải thi�
 thấp hơn. Tuy vậy, card laptop cũng thường là card nhỏ hơn với băng thông thấp hơn, nên khoảng
 cách trên gộp cả hai lý do.
 
-\subsubsection{Phân khúc còn thông tin riêng không}
+\subsubsection{Đánh giá đóng góp riêng của phân khúc}
 
 Để tách hai lý do đó, nhóm thêm biến phân khúc vào một mô hình chỉ có $\ln B$, trên thang
 $\ln P$ mà mô hình chính sẽ dùng. $R^2$ tăng từ $\TwoSampleBaseRsq$ lên $\TwoSampleFullRsq$, tức
@@ -76,6 +78,6 @@ Tính theo trung bình nhân, desktop gấp \TwoSampleGeoRatio{} lần laptop; k
 cách (tính trên thang log) đi kèm với khác biệt về băng thông, tức quy mô card; phần còn lại thuộc về phân khúc và khớp với nhận xét từ Hình~\ref{fig:desc-specs}a rằng ở cùng băng thông, điểm
 laptop nằm thấp hơn.
 
-Phân khúc được đưa vào mô hình ở Mục~\ref{sec:regression} như một biến giả. Mức thấp
+Phân khúc được giữ đưa vào mô hình hồi quy bội như một biến giả. Mức thấp
 hơn khoảng \TwoSampleLaptopLowerPct\% ở trên là ước lượng sơ bộ; mô hình đầy đủ có thêm tiến
 trình, dung lượng và hãng sẽ cho con số cuối cùng.
