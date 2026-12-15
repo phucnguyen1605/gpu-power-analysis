@@ -40,15 +40,15 @@ stats.ttest_1samp(np.log(power), np.log(75.0), alternative="greater")
   \small
   \caption{Tổng hợp kết quả kiểm định trung bình một mẫu cho \texttt{max\_power\_w} (so với ngưỡng $75$\,W).}
   \label{tab:one_sample_summary}
-  \renewcommand{\arraystretch}{1.25}
   \resizebox{\linewidth}{!}{%
-  \begin{tabular}{|l|l|l|l|l|}
-    \hline
-    \rowcolor{TableHead}
-    \textbf{Phương pháp} & \textbf{Thống kê} & \textbf{Ước lượng} & \textbf{KTC $95\%$} & \textbf{Giá trị $p$} \\ \hline
-    Kiểm định $t$ một mẫu (W) & $t_{qs} = 29{,}43$ ($\nu = 2\,056$) & $124{,}93$\,W & $[121{,}61;\ 128{,}26]$\,W & $<$ 0,001 \\ \hline
-    Wilcoxon có dấu (W) & $W = 1\,553\,910$ & Trung vị $120{,}00$\,W & -- & $<$ 0,001 \\ \hline
-    Kiểm định $t$ trên $\ln P$ & $t_{qs} = 15{,}02$ ($\nu = 2\,056$) & TB nhân $97{,}34$\,W & $[94{,}08;\ 100{,}71]$\,W & $<$ 0,001 \\ \hline
+  \begin{tabular}{@{}lllll@{}}
+    \toprule
+    \textbf{Phương pháp} & \textbf{Thống kê} & \textbf{Ước lượng} & \textbf{KTC $95\%$} & \textbf{Giá trị $p$} \\
+    \midrule
+    Kiểm định $t$ một mẫu (W) & $t_{qs} = 29{,}43$ ($\nu = 2\,056$) & $124{,}93$\,W & $[121{,}61;\ 128{,}26]$\,W & $<$ 0,001 \\
+    Wilcoxon có dấu (W) & $W = 1\,553\,910$ & Trung vị $120{,}00$\,W & -- & $<$ 0,001 \\
+    Kiểm định $t$ trên $\ln P$ & $t_{qs} = 15{,}02$ ($\nu = 2\,056$) & TB nhân $97{,}34$\,W & $[94{,}08;\ 100{,}71]$\,W & $<$ 0,001 \\
+    \bottomrule
   \end{tabular}%
   }
 \end{table}

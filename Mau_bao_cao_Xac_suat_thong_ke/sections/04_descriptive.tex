@@ -2,7 +2,7 @@
 
 \subsubsection{Các giá trị đặc trưng mẫu}
 
-Để khảo sát các đặc trưng xu hướng trung tâm và độ phân tán của các thông số kỹ thuật GPU rời (tệp \texttt{gpus\_analysis.parquet} gồm $n = 2057$ quan trắc), nhóm sử dụng các chỉ số thống kê gồm: giá trị nhỏ nhất (\textbf{Min}), giá trị lớn nhất (\textbf{Max}), giá trị trung bình (\textbf{Mean}), độ lệch chuẩn (\textbf{SD}), trung vị (\textbf{Median}), tứ phân vị thứ nhất (\textbf{Q1}), tứ phân vị thứ ba (\textbf{Q3}) và khoảng tứ phân vị (\textbf{IQR}). Biến \texttt{core\_speed\_mhz} được loại khỏi tập phân tích chính do tỷ lệ khuyết dữ liệu cao và không giữ vai trò quyết định độc lập trong mô hình công suất.
+Để khảo sát các đặc trưng xu hướng trung tâm và độ phân tán của các thông số kỹ thuật GPU rời (tệp \texttt{gpus\_analysis.parquet} gồm $n = 2\,057$ quan trắc), nhóm sử dụng các chỉ số thống kê gồm: giá trị nhỏ nhất (\textbf{Min}), giá trị lớn nhất (\textbf{Max}), giá trị trung bình (\textbf{Mean}), độ lệch chuẩn (\textbf{SD}), trung vị (\textbf{Median}), tứ phân vị thứ nhất (\textbf{Q1}), tứ phân vị thứ ba (\textbf{Q3}) và khoảng tứ phân vị (\textbf{IQR}). Biến \texttt{core\_speed\_mhz} được loại khỏi tập phân tích chính do tỷ lệ khuyết dữ liệu cao và không giữ vai trò quyết định độc lập trong mô hình công suất.
 
 Trong Python, các đại lượng này được tính toán thông qua thư viện \texttt{pandas} và \texttt{numpy}:
 
@@ -18,7 +18,7 @@ stats_df["IQR"] = stats_df["Q3"] - stats_df["Q1"]
 
 Ý nghĩa 6 biến kỹ thuật định lượng chính trong phân tích:
 \begin{itemize}\tightlist
-    \item \texttt{max\_power\_w} (W): công suất tiêu thụ tối đa ở mức tải cao nhất.
+    \item \texttt{max\_power\_w} (W): công suất thiết kế tối đa ở mức tải cao nhất (phân biệt với điện năng tiêu thụ thực tế).
     \item \texttt{process\_nm} (nm): kích thước tiến trình bán dẫn (càng nhỏ càng tiết kiệm điện).
     \item \texttt{memory\_bandwidth\_gb\_s} (GB/s): tốc độ truyền dữ liệu giữa VRAM và nhân GPU.
     \item \texttt{memory\_mb} (MB): dung lượng bộ nhớ đồ họa VRAM.
@@ -34,18 +34,18 @@ Bảng~\ref{tab:gpu_descriptive_stats} tổng hợp các giá trị đặc trưn
     \setlength{\tabcolsep}{4.5pt}
     \caption{Các giá trị đặc trưng mẫu của các biến định lượng kỹ thuật GPU}
     \label{tab:gpu_descriptive_stats}
-    \renewcommand{\arraystretch}{1.3}
     \resizebox{\linewidth}{!}{%
-    \begin{tabular}{|l|c|c|c|c|c|c|c|c|}
-        \hline
-        \rowcolor{TableHead}
-        \textbf{Tên biến} & \textbf{Min} & \textbf{Max} & \textbf{Mean} & \textbf{SD} & \textbf{Median} & \textbf{Q1} & \textbf{Q3} & \textbf{IQR} \\ \hline
-        \texttt{max\_power\_w} (Watts) & 5,00 & 375,00 & 124,93 & 76,94 & 120,00 & 64,00 & 171,00 & 107,00 \\ \hline
-        \texttt{process\_nm} (nm) & 14,00 & 150,00 & 30,93 & 13,63 & 28,00 & 28,00 & 40,00 & 12,00 \\ \hline
-        \texttt{memory\_bandwidth\_gb\_s} (GB/s) & 4,00 & 547,20 & 144,86 & 110,73 & 112,20 & 57,70 & 224,00 & 166,30 \\ \hline
-        \texttt{memory\_mb} (MB) & 128,00 & 16384,00 & 3063,13 & 2531,27 & 2048,00 & 1024,00 & 4096,00 & 3072,00 \\ \hline
-        \texttt{tmus} & 4,00 & 256,00 & 76,58 & 57,33 & 64,00 & 32,00 & 120,00 & 88,00 \\ \hline
-        \texttt{texture\_rate\_per\_watt} & 0,03 & 1,92 & 0,66 & 0,37 & 0,59 & 0,37 & 0,84 & 0,47 \\ \hline
+    \begin{tabular}{@{}lrrrrrrrr@{}}
+        \toprule
+        \textbf{Tên biến} & \textbf{Min} & \textbf{Max} & \textbf{Mean} & \textbf{SD} & \textbf{Median} & \textbf{Q1} & \textbf{Q3} & \textbf{IQR} \\
+        \midrule
+        \texttt{max\_power\_w} (Watts) & 5,00 & 375,00 & 124,93 & 76,94 & 120,00 & 64,00 & 171,00 & 107,00 \\
+        \texttt{process\_nm} (nm) & 14,00 & 150,00 & 30,93 & 13,63 & 28,00 & 28,00 & 40,00 & 12,00 \\
+        \texttt{memory\_bandwidth\_gb\_s} (GB/s) & 4,00 & 547,20 & 144,86 & 110,73 & 112,20 & 57,70 & 224,00 & 166,30 \\
+        \texttt{memory\_mb} (MB) & 128,00 & 16\,384,00 & 3\,063,13 & 2\,531,27 & 2\,048,00 & 1\,024,00 & 4\,096,00 & 3\,072,00 \\
+        \texttt{tmus} & 4,00 & 256,00 & 76,58 & 57,33 & 64,00 & 32,00 & 120,00 & 88,00 \\
+        \texttt{texture\_rate\_per\_watt} & 0,03 & 1,92 & 0,66 & 0,37 & 0,59 & 0,37 & 0,84 & 0,47 \\
+        \bottomrule
     \end{tabular}%
     }
 \end{table}
@@ -57,15 +57,16 @@ Bên cạnh đó, đối với biến phân loại định tính Hãng sản xu�
     \small
     \caption{Bảng tần số và tần suất của biến Hãng sản xuất}
     \label{tab:freq_manufacturer}
-    \renewcommand{\arraystretch}{1.25}
-    \begin{tabular}{|l|c|c|c|}
-        \hline
-        \rowcolor{TableHead}
-        \textbf{Hãng sản xuất} & \textbf{Số lượng mẫu (Tần số)} & \textbf{Tỷ lệ (\%)} & \textbf{Tỷ lệ tích lũy (\%)} \\ \hline
-        Nvidia & 1186 & 57,66\% & 57,66\% \\ \hline
-        AMD & 794 & 38,60\% & 96,26\% \\ \hline
-        ATI & 77 & 3,74\% & 100,00\% \\ \hline
-        \textbf{Tổng cộng} & \textbf{2057} & \textbf{100,00\%} & -- \\ \hline
+    \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        \textbf{Hãng sản xuất} & \textbf{Số lượng mẫu (Tần số)} & \textbf{Tỷ lệ (\%)} & \textbf{Tỷ lệ tích lũy (\%)} \\
+        \midrule
+        Nvidia & 1\,186 & 57,66\% & 57,66\% \\
+        AMD & 794 & 38,60\% & 96,26\% \\
+        ATI & 77 & 3,74\% & 100,00\% \\
+        \midrule
+        \textbf{Tổng cộng} & \textbf{2\,057} & \textbf{100,00\%} & -- \\
+        \bottomrule
     \end{tabular}
 \end{table}
 
@@ -90,7 +91,7 @@ sns.heatmap(df[cols].corr(), annot=True, fmt=".2f", cmap="coolwarm")
     \begin{minipage}[b]{0.32\linewidth}
         \centering
         \includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{figures/boxplot_max_power.png}
-        {\footnotesize (b) Boxplot theo hãng \& phân khúc}
+        {\footnotesize (b) Boxplot hãng \& phân khúc}
     \end{minipage}\hfill
     \begin{minipage}[b]{0.32\linewidth}
         \centering
