@@ -319,7 +319,7 @@ Cập nhật trạng thái khi rà từng mục của bản cũ.
 | 4.4 ANOVA 2 yếu tố (cũ 4.5) | `sections/04_4_anova_two_way.tex`, `scripts/report_anova_two_way.py` | TV1 | Type III SS trên $\ln P$ ($N=2067$); tương tác $p=0{,}007$ (mất ý nghĩa dưới SE cụm) → chuyển sang thử D2 ở 4.5 | ✅ Xong |
 | 4.5 Hồi quy (cũ 4.6) | `sections/04_5_regression.tex`, `scripts/report_regression.py` | TV1 | Thử D2 ($p=0{,}0075 > 0{,}005$) và D3 ($\mathrm{VIF}(\ln B)=6{,}05>5$) → loại cả hai; đủ 6a/6b, 5-fold CV, dự báo mốc $75$\,W | ✅ Xong |
 | 5. Kết luận | `sections/05_conclusion.tex` | TV1 | Trả lời thẳng câu hỏi chính, mức tin cậy, ý nghĩa thực tế, 6 hạn chế và 3 hướng mở rộng | ✅ Xong |
-| Nguồn dữ liệu, code & Phụ lục | `Bao_cao_BTL.tex`, `sections/06_appendix.tex` | TV1 | Bổ sung mục Nguồn dữ liệu/code, Phụ lục A kỹ thuật tiền xử lý, đồng bộ trang bìa & bảng đóng góp 100% | ✅ Xong |
+| Nguồn dữ liệu & code | `Bao_cao_BTL.tex` | TV1 | Bổ sung mục Nguồn dữ liệu/code, đồng bộ trang bìa & bảng đóng góp 100% | ✅ Xong |
 | Slide | `final/Slide_thuyettrinh/` | TV1 | Đồng bộ hoàn toàn theo `final/` ($n=2148$, bỏ $\ln F$, Q1--Q5, 6a/6b, D2/D3) | ✅ Xong |
 
 Ký hiệu trạng thái: ⬜ Chưa · 🟨 Đang sửa · ✅ Xong

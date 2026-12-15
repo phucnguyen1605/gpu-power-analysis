@@ -307,23 +307,7 @@
     \texttt{final/data/processed/gpus\_analysis.parquet} (\PreRowsFinal{} GPU,
     \PreColsFinal{} biến) kèm từ điển \texttt{gpus\_analysis\_dictionary.csv}.
   \item \textbf{Kho mã nguồn (Python / \LaTeX):}
-    \url{https://github.com/phucnguyen1605/gpu-power-analysis} (thư mục tự chứa
-    \texttt{final/}).
-  \item \textbf{Tổ chức mã nguồn chính trong} \texttt{final/}\textbf{:}
-    {\small
-    \begin{itemize}\tightlist
-      \item \textbf{Tiền xử lý \& kiểm thử:} \texttt{src/gpu\_power\_final/}
-        (\texttt{parsers.py}, \texttt{preprocess.py}, \texttt{paths.py}),
-        \texttt{scripts/01\_preprocess.py}, cùng 65 ca test (\texttt{test\_parsers.py},
-        \texttt{test\_preprocess.py}).
-      \item \textbf{Báo cáo tự động \& tái lập:} 8 script sinh số liệu/hình
-        (\texttt{report\_overview.py}, \texttt{report\_preprocessing.py},
-        \texttt{report\_scope\_check.py}, \texttt{report\_descriptive.py},
-        \texttt{report\_two\_sample.py}, \texttt{report\_anova\_one\_way.py},
-        \texttt{report\_anova\_two\_way.py}, \texttt{report\_regression.py}); chạy lại qua
-        \texttt{./final/run\_all.sh} rồi biên dịch \texttt{Bao\_cao\_BTL.tex} bằng
-        \texttt{xelatex} (2~lượt).
-    \end{itemize}}
+    \url{https://github.com/phucnguyen1605/gpu-power-analysis}
 \end{itemize}
 
 % ==================== TAI LIEU THAM KHAO ==========================
@@ -352,10 +336,5 @@
     method,'' \emph{J. Amer. Statist. Assoc.}, vol.~78, no.~383, pp.~605--610, 1983,
     doi: 10.1080/01621459.1983.10478017.
 \end{thebibliography}
-
-% ==================== PHU LUC =====================================
-\clearpage
-\appendix
-\input{sections/06_appendix.tex}
 
 \end{document}
