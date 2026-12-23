@@ -1,5 +1,7 @@
-\documentclass{beamer}
-\usetheme{HCMUT}
+\documentclass[10pt]{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{beaver}
 
 \usepackage[utf8]{vietnam}
 \usepackage{lmodern}
@@ -10,24 +12,57 @@
 \usepackage{colortbl}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{tabularx}
 \usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{xcolor}
 
-% Màu xanh Bách khoa (HCMUT_Blue)
-\definecolor{HCMUT_Blue}{RGB}{22, 65, 148}
+% Màu sắc đồng bộ với theme Madrid + beaver của mẫu giảng viên
+\definecolor{BeaverRed}{RGB}{153, 0, 0}
+\definecolor{BeaverLight}{RGB}{240, 232, 232}
+\definecolor{BeaverTint}{RGB}{248, 244, 244}
 
-\setbeamerfont{itemize/enumerate body}{size=\scriptsize}
+% Định dạng cỡ chữ và khoảng cách cân đối
+\setbeamertemplate{navigation symbols}{}
+\setbeamerfont{itemize/enumerate body}{size=\footnotesize}
 \setbeamerfont{itemize/enumerate subbody}{size=\scriptsize}
 \setbeamerfont{block title}{size=\footnotesize,series=\bfseries}
-\setbeamerfont{block body}{size=\scriptsize}
+\setbeamerfont{block body}{size=\footnotesize}
+\setbeamertemplate{itemize item}{\color{BeaverRed}\small$\blacktriangleright$}
+\setbeamertemplate{itemize subitem}{\color{BeaverRed}\scriptsize$\bullet$}
+\setlength{\leftmargini}{1.1em}
 
-\title[Phân tích công suất GPU rời]{Phân tích các yếu tố ảnh hưởng đến\\công suất tiêu thụ của GPU rời}
-\author[L11 -- Nhóm 19]{Lớp L11 -- Nhóm 19}
-\institute{Trường Đại học Bách khoa -- ĐHQG TP.HCM}
-\date{HK261 -- 12/2026}
+% Tắt logo ở góc trang nếu cần dùng vị trí riêng; giữ đúng vị trí logo mẫu
+\logo{\includegraphics[height=0.50cm]{Image/hcmut.png}}
+
+% Thông tin trang bìa theo mẫu của giảng viên
+\title[Phân tích công suất GPU rời]{BÁO CÁO BTL XSTK}
+\subtitle{Phân tích các yếu tố ảnh hưởng đến công suất tiêu thụ của GPU rời}
+\author[L11 -- Nhóm 19]{%
+  \texorpdfstring{%
+    {\small\textbf{GVHD:} ThS. Huỳnh Thái Duy Phương}\\[0.35em]
+    {\footnotesize\textbf{Sinh viên thực hiện (Lớp L11 -- Nhóm 19):}}\\[0.25em]
+    {\footnotesize
+    \renewcommand{\arraystretch}{1.05}%
+    \begin{tabular}{l@{\hspace{1.4em}}l}
+      Nguyễn Hoàng Phúc & 2633036 \\
+      Nguyễn Quốc Đạt   & 2510287 \\
+      Nguyễn Thái Sơn   & 2510216 \\
+      Nguyễn Thanh Lộc  & 2311958 \\
+      Văn Đức Hàng      & 2510303 \\
+    \end{tabular}}%
+  }{L11 -- Nhom 19}%
+}
+\institute[HCMUT]{Khoa Khoa học và Kỹ thuật Máy tính -- ĐH Bách khoa TP.HCM}
+\date[HK261]{TP. HCM, 12/2026}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\Note}[1]{\par\vspace{2pt}{\fontsize{6.2}{7.4}\selectfont\textit{Ghi chú:} #1\par}}
 
 \graphicspath{{Image/}{../figures/}{../generated/}}
 
-% Nạp toàn bộ macro số liệu sinh tự động từ thư mục final/generated/
+% Nạp toàn bộ macro số liệu sinh tự động từ final/generated/
 \input{../generated/overview_numbers.tex}
 \input{../generated/preprocessing_numbers.tex}
 \input{../generated/scope_numbers.tex}
@@ -39,325 +74,776 @@
 
 \begin{document}
 
-% --- Trang bìa ---
-\begin{frame}[plain,t,noframenumbering]
+% ===============================================================
+% Slide 1 [0:00--0:20] Trang bìa
+% ===============================================================
+\begin{frame}[plain]
 \titlepage
 \end{frame}
 
 % ===============================================================
-\section{1. Đặt bài toán}
+\section{1. Tổng quan}
+% ===============================================================
 
-\begin{frame}{1.1 Bài toán thực tế, Câu hỏi chính \& Lộ trình Q1--Q5}
-\scriptsize
-\begin{block}{Câu hỏi nghiên cứu chính (\texttt{Max\_Power}, đơn vị W)}
-\textit{Những đặc điểm kỹ thuật và phân loại nào của GPU rời gắn với mức công suất thiết kế
-tối đa, theo chiều nào và mạnh đến đâu, khi xét đồng thời với nhau?}
+% Slide 2 [0:20--0:45] Bài toán thực tế & Biến đầu ra
+\begin{frame}{1.1 Bài toán thực tế và lựa chọn biến đầu ra}
+\begin{columns}[T,totalwidth=\linewidth]
+\begin{column}{0.54\linewidth}
+\textbf{Ý nghĩa kỹ thuật của \texttt{Max\_Power} (W):}
+\begin{itemize}\setlength{\itemsep}{4pt}
+  \item Quyết định trực tiếp công suất \textbf{bộ nguồn (PSU)}, kích thước \textbf{tản nhiệt} và khả năng lắp đặt trên khung máy laptop.
+  \item Chuẩn khe \textbf{PCIe~x16} cấp tối đa \textbf{75\,W} (theo PCI-SIG): card vượt ngưỡng phải có đầu cấp nguồn phụ.
+\end{itemize}
+\vspace{0.2cm}
+\textbf{Vì sao chọn \texttt{Max\_Power} làm biến phụ thuộc?}
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item Biến định lượng liên tục trên cùng một thang đo $\Rightarrow$ phù hợp kiểm định trung bình và hồi quy tuyến tính.
+\end{itemize}
+\end{column}
+\begin{column}{0.43\linewidth}
+\begin{block}{Loại trừ các ứng viên khác}
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \textbf{Hiệu năng thực tế:} Dữ liệu không ghi nhận điểm \emph{benchmark}.
+  \item \textbf{Giá phát hành (\texttt{Release\_Price}):} Bị khuyết phần lớn giá trị nên không đủ đại diện.
+\end{itemize}
 \end{block}
-
-\vspace{0.08cm}
-\textbf{Bối cảnh \& lưu ý thiết kế:} Khe PCIe~x16 cấp tối đa \textbf{75\,W}; GPU vượt ngưỡng này
-cần nguồn phụ PSU và tản nhiệt lớn hơn. Dữ liệu mang tính quan sát nên báo cáo kết luận về
-\textbf{mối liên hệ thống kê}, không khẳng định quan hệ nhân quả.
-
-\vspace{0.08cm}
-\begin{table}[h]
-\centering
-\resizebox{\linewidth}{!}{%
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}cll@{}}
-\toprule
-\rowcolor{HCMUT_Blue!15}
-\textbf{Câu hỏi} & \textbf{Nội dung} & \textbf{Vai trò trong quy trình} \\
-\midrule
-Q1 & Phân phối \texttt{Max\_Power} và mức nền so mốc $75$\,W & Chọn thang đo ($\ln P$ vs $P$), đặt mốc đọc dự báo \\
-Q2 & Desktop vs Laptop có chênh lệch công suất? & Sàng lọc biến giả \emph{phân khúc} (\texttt{segment}) \\
-Q3 & Nhóm loại bộ nhớ có khác nhau trên $\ln P$? & Sàng lọc \texttt{memory\_type\_group}, kiểm tra trùng thông tin \\
-Q4 & Hãng sản xuất và tương tác hãng $\times$ phân khúc & Quyết định giữ \emph{hãng} và thử tương tác (D2) \\
-Q5 & Xét đồng thời băng thông, tiến trình, VRAM, hãng, phân khúc & \textbf{Mô hình hồi quy bội trả lời câu hỏi chính} \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
+\vspace{0.15cm}
+\begin{alertblock}{Lưu ý bản chất dữ liệu}
+Dữ liệu là \textbf{quan sát} từ sản phẩm thương mại $\Rightarrow$ chỉ kết luận \textbf{mối liên hệ thống kê}, không khẳng định quan hệ nhân quả.
+\end{alertblock}
+\end{column}
+\end{columns}
 \end{frame}
 
-\begin{frame}{1.2 Nguồn dữ liệu \& Kế hoạch phương pháp}
-\scriptsize
-\textbf{Dữ liệu gốc:} Tệp \texttt{All\_GPUs.csv} (\OvwRowsRaw{} dòng $\times$ \OvwColsRaw{} biến,
-Kaggle, \OvwDateMin{}--\OvwDateMax{}). Giữ nguyên nhãn gốc \texttt{ATI} (\DescNATI{} card
-desktop RX~400 kiến trúc Polaris \DescAtiYearMax{}).
+% Slide 3 [0:45--1:15] Câu hỏi nghiên cứu chính & 5 câu hỏi con
+\begin{frame}{1.2 Câu hỏi nghiên cứu và lộ trình Q1--Q5}
+\begin{block}{Câu hỏi nghiên cứu chính}
+\centering\textit{\textbf{Những đặc điểm kỹ thuật và phân loại nào của GPU rời gắn với mức công suất thiết kế tối đa (\texttt{Max\_Power}), theo chiều nào và mạnh đến đâu, khi xét đồng thời với nhau?}}
+\end{block}
 
+\vspace{0.15cm}
+{\footnotesize Câu hỏi chính được chia thành năm câu hỏi con nối tiếp nhau:}
 \vspace{0.08cm}
-\begin{table}[h]
-\centering
+{\centering
 \resizebox{\linewidth}{!}{%
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llll@{}}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}c L{6.2cm} L{6.8cm}@{}}
 \toprule
-\rowcolor{HCMUT_Blue!15}
-\textbf{Bước} & \textbf{Phương pháp} & \textbf{Điều kiện cần kiểm tra} & \textbf{Nếu vi phạm} \\
+\rowcolor{BeaverLight}
+\textbf{Câu hỏi} & \textbf{Nội dung} & \textbf{Vai trò trong bài toán chính} \\
 \midrule
-Q1 ($P$) & Mô tả, $t$ 1 mẫu vs $75$\,W & Độc lập; $\bar{P}$ xấp xỉ chuẩn & Đối chiếu Wilcoxon, KTC theo cụm \\
-Q2 ($P$) & Welch $t$ 2 mẫu & Độc lập; cỡ mẫu lớn (CLT) & Đối chiếu Mann--Whitney $U$ \\
-Q3 ($\ln P$) & ANOVA 1 yếu tố + Games--Howell & Q--Q phần dư; Levene; độc lập & Đối chiếu Welch ANOVA, Kruskal \\
-Q4 ($\ln P$) & ANOVA 2 yếu tố Type III & Thiết kế lệch $\to$ Type III SS & Welch từng phân khúc; SE cụm \\
-Q5 ($\ln P$) & OLS + SE cụm CR1 ($\alpha = \RegAlpha$) & Tuyến tính, Q--Q, BP, VIF, Cook $D$ & SE cụm CR1 (\RegClusters{} cụm), phân tích độ nhạy \\
+\textbf{Q1} & Phân phối \texttt{Max\_Power} và mức nền so với ngưỡng $75$\,W? & Hiểu biến đầu ra, chọn thang đo và đặt mốc đọc dự báo. \\
+\textbf{Q2} & Desktop và Laptop (\texttt{Notebook\_GPU}) có khác nhau? & Sàng lọc biến \emph{phân khúc} và định lượng chênh lệch. \\
+\textbf{Q3} & Các nhóm loại bộ nhớ (\texttt{Memory\_Type}) có khác nhau? & Sàng lọc \emph{loại bộ nhớ}, kiểm tra thông tin độc lập. \\
+\textbf{Q4} & Hãng (\texttt{Manufacturer}) và tương tác hãng $\times$ phân khúc? & Sàng lọc \emph{hãng}, kiểm tra nhu cầu số hạng tương tác. \\
+\textbf{Q5} & Xét đồng thời các thông số kỹ thuật và phân loại? & Xây dựng mô hình hồi quy bội; hợp cùng Q1--Q4 trả lời câu hỏi chính. \\
 \bottomrule
 \end{tabular}%
-}
-\end{table}
+}\par}
+\end{frame}
 
-\vspace{0.06cm}
-\begin{itemize}\setlength{\itemsep}{2pt}
-  \item \textbf{Hai mức ý nghĩa:} $\alpha = 0{,}05$ cho Q1 và sàng lọc (Q2--Q4); siết chặt $\alpha = \RegAlpha$ ở mô hình cuối (Q5) vì $n > 2\,000$ và kiểm định nhiều hệ số đồng thời.
-  \item \textbf{Kiểm tra chuẩn:} \textbf{Đồ thị Q--Q} là căn cứ chính; Shapiro--Wilk chỉ tham khảo vì $n$ lớn.
+% Slide 4 [1:15--1:40] Đặc điểm sơ bộ tập dữ liệu gốc
+\begin{frame}{1.3 Các đặc điểm sơ bộ của tập dữ liệu gốc}
+\noindent{\small\textbf{Nguồn:} Tệp \texttt{All\_GPUs.csv} thuộc bộ \textit{Computer Parts (CPUs and GPUs)} trên Kaggle (Game-Debate và tài liệu hãng), phát hành \OvwDateMin{}--\OvwDateMax{}.}
+
+\vspace{0.2cm}
+\begin{columns}[T,totalwidth=\linewidth]
+\begin{column}{0.48\linewidth}
+\begin{block}{Quy mô \& cơ cấu ban đầu}
+\begin{itemize}\setlength{\itemsep}{4pt}
+  \item \textbf{\OvwRowsRaw{} dòng} $\times$ \textbf{\OvwColsRaw{} biến} mô tả phần cứng.
+  \item Phân loại GPU: \textbf{\OvwDedicatedYes{}} rời, \textbf{\OvwDedicatedNo{}} tích hợp, \textbf{\OvwDedicatedMissing{}} khuyết.
+  \item Tỉ lệ hãng gốc: Nvidia \OvwNvidiaPct{}\%, AMD \OvwAmdPct{}\%, Intel \OvwIntelPct{}\%, ATI \OvwAtiPct{}\%.
 \end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\linewidth}
+\begin{block}{Chất lượng định dạng \& dữ liệu khuyết}
+\begin{itemize}\setlength{\itemsep}{4pt}
+  \item Chỉ \textbf{\OvwDefaultNumericCols/\OvwColsRaw{} cột} ở dạng số; còn lại gắn đơn vị (\texttt{Watts}, \texttt{nm}), lẫn \texttt{MB/sec} và \texttt{GB/sec}.
+  \item Khuyết ẩn bằng ``\texttt{-}'' (\texttt{Core\_Speed}: \OvwCoreSpeedMissingPct{}\%; \texttt{Release\_Price}: \OvwPriceMissingPct{}\%).
+  \item Biến đầu ra \texttt{Max\_Power} khuyết \textbf{\OvwPowerMissing{} dòng (\OvwPowerMissingPct{}\%)}.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+
+\vspace{0.22cm}
+\centering\textit{\color{BeaverRed}\small$\Rightarrow$ Phân tích vai trò biến ở phần Cơ sở lý thuyết trước khi làm sạch và lọc GPU rời.}
 \end{frame}
 
 % ===============================================================
-\section{2. Tiền xử lý}
+\section{2. Cơ sở lý thuyết}
+% ===============================================================
 
-\begin{frame}{2. Tiền xử lý thống nhất ($n = \PreRowsFinal{}$) \& Hệ quả dữ liệu khuyết}
+% Slide 5 [1:40--2:05] Quy trình phân tích 5 bước (Flowchart)
+\begin{frame}{2.1 Quy trình phân tích năm bước nối tiếp}
+\centering
+\vspace{0.15cm}
+\resizebox{0.98\linewidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=BeaverRed, thick, rounded corners=3pt, align=center,
+    inner sep=5pt, fill=BeaverTint, text width=2.45cm, minimum height=1.7cm},
+  arr/.style={-{Stealth[length=2.4mm]}, thick, draw=BeaverRed}
+]
+  \node[box] (clean) at (0,0) {\textbf{1. Mô tả \&\\làm sạch}\\Mục 3 \& 4.1\\trả lời Q1};
+  \node[box] (screen) at (3.1,0) {\textbf{2. Sàng lọc\\biến}\\Mục 4.2--4.4\\(Q2--Q4)};
+  \node[box] (model) at (6.2,0) {\textbf{3. Xây dựng\\mô hình}\\Mục 4.5\\(Q5)};
+  \node[box] (check) at (9.3,0) {\textbf{4. Kiểm tra\\mô hình}\\Điều kiện áp dụng\\\& Độ phù hợp};
+  \node[box] (concl) at (12.4,0) {\textbf{5. Kết luận\\\& đề nghị}\\Mục 5\\Câu hỏi chính};
+  \draw[arr] (clean) -- (screen);
+  \draw[arr] (screen) -- (model);
+  \draw[arr] (model) -- (check);
+  \draw[arr] (check) -- (concl);
+  \draw[arr, dashed] (check.south) -- ++(0,-0.65) -| node[pos=0.25, below]
+    {\footnotesize vi phạm điều kiện $\Rightarrow$ điều chỉnh mô hình} (model.south);
+\end{tikzpicture}%
+}
+\vspace{0.3cm}
 \begin{columns}[T,totalwidth=\linewidth]
-\begin{column}{0.52\linewidth}
-\scriptsize
-\textbf{Làm sạch chuẩn hóa \& sửa lỗi \texttt{(xN)}:}
-\begin{itemize}\setlength{\itemsep}{2pt}
-  \item Tách chuỗi bằng regex fail-fast, đổi \PreBandwidthInMb{} dòng \texttt{MB/sec} $\to$ \texttt{GB/s}, đánh dấu \PreCellsMarkedMissing{} ô khuyết ẩn.
-  \item Nhân trả hệ số $N$ cho \PreRopsMultiplier{} dòng \texttt{a (xN)}: sai lệch đẳng thức texture giảm $\PreTextureMismatchBefore \to \PreTextureMismatchAfter$, băng thông $\PreBandwidthMismatchBefore \to \PreBandwidthMismatchAfter$; xóa giá trị lỗi \texttt{1\,W}.
-  \item \textbf{Loại \texttt{Core\_Speed}:} khuyết \PreCoreMissingInFinalPct{}\% và tương quan mạnh với tiến trình ($r=\PreCoreProcessCorr$), năm ($r=\PreCoreYearCorr$) $\Rightarrow$ tránh mất mẫu; chấp nhận sai lệch do bỏ sót biến dồn một phần vào băng thông và tiến trình.
+\begin{column}{0.48\linewidth}
+\begin{block}{Nguyên tắc xuyên suốt}
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item Các kiểm định 1--2 mẫu và ANOVA là công cụ \textbf{sàng lọc}, không phải bài toán rời rạc.
+  \item Không loại/giữ biến máy móc theo một $p$-value đơn lẻ.
 \end{itemize}
+\end{block}
 \end{column}
-\begin{column}{0.45\linewidth}
-\scriptsize
-\textbf{Bảng lọc phạm vi (quyết định D7):}
-\vspace{0.06cm}
+\begin{column}{0.48\linewidth}
+\begin{block}{Vòng lặp kiểm chứng}
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item Phát hiện vi phạm (phương sai thay đổi, cụm kiến trúc, điểm ảnh hưởng) $\Rightarrow$ quay lại điều chỉnh mô hình bằng SE vững, biến đổi log hoặc kiểm tra độ nhạy.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% Slide 6 [2:05--2:35] Phân tích biến ứng viên & vai trò biến
+\begin{frame}{2.2 Biến giải thích ứng viên và phân vai trò biến}
+\noindent{\footnotesize Chỉ giữ \textbf{GPU rời} (GPU tích hợp dùng chung nguồn/tản nhiệt với CPU nên \texttt{Max\_Power} khác bản chất).}
+
+\vspace{0.1cm}
+{\centering
 \resizebox{\linewidth}{!}{%
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lrr@{}}
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}L{3.8cm} c L{9.6cm}@{}}
 \toprule
-\rowcolor{HCMUT_Blue!15}
-\textbf{Bước lọc} & \textbf{Loại} & \textbf{Còn lại} \\
+\rowcolor{BeaverLight}
+\textbf{Biến trong dữ liệu} & \textbf{Loại} & \textbf{Cơ sở kỹ thuật \& vai trò} \\
 \midrule
-Tệp gốc & --- & \PreRowsRaw{} \\
-Bỏ GPU tích hợp / NA & \the\numexpr\PreIntegrated+\PreUnknownDedicated\relax{} & \PreRowsDedicated{} \\
-Bỏ card đa GPU (\texttt{SLI/X2/...}) & \PreMultiGpuRemoved{} & \PreRowsSingleGpu{} \\
-Bỏ card chưa phát hành & \PreUnreleasedRemoved{} & \PreRowsReleased{} \\
-Bỏ dòng thiếu biến phân tích & \PreIncompleteRemoved{} & \textbf{\PreRowsFinal{}} \\
+\texttt{Max\_Power} (W) & Đầu ra & Công suất thiết kế tối đa; biến phụ thuộc chung cho Q1--Q5. \\
+\texttt{Memory\_Bandwidth} (GB/s) & Định lượng & Phản ánh độ rộng bus và tốc độ truyền dữ liệu (quy mô chip). \\
+\texttt{Process} (nm) & Định lượng & Giảm điện áp/transistor nhưng tăng mật độ $\Rightarrow$ kiểm tra khi cố định biến khác. \\
+\texttt{Memory} (GB) & Định lượng & Số chip nhớ VRAM và tín hiệu phân khúc sản phẩm. \\
+\texttt{Notebook\_GPU} & Phân loại & Giới hạn pin/tản nhiệt khung máy laptop; sàng lọc ở Q2. \\
+\texttt{Memory\_Type} & Phân loại & Phản ánh thế hệ công nghệ lẫn phân khúc; sàng lọc ở Q3. \\
+\texttt{Manufacturer} & Phân loại & Khác biệt chiến lược/kiến trúc hãng \& tương tác phân khúc; Q4. \\
 \bottomrule
 \end{tabular}%
-}
-\vspace{0.08cm}
-\begin{itemize}\setlength{\itemsep}{2pt}
-  \item Tập sạch: \textbf{\PreDesktop{}} Desktop, \textbf{\PreLaptop{}} Laptop (\PreReleaseYearMin{}--\PreReleaseYearMax{}). Giữ thêm \ScopeKept{} card thiếu \texttt{TMUs}/năm giúp giảm lệch Nvidia--AMD từ $-0{,}4$ xuống $0{,}1$\,W.
-  \item Khuyết thiên về card cũ ($p$~\PreMissingYearP{}) $\Rightarrow$ đại diện chính từ 2006 trở đi.
+}\par}
+
+\vspace{0.12cm}
+{\scriptsize\sloppy
+\textbf{Ba nhóm cột bổ trợ:}
+\begin{itemize}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+  \item \emph{Kiểm tra vật lý:} \texttt{TMUs}, \texttt{ROPs}, \texttt{Texture\_Rate}, \texttt{Boost\_Clock}, \texttt{Memory\_Bus}, \texttt{Memory\_Speed}.
+  \item \emph{Phạm vi \& cụm:} \texttt{Dedicated}, \texttt{Release\_Date}, \texttt{Name}, \texttt{Architecture}.
+  \item \emph{Loại trừ:} \texttt{PSU}, \texttt{Power\_Connector} (hậu công suất); \texttt{Pixel\_Rate}, \texttt{Shader} (trùng thông tin); \texttt{Release\_Date} (đại diện tiến bộ công nghệ đã nằm trong tiến trình/băng thông).
+\end{itemize}\par}
+\end{frame}
+
+% Slide 7 [2:35--3:05] Thang đo ln(P) & Kế hoạch phương pháp
+\begin{frame}{2.3 Lựa chọn thang đo và kế hoạch phương pháp Q1--Q5}
+\noindent{\footnotesize\textbf{Dự kiến thang đo:} Công suất dương và các thông số thường tác động theo \emph{tỉ lệ} $\Rightarrow$ dùng thang \textbf{$\ln P$} cho ANOVA và hồi quy (Q3--Q5) để ổn định phương sai, tuyến tính hóa quan hệ và đọc hệ số theo \%; giữ thang gốc \textbf{W} cho Q1--Q2 để đối chiếu trực tiếp mốc $75$\,W.}
+
+\vspace{0.14cm}
+{\centering
+\resizebox{\linewidth}{!}{%
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.24}
+\begin{tabular}{@{}c L{2.2cm} L{3.0cm} L{3.0cm} L{2.6cm}@{}}
+\toprule
+\rowcolor{BeaverLight}
+\textbf{Câu hỏi} & \textbf{Biến} & \textbf{Phương pháp chính} & \textbf{Điều kiện cần kiểm tra} & \textbf{Nếu vi phạm} \\
+\midrule
+\textbf{Q1} & $P$ & Mô tả, $t$ 1 mẫu ($\mu_0=75$\,W) & Độc lập; $\bar{P}$ xấp xỉ chuẩn & Wilcoxon; KTC cụm \\
+\textbf{Q2} & $P \sim$ phân khúc & Welch $t$ 2 mẫu độc lập & Độc lập; cỡ mẫu lớn (CLT) & Mann--Whitney $U$ \\
+\textbf{Q3} & $\ln P \sim$ loại bộ nhớ & ANOVA 1 yếu tố, Tukey / GH & Chuẩn phần dư; Levene; độc lập & Welch ANOVA; Kruskal \\
+\textbf{Q4} & $\ln P \sim$ hãng $\times$ phân khúc & ANOVA 2 yếu tố (Type III SS) & Như trên; đủ cỡ mẫu các ô & Hiệu ứng đơn; thang W \\
+\textbf{Q5} & $\ln P \sim$ biến qua sàng lọc & Hồi quy bội (OLS log) & Tuyến tính, Q--Q, BP, VIF, Cook & SE cụm CR1; độ nhạy \\
+\bottomrule
+\end{tabular}%
+}\par}
+\Note{Tất cả các bài toán thống kê được gắn trực tiếp với một câu hỏi con và biến cụ thể trong dữ liệu GPU, không lặp lại công thức giáo trình.}
+\end{frame}
+
+% Slide 8 [3:05--3:30] Mô hình tổng quát, Quy ước kiểm định & Python
+\begin{frame}{2.4 Mô hình tổng quát, quy ước kiểm định và công cụ}
+\begin{block}{Dạng mô hình hồi quy cơ sở dự kiến (Q5)}
+\centering\normalsize
+$\ln P_i = \beta_0 + \beta_1 \ln B_i + \beta_2 L_i + \beta_3 \ln M_i + \sum_{h} \gamma_h D_{ih} + \delta N_i + \varepsilon_i$
+\end{block}
+{\scriptsize\centering Với $\ln B, \ln M$: tăng $1\%$ biến $\Rightarrow$ công suất đổi $\approx \beta_j\%$; với $L$ và biến giả: tác động chính xác $100(e^\beta - 1)\%$.\par}
+
+\vspace{0.18cm}
+\begin{columns}[T,totalwidth=\linewidth]
+\begin{column}{0.48\linewidth}
+{\footnotesize\textbf{Quy ước điều kiện \& mức ý nghĩa:}}
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \textbf{Tính chuẩn:} \textbf{Đồ thị Q--Q} là căn cứ chính; Shapiro--Wilk chỉ tham khảo vì $n$ lớn.
+  \item \textbf{Cụm kiến trúc:} Sai số chuẩn vững \textbf{CR1} khắc phục phụ thuộc nội cụm và phương sai đổi.
+  \item \textbf{Hai tầng $\alpha$:} Sàng lọc Q1--Q4 dùng $\alpha = 0{,}05$; mô hình cuối Q5 siết \textbf{$\alpha = \RegAlpha$} (kèm độ lớn hiệu ứng).
+\end{itemize}
+\end{column}
+\begin{column}{0.48\linewidth}\sloppy
+{\footnotesize\textbf{Cấu trúc dữ liệu \& hàm Python:}}
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \textbf{Dữ liệu:} \texttt{pandas.DataFrame}, \texttt{Series} (lưu \texttt{.parquet}), ma trận \texttt{numpy.ndarray}.
+  \item \textbf{Sàng lọc:} \texttt{preprocess.*}, \texttt{ttest\_1samp}, \texttt{wilcoxon}, \texttt{ttest\_ind}, \texttt{mannwhitneyu}, \texttt{anova\_oneway}, \texttt{kruskal}, \texttt{anova\_lm}.
+  \item \textbf{Hồi quy:} \texttt{sm.OLS}, \texttt{get\_robustcov\_results}, \texttt{variance\_inflation\_factor}, \texttt{het\_breuschpagan}, \texttt{GroupKFold}.
 \end{itemize}
 \end{column}
 \end{columns}
 \end{frame}
 
 % ===============================================================
-\section{3. Mô tả \& Sàng lọc}
+\section{3. Tiền xử lý}
+% ===============================================================
 
-\begin{frame}{3.1 Q1: Phân phối công suất, Mốc $75$\,W \& Chọn thang $\ln P$}
-\begin{table}[h]
+% Slide 9 [3:30--4:00] Chuẩn hóa đơn vị & sửa lỗi vật lý
+\begin{frame}{3.1 Chuẩn hóa đơn vị và sửa lỗi nhập liệu \texttt{(xN)}}
+\noindent{\footnotesize Nguyên tắc: \textbf{bất biến dữ liệu gốc}, \textbf{không điền giá trị nhân tạo}, mọi phân tích Mục 4 dùng chung một bộ dữ liệu sạch.}
+
+\vspace{0.16cm}
+\begin{columns}[T,totalwidth=\linewidth]
+\begin{column}{0.48\linewidth}
+\begin{block}{Chuẩn hóa chuỗi \& đơn vị}
+\begin{itemize}\setlength{\itemsep}{4pt}
+  \item Tách đơn vị bằng regex fail-fast, ép kiểu số.
+  \item Quy đổi \textbf{\PreBandwidthInMb{} dòng} ghi \texttt{MB/sec} sang \texttt{GB/s} (tránh sai $1\,000\times$).
+  \item Đánh dấu \textbf{\PreCellsMarkedMissing{} ô khuyết ẩn} (chuỗi rỗng, ``\texttt{-}'', ``\texttt{Unknown Release Date}'').
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\linewidth}
+\begin{block}{Sửa lỗi dựa trên đẳng thức vật lý}
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \textbf{\PreRopsMultiplier{} dòng \texttt{a (xN)}:} \texttt{TMUs} và \texttt{Memory\_Bus} bị chia $N$. Trong đó \textbf{\PreTextureMismatchBefore{} dòng} đủ xung nhịp kiểm chứng (\PreTextureUntestable{} dòng khuyết xung nhịp); sau nhân lại $N$, xung đột texture giảm $\PreTextureMismatchBefore \to \textbf{\PreTextureMismatchAfter}$, băng thông $\PreBandwidthMismatchBefore \to \textbf{\PreBandwidthMismatchAfter}$.
+  \item \textbf{Lỗi \texttt{1\,W}:} 2 card cùng chip ghi \PreInvalidPowerSiblingWatts{}\,W $\Rightarrow$ gán thành khuyết thay vì tự điền.
+  \item \textbf{Cực trị thật:} Giữ nguyên \PreLowPowerLaptopCards{} laptop $< 10$\,W và card $375$\,W để xét Cook ở Q5.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% Slide 10 [4:00--4:30] Phạm vi lọc & làm rõ nhãn ATI
+\begin{frame}{3.2 Phạm vi lọc quan sát và cơ cấu nhãn hãng}
+\begin{columns}[T,totalwidth=\linewidth]
+\begin{column}{0.56\linewidth}
 \centering
 \resizebox{\linewidth}{!}{%
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.26}
+\begin{tabular}{@{}L{4.0cm} r r@{}}
+\toprule
+\rowcolor{BeaverLight}
+\textbf{Bước lọc} & \textbf{Loại} & \textbf{Còn lại} \\
+\midrule
+Tệp gốc \texttt{All\_GPUs.csv} & $0$ & \PreRowsRaw{} \\
+Bỏ GPU tích hợp / không rõ & \the\numexpr\PreIntegrated+\PreUnknownDedicated\relax{} & \PreRowsDedicated{} \\
+Bỏ card nhiều GPU (\texttt{SLI/X2}) & \PreMultiGpuRemoved{} & \PreRowsSingleGpu{} \\
+Bỏ card chưa phát hành & \PreUnreleasedRemoved{} & \PreRowsReleased{} \\
+Bỏ dòng thiếu biến bắt buộc & \PreRowsIncomplete{} & \textbf{\PreRowsFinal{}} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{0.12cm}
+{\footnotesize Bộ cuối: \textbf{\PreRowsFinal{} GPU rời một chip} (\textbf{\PreDesktop{}} Desktop, \textbf{\PreLaptop{}} Laptop), giai đoạn \PreReleaseYearMin{}--\PreReleaseYearMax{}.}
+\end{column}
+\begin{column}{0.41\linewidth}
+\begin{block}{Lưu ý nhãn hãng sau lọc}
+\begin{itemize}\setlength{\itemsep}{4pt}
+  \item \textbf{Intel:} \PreIntelCards{} card rời còn lại đều thiếu biến bắt buộc $\Rightarrow$ không còn trong tập cuối.
+  \item \textbf{Nhãn \texttt{ATI} (\DescNATI{} card):} Toàn bộ đều là dòng \textbf{Radeon RX~400 (RX~460/470/480)} đời Polaris của AMD (\DescAtiChips{} chip, năm \DescAtiYearMax{}) bị ghi tên cũ từ Kaggle.
+  \item Giữ nguyên nhãn gốc để minh bạch; hiểu ``ATI'' trong bài là dòng RX~400.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% Slide 11 [4:30--4:55] Dữ liệu khuyết & lý do loại Core_Speed
+\begin{frame}{3.3 Dữ liệu khuyết và quyết định loại \texttt{Core\_Speed}}
+\begin{columns}[T,totalwidth=\linewidth]
+\begin{column}{0.50\linewidth}
+\begin{block}{Không điền trung vị \& kiểm tra MCAR}
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item Loại \textbf{\PreRowsIncomplete{} dòng (\PreRowsIncompletePct{}\%)} thiếu biến bắt buộc (\PrePowerMissing{} thiếu \texttt{Max\_Power}).
+  \item Điền trung vị làm \PrePowerAtMedianImputed{}\% card trùng giá trị, ĐLC giảm giả tạo $\PrePowerSdDropped \to \PrePowerSdImputed$\,W.
+  \item \textbf{Khuyết không ngẫu nhiên:} Card thiếu cũ hơn (\PreMissingMeanYear{} vs \PreObservedMeanYear{}, $p$~\PreMissingYearP{}) và nhiều AMD hơn (\PreMissingAmdPct{}\% vs \PreObservedAmdPct{}\%).
+  \item So sánh trước vs sau lọc giữ ổn định: chênh Nvidia$-$AMD ($\PreNvidiaMinusAmdAll$ vs $\PreNvidiaMinusAmdFinal$\,W); Desktop $>75$\,W ($\PreAllDesktopAuxPct{}\%$ vs $\PreFinalDesktopAuxPct{}\%$).
+  \item Chỉ \PreRowsBeforeTwoThousandSix{} card trước 2006 $\Rightarrow$ đại diện chính \textbf{2006--\PreReleaseYearMax{}}.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.46\linewidth}
+\begin{block}{Lý do giữ \texttt{Core\_Speed} ngoài mô hình}
+\begin{itemize}\setlength{\itemsep}{3.5pt}
+  \item Khuyết \textbf{\PreCoreMissingInFinalPct{}\%} trên tập phân tích.
+  \item Nếu ép đủ: chỉ còn \PreRowsIfCoreRequired{} dòng, mất thiên lệch nhóm công suất thấp (mất TB \PreCoreMissingPowerMean{}\,W vs còn \PreCoreKnownPowerMean{}\,W).
+  \item Tương quan mạnh với tiến trình ($r = \PreCoreProcessCorr$) và năm phát hành ($r = \PreCoreYearCorr$).
+  \item Giữ \ScopeKept{} card thiếu \texttt{TMUs}/năm phát hành (phần lớn laptop đời cũ).
+\end{itemize}
+\end{block}
+\vspace{0.08cm}
+{\scriptsize\textit{Hệ quả:} Chấp nhận sai lệch bỏ sót biến và ghi nhận rõ ở phần Hạn chế.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ===============================================================
+\section{4. Kết quả}
+% ===============================================================
+
+% Slide 12 [4:55--5:25] Q1: Thống kê mô tả
+\begin{frame}{4.1a Q1: Thống kê mô tả và phân phối công suất}
+\vspace{0.02cm}
+{\centering
+\resizebox{\linewidth}{!}{%
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrrrrrrrr@{}}
 \toprule
-\rowcolor{HCMUT_Blue!15}
-\textbf{Biến ($n = \DescN{}$)} & \textbf{TB} & \textbf{ĐLC} & \textbf{Min} & \textbf{$Q_1$} & \textbf{Trung vị} & \textbf{$Q_3$} & \textbf{Max} & \textbf{Skew} & \textbf{Skew (ln)} \\
+\rowcolor{BeaverLight}
+\textbf{Variable} & \textbf{Mean} & \textbf{SD} & \textbf{Min} & \textbf{$Q_1$} & \textbf{Median} & \textbf{$Q_3$} & \textbf{Max} & \textbf{Skew} & \textbf{Skew (ln)} \\
 \midrule
 \csname @@input\endcsname ../generated/descriptive_summary_rows.tex
 \bottomrule
 \end{tabular}%
-}
-\end{table}
-
-\vspace{-0.05cm}
+}\par}
+\Note{Tính trên $n = \DescN{}$ GPU rời sạch; Skew và Skew (ln) là hệ số bất đối xứng thang gốc và logarit.}
+\vspace{0.05cm}
 \begin{columns}[T,totalwidth=\linewidth]
-\begin{column}{0.53\linewidth}
+\begin{column}{0.66\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.45\textheight,keepaspectratio]{desc_power_distribution.pdf}
+\includegraphics[width=\linewidth,height=0.56\textheight,keepaspectratio]{desc_power_distribution.pdf}
 \end{column}
-\begin{column}{0.44\linewidth}
-\scriptsize
-\begin{itemize}\setlength{\itemsep}{2.5pt}
-  \item \textbf{So với mốc $75$\,W (Q1):} \DescAboveAuxPct{}\% card vượt $75$\,W; kiểm định $t$ một mẫu $t = \DescOneSampleT$ ($p$~\DescOneSampleP{}), KTC $95\%$ theo \DescOneSampleClusters{} cụm kiến trúc là $[\DescOneSampleClusterCiLow;\ \DescOneSampleClusterCiHigh]$\,W (rộng gấp $\DescOneSampleWidthRatio\times$).
-  \item \textbf{Vì sao chọn $\ln P$ cho Q3--Q5?} ĐLC giữa Desktop và Laptop thu gọn từ tỉ số $\DescSdRatio$ lần xuống gần bằng nhau ($\DescLogSdDesktop$ vs $\DescLogSdLaptop$); quan hệ với $\ln B$ thẳng hơn ($r = \DescCorrLogPowerLogBandwidth$ so với $\DescCorrRawPowerBandwidth$).
-\end{itemize}
+\begin{column}{0.32\linewidth}
+{\scriptsize
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item Phân phối dạng \textbf{thang bậc} do hãng làm tròn mức công suất (75, 150, 250\,W).
+  \item Trần \textbf{375\,W} = khe PCIe (75\,W) + 2 đầu 8-pin ($2 \times 150$\,W).
+  \item Thang $\ln P$ không đối xứng (skew $\DescPowerSkew \to \DescLogPowerSkew$) vì \DescBelowTwenty{} card $< 20$\,W kéo đuôi trái.
+\end{itemize}}
 \end{column}
 \end{columns}
 \end{frame}
 
-\begin{frame}{3.2 Q2: Kiểm định hai mẫu Desktop vs Laptop}
+% Slide 13 [5:25--5:50] Q1: Kiểm định 1 mẫu vs 75 W & Chọn thang đo
+\begin{frame}{4.1b Q1: Kiểm định một mẫu với $75$\,W và chọn thang $\ln P$}
 \begin{columns}[T,totalwidth=\linewidth]
 \begin{column}{0.49\linewidth}
-\scriptsize
-\textbf{Trên thang gốc (W):}
-\begin{itemize}\setlength{\itemsep}{2.5pt}
-  \item Desktop ($n=\TwoSampleNDesktop$, TB $\TwoSampleMeanDesktop{}$\,W, ĐLC $\TwoSampleSdDesktop$) cao hơn Laptop ($n=\TwoSampleNLaptop$, TB $\TwoSampleMeanLaptop{}$\,W, ĐLC $\TwoSampleSdLaptop$) \textbf{\TwoSampleDiff{}\,W} (gấp $\TwoSampleRatio\times$, Cohen's $d = \TwoSampleCohenD$).
-  \item Welch $t = \TwoSampleT$ ($\mathit{df} \approx \TwoSampleDf$, $p$~\TwoSampleP{}); Mann--Whitney $U$ ($p$~\TwoSampleMannP{}). KTC cụm $95\%$: $[\TwoSampleClusterCiLow;\ \TwoSampleClusterCiHigh]$\,W (rộng gấp $\TwoSampleClusterWidthRatio\times$).
+\begin{block}{Kiểm định 1 mẫu ($H_0\colon \mu = 75$, $H_1\colon \mu > 75$\,W)}
+\begin{itemize}\setlength{\itemsep}{4pt}
+  \item \textbf{\DescAboveAux{} card (\DescAboveAuxPct{}\%)} vượt mốc 75\,W (nhưng mẫu gộp gồm cả laptop không dùng khe PCIe).
+  \item Kiểm định $t$: $t = \DescOneSampleT$ ($\mathit{df} = \DescOneSampleDf$, $p$~\DescOneSampleP{}); đối chứng Wilcoxon $p$~\DescOneSampleWilcoxonP{}.
+  \item KTC 95\% độc lập: $[\DescOneSampleCiLow;\ \DescOneSampleCiHigh]$\,W.
+  \item \textbf{KTC 95\% theo \DescOneSampleClusters{} cụm:} $[\DescOneSampleClusterCiLow;\ \DescOneSampleClusterCiHigh]$\,W (\textbf{rộng gấp $\DescOneSampleWidthRatio\times$}) $\Rightarrow$ minh chứng phải xử lý phụ thuộc cụm ở Q5!
 \end{itemize}
-\vspace{0.06cm}
-\textbf{Khi cố định băng thông ($\ln P \sim \ln B + \text{segment}$):}
-\begin{itemize}\setlength{\itemsep}{2.5pt}
-  \item $R^2$ tăng từ $\TwoSampleBaseRsq$ lên $\TwoSampleFullRsq$ ($+\TwoSampleAddedRsqPoints$ điểm \%). Ở cùng băng thông, Laptop vẫn thấp hơn khoảng \textbf{\TwoSampleLaptopLowerPct\%} ($p_{\text{cụm}}$~\TwoSampleLaptopClusterP{}).
-  \item \textbf{Quyết định:} Đưa \emph{phân khúc} vào mô hình hồi quy Q5.
+\end{block}
+\end{column}
+\begin{column}{0.47\linewidth}
+\begin{block}{Hai lý do chọn $\ln P$ cho Q3--Q5}
+\begin{itemize}\setlength{\itemsep}{5pt}
+  \item \textbf{Ổn định phương sai:} Trên thang gốc, ĐLC Desktop gấp \textbf{$\DescSdRatio\times$} Laptop ($\DescSdDesktop$ vs $\DescSdLaptop$\,W); trên thang $\ln P$, hai ĐLC gần bằng nhau (\textbf{$\DescLogSdDesktop$} vs \textbf{$\DescLogSdLaptop$}).
+  \item \textbf{Tuyến tính hóa quan hệ:} Tương quan với băng thông tăng từ $r = \DescCorrRawPowerBandwidth$ ($P$ vs $B$) lên \textbf{$r = \DescCorrLogPowerLogBandwidth$} ($\ln P$ vs $\ln B$).
+\end{itemize}
+\end{block}
+\vspace{0.08cm}
+{\scriptsize\textit{Lưu ý:} Giả định phân phối chuẩn áp lên \emph{phần dư} của mô hình, không phải phân phối chung gộp Desktop + Laptop.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% Slide 14: Khám phá trực quan theo biến phân loại -> Q2--Q4
+\begin{frame}{4.1c Khám phá trực quan theo biến phân loại}
+\centering
+\includegraphics[width=0.96\linewidth,height=0.45\textheight,keepaspectratio]{desc_power_by_group.pdf}\\[0pt]
+{\fontsize{6.5}{7.5}\selectfont $\ln P$ theo phân khúc, hãng sản xuất và loại bộ nhớ}
+\vspace{0.04cm}
+\begin{minipage}[t]{0.92\linewidth}
+\begin{block}{Định hướng ba câu hỏi sàng lọc (Q2--Q4)}
+{\fontsize{6.5}{7.8}\selectfont
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Q2 -- Phân khúc:} Desktop trung vị \DescMedianDesktop{}\,W vs Laptop \DescMedianLaptop{}\,W; chênh lệch còn giữ khi cố định $\ln B$?
+  \item \textbf{Q3 -- Loại bộ nhớ:} DDR3 mới hơn GDDR3 nhưng công suất thấp (\DescLaptopPctDdrThree{}\% laptop); có còn thông tin riêng?
+  \item \textbf{Q4 -- Hãng $\times$ phân khúc:} Nvidia hơn AMD \DescNvidiaOverAmdDesktop\% (Desktop) vs \DescNvidiaOverAmdLaptop\% (Laptop) $\Rightarrow$ kiểm định tương tác.
+\end{itemize}}
+\end{block}
+\end{minipage}
+\end{frame}
+
+% Slide 15: Khám phá trực quan theo thông số liên tục -> Q5
+\begin{frame}{4.1d Khám phá trực quan theo thông số liên tục}
+\centering
+\includegraphics[width=0.96\linewidth,height=0.43\textheight,keepaspectratio]{desc_power_vs_specs.pdf}\\[0pt]
+{\fontsize{6.5}{7.5}\selectfont $\ln P$ theo băng thông bộ nhớ ($\ln B$), tiến trình ($L$) và dung lượng VRAM ($\ln M$)}
+\vspace{0.04cm}
+\begin{minipage}[t]{0.92\linewidth}
+\begin{block}{Quan hệ tuyến tính và định hướng mô hình hồi quy (Q5)}
+{\fontsize{6.5}{7.8}\selectfont
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Băng thông ($\ln B$):} Quan hệ tuyến tính mạnh nhất với $\ln P$ ($r = \DescCorrLogPowerLogBandwidth$), làm biến kiểm soát cốt lõi.
+  \item \textbf{Tiến trình ($L$, nm):} Tiến trình nhỏ dần gắn với hiệu quả năng lượng cải thiện theo thế hệ GPU.
+  \item \textbf{VRAM ($\ln M$):} Đồng biến mạnh với $\ln B$ $\Rightarrow$ cần kiểm tra đa cộng tuyến (VIF) khi đưa vào Q5.
+\end{itemize}}
+\end{block}
+\end{minipage}
+\end{frame}
+
+% Slide 15 [6:20--6:50] Q2: Kiểm định 2 mẫu Desktop vs Laptop
+\begin{frame}{4.2 Q2: Kiểm định hai mẫu Desktop và Laptop}
+\vspace{0.02cm}
+{\centering
+\resizebox{0.92\linewidth}{!}{%
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\rowcolor{BeaverLight}
+\textbf{Phân khúc} & \textbf{Số card} & \textbf{Nhãn KT} & \textbf{Trung bình} & \textbf{ĐLC} & \textbf{Trung vị} & \textbf{$> 75$\,W (\%)} \\
+\midrule
+\csname @@input\endcsname ../generated/two_sample_groups.tex
+\bottomrule
+\end{tabular}%
+}\par}
+\Note{Tách riêng tỉ lệ vượt ngưỡng $75$\,W khắc phục hạn chế gộp mẫu ở Q1; ``Nhãn KT'' là số nhãn kiến trúc.}
+
+\vspace{0.14cm}
+\begin{columns}[T,totalwidth=\linewidth]
+\begin{column}{0.48\linewidth}
+\begin{block}{Kiểm định Welch trên thang gốc (W)}
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item ĐLC gấp $\TwoSampleSdRatio\times$ $\Rightarrow$ dùng \textbf{Welch $t$}: $t = \TwoSampleT$ ($\mathit{df}\approx\TwoSampleDf$, $p$~\TwoSampleP{}).
+  \item Chênh lệch \textbf{\TwoSampleDiff{}\,W} (gấp $\TwoSampleRatio\times$, Cohen's $d = \TwoSampleCohenD$); Mann--Whitney $U$: $p$~\TwoSampleMannP{} (xác suất vượt \TwoSampleSuperiorityPct\%).
+  \item KTC 95\% cụm: $[\TwoSampleClusterCiLow;\ \TwoSampleClusterCiHigh]$\,W (rộng gấp $\TwoSampleClusterWidthRatio\times$).
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\linewidth}
+\begin{block}{Đóng góp riêng ngoài băng thông ($\ln P$)}
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item Thêm \emph{phân khúc} vào $\ln P \sim \ln B$: $R^2$ tăng $\TwoSampleBaseRsq \to \TwoSampleFullRsq$ ($+\TwoSampleAddedRsqPoints$ điểm \%).
+  \item Khoảng \TwoSampleBandwidthSharePct\% khác biệt đi kèm băng thông; ở cùng $\ln B$, Laptop vẫn thấp hơn \textbf{\TwoSampleLaptopLowerPct\%} ($p_{\text{cụm}}$~\TwoSampleLaptopClusterP{}).
+  \item \textbf{Quyết định:} Giữ biến giả \emph{phân khúc} cho Q5.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% Slide 17: Q3: ANOVA 1 yếu tố loại bộ nhớ
+\begin{frame}{4.3 Q3: ANOVA một yếu tố theo loại bộ nhớ ($\ln P$)}
+\begin{columns}[T,totalwidth=\linewidth]
+\begin{column}{0.53\linewidth}
+\resizebox{\linewidth}{!}{%
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\rowcolor{BeaverLight}
+\textbf{Nhóm} & \textbf{Số card} & \textbf{Nhãn KT} & \textbf{TB $\ln P$} & \textbf{ĐLC} & \textbf{$e^{\text{TB}}$ (W)} & \textbf{Laptop (\%)} \\
+\midrule
+\csname @@input\endcsname ../generated/anova_one_groups.tex
+\bottomrule
+\end{tabular}%
+}
+\Note{Xét $n = \AnovaOneN$ card (bỏ ``Other'' \AnovaOneOtherN{} card). GDDR5X chỉ gồm \AnovaOneChipsGddrFiveX{} nhãn kiến trúc Pascal.}
+\vspace{0.05cm}
+{\scriptsize
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \textbf{(i) Độc lập:} \AnovaOneChips{} nhãn KT $\Rightarrow$ $p$ cổ điển lạc quan. \textbf{(ii) Chuẩn:} Lệch đuôi trái; nhóm nhỏ nhất có \AnovaOneNDdrTwo{} ($\ge 30$). \textbf{(iii) Phương sai:} Levene $W = \AnovaOneLeveneW$, $p$~\AnovaOneLeveneP{} (ĐLC gấp $\AnovaOneSdRatio\times$).
+  \item \textbf{Kết quả:} $F = \AnovaOneF$ ($\eta^2 = \AnovaOneEtaSq$), Welch $F = \AnovaOneWelchF$, Kruskal $H = \AnovaOneKruskalH$ (đều $p < 0{,}001$). Games--Howell tách \textbf{9/10 cặp} (chỉ \AnovaOnePostNonSigList{} không khác; đồng thuận 10/10 cặp với Tukey HSD).
+  \item \textbf{Ngoài $\ln B$ + phân khúc:} $R^2$ tăng $\AnovaOneBaseRsq \to \AnovaOneFullRsq$ ($+\AnovaOneAddedRsqPoints$ điểm \%, $p_{\text{cụm}}$~\AnovaOneAddedClusterP{}; chênh nhẹ so với $\TwoSampleFullRsq$ do bỏ 18 card ``Other'') $\Rightarrow$ giữ thử ở Q5 cùng VIF.
+\end{itemize}}
+\end{column}
+\begin{column}{0.45\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{anova_one_residual_qq.pdf}\\
+{\scriptsize Q--Q phần dư ANOVA 1 yếu tố ($\ln P$)}
+\end{column}
+\end{columns}
+\end{frame}
+
+% Slide 18: Q4: ANOVA 2 yếu tố Hãng x Phân khúc
+\begin{frame}{4.4 Q4: ANOVA hai yếu tố Hãng $\times$ Phân khúc ($\ln P$)}
+\noindent{\scriptsize $N = \AnovaTwoN$ card Nvidia \& AMD (\AnovaTwoChips{} nhãn KT; bỏ \AnovaTwoAtiN{} card ATI không có laptop). Mã hóa \texttt{Sum} cho \textbf{Type III SS} ($\alpha = 0{,}05$, $f_{\text{crit}} = \AnovaTwoFCrit$).}\\[2pt]
+\begin{center}
+\vspace{-0.18cm}
+\includegraphics[width=0.80\linewidth,height=0.35\textheight,keepaspectratio]{anova_two_interaction.pdf}\\[0pt]
+{\fontsize{6.2}{7.2}\selectfont Trung bình $\pm 95\%$ KTC trên $\ln P$ (trái) và W (phải)}
+\vspace{-0.18cm}
+\end{center}
+\begin{columns}[T,totalwidth=\linewidth]
+\begin{column}{0.45\linewidth}
+\resizebox{\linewidth}{!}{%
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\rowcolor{BeaverLight}
+\textbf{Nguồn} & \textbf{$SS$} & \textbf{$df$} & \textbf{$MS$} & \textbf{$F$} & \textbf{$p$} & \textbf{$\eta_p^2$} \\
+\midrule
+\csname @@input\endcsname ../generated/anova_two_table.tex
+\bottomrule
+\end{tabular}%
+}
+\end{column}
+\begin{column}{0.53\linewidth}
+{\setbeamerfont{itemize/enumerate body}{size=\scriptsize}%
+\begin{itemize}\setlength{\itemsep}{1.5pt}\setlength{\topsep}{0pt}\setlength{\parskip}{0pt}
+  \item \textbf{Giả định:} ĐLC ô giảm $2{,}96\times$ (W) $\to \AnovaTwoSdRatio\times$ ($\ln P$); Q--Q lệch nhẹ đuôi trái, ô nhỏ nhất \AnovaTwoNAMDLaptop{} card.
+  \item \textbf{Hậu kiểm Tukey:} Desktop tương đương ($\AnovaTwoGmAMDDesktop$ vs $\AnovaTwoGmNvidiaDesktop$\,W, $p$~\AnovaTwoTukeyDeskP{}); Laptop chênh ($\AnovaTwoGmNvidiaLaptop$ vs $\AnovaTwoGmAMDLaptop$\,W, $p$~\AnovaTwoTukeyLapP{}). \emph{Giả thuyết:} tỉ trọng laptop hiệu năng cao.
+  \item \textbf{Kiểm tra SE cụm:} Hãng ($p$~\AnovaTwoClusterMakerP{}) và tương tác ($p$~\AnovaTwoClusterInterP{}) mất ý nghĩa $\Rightarrow$ giữ hãng, đưa tương tác thử ở Q5.
+\end{itemize}}
+\end{column}
+\end{columns}
+\end{frame}
+
+% Slide 18 [7:50--8:15] Q5: Xây dựng mô hình & Kiểm chứng mở rộng
+\begin{frame}{4.5a Q5: Xây dựng mô hình và kiểm chứng mở rộng}
+\begin{block}{Mô hình hồi quy log--tuyến tính bội ($\alpha = \RegAlpha$, $n = \RegN$, \RegClusters{} cụm CR1)}
+\centering\normalsize
+$\ln P_i = \beta_0 + \beta_1 \ln B_i + \beta_2 L_i + \beta_3 \ln M_i + \gamma_{\mathrm{AMD}} D_{i,\mathrm{AMD}} + \gamma_{\mathrm{ATI}} D_{i,\mathrm{ATI}} + \delta N_i + \varepsilon_i$
+\end{block}
+
+\vspace{0.1cm}
+{\centering
+\resizebox{\linewidth}{!}{%
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+\rowcolor{BeaverLight}
+\textbf{Biến thể / Kiểm tra} & \textbf{$n$} & \textbf{$R^2$} & \textbf{$\hat{\beta}_{\ln B}$} & \textbf{$\hat{\beta}_L$} & \textbf{Ghi chú} \\
+\midrule
+\csname @@input\endcsname ../generated/regression_checks_table.tex
+\bottomrule
+\end{tabular}%
+}\par}
+
+\vspace{0.12cm}
+\begin{columns}[T,totalwidth=\linewidth]
+\begin{column}{0.48\linewidth}
+{\footnotesize\textbf{Thử thêm tương tác AMD $\times$ Laptop:}}
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item Độ lớn $\hat{\theta} = \RegIntCoef$ \textbf{gần như giữ nguyên} so với ANOVA, nhưng với $p$~\RegIntP{} chưa đạt ngưỡng $\RegAlpha$ và $R^2$ chỉ tăng $\RegIntDeltaPts$ điểm \% $\Rightarrow$ không đưa vào mô hình chính.
 \end{itemize}
 \end{column}
 \begin{column}{0.48\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{desc_power_by_group.pdf}\\
-{\tiny Phân phối $\ln P$ theo phân khúc, hãng và bộ nhớ}
-\end{column}
-\end{columns}
-\end{frame}
-
-\begin{frame}{3.3 Q3: ANOVA một yếu tố theo nhóm loại bộ nhớ ($\ln P$)}
-\begin{columns}[T,totalwidth=\linewidth]
-\begin{column}{0.55\linewidth}
-\scriptsize
-\textbf{Sàng lọc 5 nhóm ($n = \AnovaOneN$, bỏ Other \AnovaOneOtherN{} card):}
-\begin{itemize}\setlength{\itemsep}{2.5pt}
-  \item \textbf{Điều kiện:} Q--Q phần dư lệch nhẹ đuôi trái; Levene vi phạm phương sai đều ($W = \AnovaOneLeveneW$, $p$~\AnovaOneLeveneP{}, ĐLC gấp $\AnovaOneSdRatio\times$).
-  \item \textbf{Kiểm định \& đối chiếu:} ANOVA $F = \AnovaOneF$ ($\eta^2 = \AnovaOneEtaSq$, $p$~\AnovaOneP{}); Welch $F = \AnovaOneWelchF$ và Kruskal $H = \AnovaOneKruskalH$ đều $p < 0{,}001$. Games--Howell tách \AnovaOnePostSignificant/\AnovaOnePostPairs{} cặp ($\text{DDR2} \approx \text{DDR3} < \text{GDDR3} < \text{GDDR5} < \text{GDDR5X}$).
-  \item \textbf{Thông tin riêng ngoài $\ln B$ + phân khúc:} $R^2$ chỉ tăng thêm \AnovaOneAddedRsqPoints{} điểm ($\AnovaOneBaseRsq \to \AnovaOneFullRsq$, $p_{\text{cụm}}$~\AnovaOneAddedClusterP{}) vì DDR3 gắn với card laptop/phổ thông.
-  \item \textbf{Quyết định:} Giữ làm ứng viên để kiểm chứng D3 trong mô hình đầy đủ ở Q5.
-\end{itemize}
-\end{column}
-\begin{column}{0.42\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.60\textheight,keepaspectratio]{anova_one_residual_qq.pdf}\\
-{\tiny Đồ thị Q--Q phần dư ANOVA 1 yếu tố ($\ln P$)}
-\end{column}
-\end{columns}
-\end{frame}
-
-\begin{frame}{3.4 Q4: ANOVA hai yếu tố Hãng $\times$ Phân khúc ($\ln P$, Type III)}
-\scriptsize
-Dữ liệu $N = \AnovaTwoN$ card Nvidia \& AMD (\AnovaTwoChips{} cụm; bỏ \AnovaTwoAtiN{} card ATI do không có laptop, nhưng giữ ATI trong Q5). Type III SS ($\alpha = 0{,}05$, $f_{\text{crit}} = \AnovaTwoFCrit$):
-
-\vspace{0.06cm}
-\begin{columns}[T,totalwidth=\linewidth]
-\begin{column}{0.50\linewidth}
-\centering
-\includegraphics[width=\linewidth,height=0.48\textheight,keepaspectratio]{anova_two_interaction.pdf}
-\end{column}
-\begin{column}{0.47\linewidth}
+{\footnotesize\textbf{Thử thêm nhóm loại bộ nhớ:}}
 \begin{itemize}\setlength{\itemsep}{2pt}
-  \item \textbf{Trên $\ln P$:} ĐLC thu hẹp từ $2{,}96\times$ (W) còn $\AnovaTwoSdRatio\times$. Cả 3 thành phần đều $p < 0{,}05$: Phân khúc $\eta_p^2 = \AnovaTwoEtaSegPct\%$ ($p$~\AnovaTwoPSeg{}), Hãng $\AnovaTwoEtaMakerPct\%$ ($p$~\AnovaTwoPMaker{}), Tương tác $\AnovaTwoEtaInterPct\%$ ($p$~\AnovaTwoPInter{}). Trên thang W gốc, hãng ($p$~\AnovaTwoRawPMaker{}) và tương tác ($p$~\AnovaTwoRawPInter{}) bị che khuất.
-  \item \textbf{Hậu kiểm:} Desktop tương đương ($\AnovaTwoGmAMDDesktop$ vs $\AnovaTwoGmNvidiaDesktop$\,W, $p$~\AnovaTwoTukeyDeskP{}); Laptop chênh ở mức độc lập ($\AnovaTwoGmNvidiaLaptop$ vs $\AnovaTwoGmAMDLaptop$\,W, $p$~\AnovaTwoTukeyLapP{}) nhưng mất ý nghĩa dưới SE cụm ($p_{\text{inter}}$~\AnovaTwoClusterInterP{}).
-  \item \textbf{Quyết định:} Giữ \emph{hãng} và đưa \emph{tương tác} thử ở Q5 (D2).
+  \item \textbf{Có ý nghĩa thống kê} ($p$~\RegMemP{}), nhưng \textbf{không giữ} vì: (1)~$\mathrm{VIF}(\ln B) = \RegMemMaxVif > 5$; (2)~$R^2$ chỉ tăng $\RegMemDeltaPts$ điểm \%; (3)~GDDR5X chỉ nằm trên $3$ nhãn kiến trúc Pascal.
 \end{itemize}
 \end{column}
 \end{columns}
 \end{frame}
 
-% ===============================================================
-\section{4. Mô hình Q5}
-
-\begin{frame}{4.1 Q5: Xây dựng mô hình, Kiểm chứng D2--D3 \& Điều kiện 6a}
-\vspace{2pt}
-\noindent\resizebox{\linewidth}{!}{%
-  $\ln P_i = \beta_0 + \beta_1 \ln B_i + \beta_2 L_i + \beta_3 \ln M_i + \gamma_{\mathrm{AMD}} D_{\mathrm{AMD}} + \gamma_{\mathrm{ATI}} D_{\mathrm{ATI}} + \delta N_i + \varepsilon_i
-  \quad (n = \RegN,\ \RegClusters\text{ cụm})$%
-}
-
-\vspace{0.04cm}
+% Slide 20: Q5: Kiểm tra 6 điều kiện tồn tại mô hình
+\begin{frame}{4.5b Q5: Kiểm tra sáu điều kiện tồn tại của mô hình}
 \begin{columns}[T,totalwidth=\linewidth]
-\begin{column}{0.53\linewidth}
+\begin{column}{0.60\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.52\textheight,keepaspectratio]{regression_diagnostics.pdf}
+\includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{regression_diagnostics.pdf}
+\vspace{0.06cm}
+\resizebox{0.78\linewidth}{!}{%
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lr|lr@{}}
+\toprule
+\rowcolor{BeaverLight}
+\textbf{Biến} & \textbf{VIF} & \textbf{Biến} & \textbf{VIF} \\
+\midrule
+$\ln B$ & $2{,}34$ & AMD & $1{,}04$ \\
+$L$ (nm) & $2{,}24$ & ATI (RX~400) & $1{,}09$ \\
+$\ln M$ & $3{,}25$ & Laptop & $1{,}20$ \\
+\bottomrule
+\end{tabular}%
+}
 \end{column}
-\begin{column}{0.44\linewidth}
-\scriptsize
-\textbf{Kiểm chứng mở rộng:}
-\begin{itemize}\setlength{\itemsep}{1.5pt}
-  \item \textbf{D2 (+ tương tác):} $\hat{\theta} = \RegIntCoef$, $p$~\RegIntP{} $> \RegAlpha$ ($R^2$ $+0{,}21$ điểm \%) $\to$ \textbf{loại}.
-  \item \textbf{D3 (+ loại bộ nhớ):} Tuy $p$~\RegMemP{}, nhưng $\mathrm{VIF}(\ln B) = \mathbf{\RegMemMaxVif > 5}$ ($R^2$ $+\RegMemDeltaPts$ điểm) $\to$ \textbf{loại}.
-\end{itemize}
-\vspace{0.02cm}
-\textbf{Sáu điều kiện 6a ($\alpha = \RegAlpha$):}
-\begin{itemize}\setlength{\itemsep}{1pt}
-  \item LOWESS bám $0$; Q--Q bám chuẩn vùng giữa; mọi $\mathrm{VIF} \le \RegMaxVif < 5$.
-  \item Breusch--Pagan ($LM = \RegBpStat$, $p$~\RegBpP{}) $\to$ dùng \textbf{SE cụm CR1}.
-  \item Độ nhạy ổn định khi bỏ \RegCookCount{} điểm Cook $D$ ($R^2 = \RegCookRsq$) hoặc \RegOldProcCount{} card $> 65$\,nm.
-\end{itemize}
+\begin{column}{0.38\linewidth}
+{\footnotesize\textbf{Đánh giá 6 điều kiện áp dụng:}}
+\vspace{0.04cm}
+{\scriptsize
+\begin{enumerate}\setlength{\itemsep}{2pt}
+  \item \textbf{Tuyến tính:} Đường LOWESS bám sát trục $0$, không lộ cong phi tuyến.
+  \item \textbf{Phân phối chuẩn:} Q--Q bám thẳng vùng giữa (Shapiro tham khảo $p$~\RegShapiroP{}).
+  \item \textbf{Phương sai đều:} Breusch--Pagan bác bỏ ($LM = \RegBpStat$, $p$~\RegBpP{}).
+  \item \textbf{Độc lập:} Dùng \textbf{SE cụm CR1} (\RegClusters{} cụm) khắc phục (3)--(4).
+  \item \textbf{Đa cộng tuyến:} Mọi $\mathrm{VIF} \le \RegMaxVif < 5$ (tách biệt ổn định).
+  \item \textbf{Điểm ảnh hưởng:} Giữ \RegCookCount{} card Cook; bỏ thử ($R^2=\RegCookRsq$) hoặc bỏ \RegOldProcCount{} card $>65$\,nm $\Rightarrow$ \textbf{dấu $\hat{\beta}_L$ giữ dương}, nhưng độ lớn tăng ($0{,}013 \to 0{,}018 / \RegOldProcLCoef$).
+\end{enumerate}}
 \end{column}
 \end{columns}
 \end{frame}
 
-\begin{frame}{4.2 Q5: Kết quả ước lượng, 5-fold CV \& Ngưỡng $75$\,W (6b)}
-\scriptsize
-\textbf{Độ phù hợp:} $\mathbf{R^2 = \RegRsq}$, $\mathbf{R^2_{\mathrm{adj}} = \RegAdjRsq}$, Wald cụm $F(\RegWaldDfOne;\ \RegDfTwo) = \RegWaldF$ ($p$~\RegWaldP{}).
+% Slide 20 [8:40--9:05] Q5: Độ phù hợp & Diễn giải hệ số
+\begin{frame}{4.5c Q5: Độ phù hợp và diễn giải các hệ số hồi quy}
+\noindent{\footnotesize\textbf{Độ phù hợp trên thang $\ln P$:} \textbf{$R^2 = \RegRsq$}, $R^2_{\mathrm{adj}} = \RegAdjRsq$, Wald cụm $F(\RegWaldDfOne;\ \RegDfTwo) = \RegWaldF$ ($p$~\RegWaldP{}).}
 
-\vspace{-0.04cm}
-\begin{table}[h]
-\centering
+\vspace{0.08cm}
+{\centering
 \resizebox{\linewidth}{!}{%
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
 \begin{tabular}{@{}l r r c r l@{}}
 \toprule
-\rowcolor{HCMUT_Blue!15}
-\textbf{Biến giải thích} & \textbf{Ước lượng $\hat{\beta}$} & \textbf{SE (Cụm)} & \textbf{KTC \RegConf\%} & \textbf{$p$ (Cụm)} & \textbf{Tác động (\%)} \\
+\rowcolor{BeaverLight}
+\textbf{Biến giải thích} & \textbf{Ước lượng $\hat{\beta}$} & \textbf{SE (Cụm)} & \textbf{KTC \RegConf{}\% (Cụm)} & \textbf{$p$ (Cụm)} & \textbf{Tác động (\%)} \\
 \midrule
 \csname @@input\endcsname ../generated/regression_coef_table.tex
 \bottomrule
 \end{tabular}%
-}
-\end{table}
+}\par}
 
-\vspace{-0.12cm}
+\vspace{0.12cm}
 \begin{columns}[T,totalwidth=\linewidth]
-\begin{column}{0.56\linewidth}
-\scriptsize
-\begin{itemize}\setlength{\itemsep}{1pt}
-  \item \textbf{Các biến giải thích chính ($\alpha = \RegAlpha$):} Băng thông $\ln B$ ($+\RegPctBw\%$/$+1\%$), Phân khúc Laptop ($-\RegPctLap\%$), Tiến trình $L$ ($+\RegPctProc\%$/$+1\text{ nm}$).
-  \item \textbf{Không có ý nghĩa độc lập:} VRAM $\ln M$ ($p$~\RegPMem{}), AMD vs Nvidia ($p$~\RegPAmd{}). Nhãn ATI phản ánh đúng cụm \DescNATI{} card RX~400 (\DescAtiYearMax{}).
-  \item \textbf{5-fold CV theo cụm + Duan ($\hat{\phi} = \RegSmearing$):} $R^2_{\mathrm{CV}} = \RegCvRsqW$, $\mathrm{RMSE} = \RegCvRmse$\,W, $\mathrm{MAE} = \RegCvMae$\,W. Mốc $75$\,W: mẫu \texttt{\RegFcLowDeskId} dự báo $\RegFcLowDeskDuan$\,W ($\le 75$); \texttt{\RegFcMidDeskId}/\texttt{\RegFcHighDeskId} vượt $75$\,W ($\RegFcMidDeskDuan$ và $\RegFcHighDeskDuan$\,W).
+\begin{column}{0.48\linewidth}
+\begin{block}{Ba yếu tố chi phối chính ($p < 0{,}005$)}
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \textbf{Băng thông ($\ln B$):} Mạnh nhất; $+1\%$ băng thông $\Rightarrow$ công suất \textbf{$+\RegPctBw\%$}.
+  \item \textbf{Phân khúc:} Ở cùng thông số, Laptop thấp hơn Desktop \textbf{$\RegPctLap\%$}.
+  \item \textbf{Tiến trình ($L$):} Lớn hơn $1$\,nm $\Rightarrow$ \textbf{$+\RegPctProc\%$} (độ lớn nhạy với card cũ).
 \end{itemize}
+\end{block}
 \end{column}
-\begin{column}{0.41\linewidth}
+\begin{column}{0.48\linewidth}
+\begin{block}{Các yếu tố còn lại}
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \textbf{VRAM ($\ln M$):} $p$~\RegPMem{} $> \RegAlpha$ $\Rightarrow$ chưa đủ bằng chứng độc lập.
+  \item \textbf{AMD vs Nvidia:} $p$~\RegPAmd{} $\Rightarrow$ không khác biệt ý nghĩa.
+  \item \textbf{ATI (RX~400):} $-\RegPctAti\%$ ($p$~\RegPAti{}), phản ánh cụm \DescNATI{} card Polaris \DescAtiYearMax{} bị gắn nhãn cũ.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% Slide 22: Q5: Kiểm định chéo 5 phần & Dự báo 75 W
+\begin{frame}{4.5d Q5: Kiểm định chéo 5 phần và dự báo mốc $75$\,W}
+\begin{columns}[T,totalwidth=\linewidth]
+\begin{column}{0.50\linewidth}
 \centering
-\includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{regression_cv.pdf}
+\includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{regression_cv.pdf}\\
+{\scriptsize 5-fold CV theo cụm kiến trúc (sau Duan $\hat{\phi} = \RegSmearing$)}
+\vspace{0.06cm}
+\begin{block}{Độ chính xác ngoài mẫu (thang Watt)}
+\centering\scriptsize
+\textbf{$R^2_{\mathrm{CV}} = \RegCvRsqW$} \,|\, $\mathrm{RMSE} = \RegCvRmse$\,W \,|\, $\mathrm{MAE} = \RegCvMae$\,W
+\end{block}
+\end{column}
+\begin{column}{0.48\linewidth}
+{\footnotesize\textbf{Dự báo minh họa 4 cấu hình trong mẫu:}}
+\vspace{0.06cm}
+\resizebox{\linewidth}{!}{%
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}L{3.7cm} l r r c r L{2.3cm}@{}}
+\toprule
+\rowcolor{BeaverLight}
+\textbf{GPU (\texttt{gpu\_id})} & \textbf{Nhóm} & \textbf{Thực} & \textbf{$\hat{P}_{\mathrm{GM}}$} & \textbf{KTC \RegConf{}\%} & \textbf{$\hat{P}_{\mathrm{Duan}}$} & \textbf{Mốc PCIe} \\
+\midrule
+\csname @@input\endcsname ../generated/regression_forecast_table.tex
+\bottomrule
+\end{tabular}%
+}
+\vspace{0.1cm}
+{\scriptsize
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item $R^2_{\mathrm{CV}}$ tính trên \textbf{thang W} nên không so trực tiếp với $R^2 = \RegRsq$ trên thang $\ln P$.
+  \item Card \texttt{\RegFcLowDeskId} (HD 6450): dự báo $\RegFcLowDeskDuan$\,W và thực tế \RegFcLowDeskActual{}\,W cùng $\le 75$\,W, dù sai lệch điểm còn đáng kể.
+  \item Cột \textbf{KTC \RegConf{}\%} là khoảng cho \emph{trung bình hình học}; quyết định cho \textbf{một card cụ thể} sát $75$\,W cần \textbf{khoảng dự báo (prediction interval)} rộng hơn.
+\end{itemize}}
 \end{column}
 \end{columns}
 \end{frame}
 
 % ===============================================================
 \section{5. Kết luận}
+% ===============================================================
 
-\begin{frame}{5. Kết luận, Hạn chế \& Hướng phát triển}
-\begin{columns}[T,totalwidth=\linewidth]
-\begin{column}{0.49\linewidth}
-\scriptsize
-\begin{block}{Trả lời câu hỏi chính ($n = \RegN{}$, \RegClusters{} cụm)}
-Công suất tối đa của GPU rời gắn chặt với \textbf{băng thông bộ nhớ} ($+\RegPctBw\%$/$+1\%$),
-\textbf{phân khúc} (Laptop thấp hơn $\RegPctLap\%$) và \textbf{tiến trình} ($+\RegPctProc\%$/$+1\text{ nm}$), giải thích
-được phần lớn biến thiên ($R^2 = \RegRsq$, $R^2_{\mathrm{CV}} = \RegCvRsqW$).
+% Slide 22 [9:30--9:55] Câu trả lời chính & Ý nghĩa thực tế
+\begin{frame}{5.1 Câu trả lời cho bài toán trọng tâm}
+\begin{block}{Kết luận chính ($n = \RegN$, \RegClusters{} cụm kiến trúc, 2006--\PreReleaseYearMax{})}
+Công suất thiết kế tối đa của GPU rời gắn chặt với ba yếu tố: \textbf{băng thông bộ nhớ} ($+\RegPctBw\%$/$+1\%$), \textbf{phân khúc} (Laptop thấp hơn Desktop $\RegPctLap\%$) và \textbf{tiến trình chế tạo} ($+\RegPctProc\%$/$+1$\,nm; dấu dương bền nhưng độ lớn nhạy với card cũ).
 \end{block}
-\vspace{0.05cm}
+
+\vspace{0.1cm}
+\begin{columns}[T,totalwidth=\linewidth]
+\begin{column}{0.53\linewidth}
+{\footnotesize\textbf{Vai trò các yếu tố còn lại ($\alpha = \RegAlpha$):}}
 \begin{itemize}\setlength{\itemsep}{2.5pt}
-  \item \textbf{Hãng:} AMD không khác biệt ý nghĩa với Nvidia; ATI chỉ là cụm RX~400 (\DescAtiYearMax{}).
-  \item \textbf{VRAM \& bộ nhớ:} Chưa đủ bằng chứng độc lập ở $\alpha = \RegAlpha$ hoặc gây đa cộng tuyến ($\mathrm{VIF} = \RegMemMaxVif > 5$).
-  \item \textbf{Ứng dụng:} Dự báo vượt $75$\,W giúp nhận diện nhu cầu nguồn phụ PSU, nhưng cần đọc kèm khoảng tin cậy gần ranh giới.
+  \item \textbf{Hãng:} AMD không khác Nvidia ($p$~\RegPAmd{}); ATI thấp hơn $\RegPctAti\%$ ($p$~\RegPAti{}), phản ánh cụm RX~400 (\DescAtiYearMax{}).
+  \item \textbf{Tương tác hãng $\times$ phân khúc:} Độ lớn gần giữ nguyên ($\hat{\theta}=\RegIntCoef$) nhưng chưa đạt $\RegAlpha$ ($p$~\RegIntP{}).
+  \item \textbf{VRAM:} Chưa đủ bằng chứng độc lập ($p$~\RegPMem{}).
+  \item \textbf{Loại bộ nhớ:} \emph{Có} ý nghĩa ($p$~\RegMemP{}) nhưng không giữ do $\mathrm{VIF}(\ln B)=\RegMemMaxVif>5$ và GDDR5X chỉ gồm 3 nhãn Pascal.
 \end{itemize}
 \end{column}
-\begin{column}{0.48\linewidth}
-\scriptsize
-\begin{block}{Sáu hạn chế chính}
-(1)~Chỉ là liên hệ quan sát, không nhân quả; (2)~Thiếu xung nhịp \texttt{Core\_Speed}, số nhân và diện tích đế; (3)~Dữ liệu khuyết thiên về card cũ ($p$~\PreMissingYearP{}) và AMD; (4)~Phụ thuộc cụm ở các kiểm định sàng lọc và tỉ lệ laptop thấp (\DescLaptopPctAll{}\%); (5)~Sàng lọc và ước lượng chung mẫu; (6)~Dữ liệu dừng ở \PreReleaseYearMax{}, không tự suy diễn cho GPU mới.
-\end{block}
-\vspace{0.06cm}
-\begin{block}{Hướng phát triển}
-(1)~Thu thập GPU 2018--2025 (GDDR6/6X/HBM, 12VHPWR) kiểm chứng ngoài mẫu; (2)~Bổ sung xung nhịp, diện tích đế, số nhân; (3)~Thử mô hình hiệu ứng hỗn hợp theo cụm kiến trúc.
+\begin{column}{0.43\linewidth}
+\begin{block}{Ý nghĩa thực tế}
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item Chọn \textbf{PSU / tản nhiệt} ưu tiên phân khúc, băng thông và tiến trình thay vì hãng hay VRAM đơn lẻ.
+  \item Dự báo công suất cho \textbf{một card cụ thể} sát $75$\,W phải dùng \textbf{khoảng dự báo cá biệt} ($\mathrm{MAE} = \RegCvMae$\,W), không chỉ dựa vào dự báo điểm.
+\end{itemize}
 \end{block}
 \end{column}
 \end{columns}
 \end{frame}
 
-% --- Trang cảm ơn ---
-\ThankYouFrame
+% Slide 23 [9:55--10:15] Ưu điểm, Hạn chế & Hướng phát triển
+\begin{frame}{5.2 Ưu điểm, hạn chế và hướng phát triển tiếp theo}
+\begin{columns}[T,totalwidth=\linewidth]
+\begin{column}{0.52\linewidth}
+\begin{block}{Ưu điểm của phương pháp}
+\begin{itemize}\setlength{\itemsep}{1.5pt}
+  \item Đường ống Python khép kín, tái lập, bảo toàn dữ liệu gốc.
+  \item Kiểm chứng đa lớp (tham số, phi tham số, $\ln P$, SE cụm CR1) và 5-fold CV theo cụm kèm hiệu chỉnh Duan.
+\end{itemize}
+\end{block}
+\vspace{0.04cm}
+\begin{alertblock}{Sáu hạn chế chính}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+  \item Chỉ là liên hệ quan sát, không phải nhân quả.
+  \item Thiếu \texttt{Core\_Speed}, số nhân và diện tích đế.
+  \item Khuyết không ngẫu nhiên (card cũ, AMD).
+  \item Phụ thuộc cụm khi sàng lọc; laptop ít (\DescLaptopPctAll{}\%).
+  \item Sàng lọc và ước lượng chung một bộ dữ liệu.
+  \item Dừng ở \PreReleaseYearMax{}, không ngoại suy GPU mới.
+\end{enumerate}
+\end{alertblock}
+\end{column}
+\begin{column}{0.44\linewidth}
+\begin{block}{Ba hướng phát triển tiếp theo}
+\begin{enumerate}\setlength{\itemsep}{4pt}
+  \item \textbf{Kiểm chứng ngoài mẫu:} Thu thập GPU \textbf{2018--2025} (GDDR6/6X/HBM, 12VHPWR) và đánh giá tiến trình $< 10$\,nm.
+  \item \textbf{Bổ sung đặc trưng trực tiếp:} Chuẩn hóa xung nhịp lõi, diện tích đế chip và số nhân xử lý.
+  \item \textbf{Nâng cấp mô hình:} Thử nghiệm mô hình hiệu ứng hỗn hợp theo cụm kiến trúc hoặc mô hình phi tuyến trên thang Watt.
+\end{enumerate}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ===============================================================
+% Slide 24 Trang cảm ơn
+% ===============================================================
+\begin{frame}[plain]
+\centering
+\vspace{2.2cm}
+{\LARGE\bfseries\color{BeaverRed} XIN CẢM ƠN THẦY VÀ CÁC BẠN ĐÃ LẮNG NGHE!}\\[12pt]
+{\large Hỏi đáp (Q\&A)}
+\end{frame}
 
 \end{document}
